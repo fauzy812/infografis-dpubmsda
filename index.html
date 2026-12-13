@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>Generator Infografis Harian — DPUBMSDA Sidoarjo</title>
+  <style>
+    :root {
+      --primary: #0f3d91;
+      --primary-light: #1d4ed8;
+      --accent: #facc15;
+      --accent-dark: #eab308;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #e2e8f0;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding-bottom: 40px;
+    }
+    .header {
+      background: linear-gradient(135deg, #0b2c6b 0%, #1d4ed8 100%);
+      color: #fff;
+      padding: 28px 20px 36px;
+      border-bottom: 5px solid var(--accent);
+      text-align: center;
+    }
+    .badge-instansi {
+      display: inline-block;
+      background: rgba(250, 204, 21, 0.18);
+      border: 1px solid var(--accent);
+      color: var(--accent);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.6px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+      text-transform: uppercase;
+    }
+    .header h1 {
+      font-size: 22px;
+      font-weight: 800;
+      line-height: 1.25;
+      margin-bottom: 6px;
+    }
+    .header p {
+      font-size: 13px;
+      color: #dbeafe;
+      max-width: 440px;
+      margin: 0 auto;
+    }
+    .container {
+      max-width: 560px;
+      margin: -20px auto 0;
+      padding: 0 16px;
+    }
+    .info-box {
+      background: #fffbeb;
+      border: 1px solid #fde047;
+      border-left: 4px solid var(--accent-dark);
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 12.5px;
+      color: #713f12;
+      margin-bottom: 18px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+    }
+    .info-box strong { color: #854d0e; }
+    .menu-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .menu-card {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px 16px;
+      text-decoration: none;
+      color: inherit;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05);
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+    .menu-card:active {
+      transform: scale(0.985);
+      border-color: var(--primary-light);
+    }
+    .menu-icon {
+      width: 52px;
+      height: 52px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 26px;
+      flex-shrink: 0;
+    }
+    .icon-jadwal { background: #dbeafe; }
+    .icon-ucapan { background: #fef3c7; }
+    .icon-info { background: #dcfce7; }
+    .menu-body { flex: 1; }
+    .menu-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 3px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .tag-ready {
+      font-size: 10px;
+      font-weight: 700;
+      background: #dcfce7;
+      color: #166534;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+    .tag-soon {
+      font-size: 10px;
+      font-weight: 700;
+      background: #f1f5f9;
+      color: #64748b;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+    .menu-desc {
+      font-size: 12.5px;
+      color: var(--muted);
+      line-height: 1.4;
+    }
+    .arrow {
+      font-size: 18px;
+      color: #94a3b8;
+      font-weight: 700;
+    }
+    .sop-card {
+      margin-top: 22px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+    }
+    .sop-card h2 {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: 10px;
+    }
+    .sop-list {
+      list-style: none;
+      font-size: 12.5px;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .sop-list li {
+      display: flex;
+      gap: 8px;
+      align-items: flex-start;
+    }
+    .sop-num {
+      background: var(--primary);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+    .footer {
+      text-align: center;
+      margin-top: 24px;
+      font-size: 11.5px;
+      color: #64748b;
+    }
+  </style>
+</head>
+<body>
+
+  <header class="header">
+    <div class="badge-instansi">DPUBMSDA Kabupaten Sidoarjo</div>
+    <h1>Generator Prompt Infografis & Caption Medsos</h1>
+    <p>Alat bantu internal tim media sosial untuk merakit prompt Google Flow presisi tata letak langsung dari smartphone.</p>
+  </header>
+
+  <main class="container">
+    <div class="info-box">
+      <strong>Pengingat Upload Logo di Google Flow (Metode A):</strong><br>
+      Saat menempel prompt ke Google Flow, selalu unggah <strong>3 file logo referensi</strong>: <strong>Logo SDA</strong> (kiri atas), <strong>Logo PU</strong> (kanan atas), dan <strong>Logo BerAKHLAK</strong> (kanan bawah).
+    </div>
+
+    <div class="menu-grid">
+      <a href="jadwal.html" class="menu-card">
+        <div class="menu-icon icon-jadwal">🚧</div>
+        <div class="menu-body">
+          <div class="menu-title">
+            Jadwal Kegiatan Harian
+            <span class="tag-ready">AKTIF</span>
+          </div>
+          <div class="menu-desc">Poster jadwal satgas lapangan, UPTD, alat berat, drainase, irigasi, dan pemeliharaan jalan.</div>
+        </div>
+        <div class="arrow">›</div>
+      </a>
+
+      <a href="ucapan.html" class="menu-card">
+        <div class="menu-icon icon-ucapan">✨</div>
+        <div class="menu-body">
+          <div class="menu-title">
+            Ucapan Hari Besar
+            <span class="tag-soon">TAHAP 2</span>
+          </div>
+          <div class="menu-desc">Poster ucapan peringatan hari besar nasional, keagamaan, dan hari bakti kedinasan.</div>
+        </div>
+        <div class="arrow">›</div>
+      </a>
+
+      <a href="informatif.html" class="menu-card">
+        <div class="menu-icon icon-info">💡</div>
+        <div class="menu-body">
+          <div class="menu-title">
+            Konten Edukasi & Informatif
+            <span class="tag-soon">TAHAP 2</span>
+          </div>
+          <div class="menu-desc">Infografis alur layanan publik, capaian kinerja, imbauan cuaca, dan informasi dinas.</div>
+        </div>
+        <div class="arrow">›</div>
+      </a>
+    </div>
+
+    <section class="sop-card">
+      <h2>Alur Cepat Pakai di Smartphone</h2>
+      <ul class="sop-list">
+        <li><span class="sop-num">1</span><span>Pilih jenis infografis di atas, lalu isi jadwal/materi dan pilih dropdown visual.</span></li>
+        <li><span class="sop-num">2</span><span>Ketuk <strong>Salin Prompt Google Flow</strong>, buka Google Flow, unggah 3 logo referensi (SDA, PU, BerAKHLAK), lalu tempel prompt.</span></li>
+        <li><span class="sop-num">3</span><span>Kembali ke halaman ini dan ketuk <strong>Salin Caption IG</strong> untuk postingan media sosial.</span></li>
+      </ul>
+    </section>
+
+    <footer class="footer">
+      Tim Media Sosial DPUBMSDA Sidoarjo • @dpubmsda_sidoarjo
+    </footer>
+  </main>
+
+</body>
+</html>
