@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>Generator Jadwal Harian — DPUBMSDA Sidoarjo</title>
+  <style>
+    :root {
+      --primary: #0f3d91;
+      --primary-light: #1d4ed8;
+      --accent: #facc15;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #cbd5e1;
+      --success: #16a34a;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding-bottom: 50px;
+    }
+    .topbar {
+      background: #0b2c6b;
+      color: #fff;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      border-bottom: 3px solid var(--accent);
+    }
+    .back-btn {
+      color: #fff;
+      text-decoration: none;
+      font-size: 13.5px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: rgba(255,255,255,0.12);
+      padding: 6px 12px;
+      border-radius: 8px;
+    }
+    .topbar-title {
+      font-size: 14.5px;
+      font-weight: 700;
+    }
+    .reset-btn {
+      background: transparent;
+      border: 1px solid rgba(255,255,255,0.35);
+      color: #e2e8f0;
+      font-size: 12px;
+      padding: 5px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .container {
+      max-width: 600px;
+      margin: 16px auto 0;
+      padding: 0 14px;
+    }
+    .card {
+      background: var(--card);
+      border-radius: 16px;
+      padding: 18px 16px;
+      margin-bottom: 16px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+      border: 1px solid #e2e8f0;
+    }
+    .card-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid #f1f5f9;
+    }
+    .step-badge {
+      background: var(--primary);
+      color: #fff;
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .card-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--primary);
+    }
+    .field {
+      margin-bottom: 14px;
+    }
+    .field:last-child { margin-bottom: 0; }
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      color: #1e293b;
+      margin-bottom: 6px;
+    }
+    .hint {
+      display: block;
+      font-size: 11.5px;
+      color: var(--muted);
+      font-weight: 400;
+      margin-top: 3px;
+    }
+    input[type="text"],
+    input[type="date"],
+    select,
+    textarea {
+      width: 100%;
+      padding: 12px;
+      font-size: 14px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      background: #fff;
+      color: var(--text);
+      font-family: inherit;
+      transition: border-color 0.15s;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--primary-light);
+      box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.12);
+    }
+    textarea {
+      min-height: 135px;
+      resize: vertical;
+      line-height: 1.45;
+    }
+    .date-row {
+      display: grid;
+      grid-template-columns: 145px 1fr;
+      gap: 8px;
+    }
+    .chip-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .chip {
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      color: #1e40af;
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .chip:active {
+      background: #dbeafe;
+    }
+    .logo-lock-box {
+      background: #f8fafc;
+      border: 1px dashed #94a3b8;
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 12px;
+      color: #334155;
+    }
+    .logo-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .logo-pill {
+      background: #fff;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 6px 8px;
+      font-size: 11.5px;
+      font-weight: 600;
+    }
+    .output-box {
+      background: #0f172a;
+      color: #f8fafc;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12px;
+      line-height: 1.5;
+      padding: 14px;
+      border-radius: 12px;
+      white-space: pre-wrap;
+      word-break: break-word;
+      max-height: 270px;
+      overflow-y: auto;
+      border: 1px solid #334155;
+    }
+    .caption-box {
+      background: #f8fafc;
+      color: #0f172a;
+      font-family: inherit;
+      font-size: 13px;
+      line-height: 1.5;
+      padding: 14px;
+      border-radius: 12px;
+      white-space: pre-wrap;
+      word-break: break-word;
+      max-height: 260px;
+      overflow-y: auto;
+      border: 1.5px solid #cbd5e1;
+    }
+    .btn-row {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .btn {
+      width: 100%;
+      padding: 13px 16px;
+      border: none;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      text-decoration: none;
+      transition: opacity 0.15s, transform 0.1s;
+    }
+    .btn:active { transform: scale(0.99); }
+    .btn-primary {
+      background: var(--primary-light);
+      color: #fff;
+    }
+    .btn-success {
+      background: var(--success);
+      color: #fff;
+    }
+    .btn-flow {
+      background: #facc15;
+      color: #0f172a;
+    }
+    .char-stat {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: #166534;
+      background: #dcfce7;
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(80px);
+      background: #0f172a;
+      color: #fff;
+      padding: 12px 20px;
+      border-radius: 999px;
+      font-size: 13.5px;
+      font-weight: 600;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.25);
+      opacity: 0;
+      transition: all 0.25s ease;
+      z-index: 999;
+      white-space: nowrap;
+    }
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+
+  <nav class="topbar">
+    <a href="index.html" class="back-btn">‹ Menu</a>
+    <div class="topbar-title">Jadwal Kegiatan Harian</div>
+    <button type="button" class="reset-btn" onclick="resetForm()">Reset</button>
+  </nav>
+
+  <main class="container">
+
+    <!-- ZONA 1: DATA JADWAL HARIAN -->
+    <section class="card">
+      <div class="card-header">
+        <div class="step-badge">1</div>
+        <div class="card-title">Input Data Jadwal Harian</div>
+      </div>
+
+      <div class="field">
+        <label for="unitBidang">Unit / Bidang (Subjudul Pita)</label>
+        <select id="unitBidang" onchange="generateAll()"></select>
+      </div>
+
+      <div class="field">
+        <label for="tanggalText">Hari & Tanggal Kegiatan (Header Panel)</label>
+        <div class="date-row">
+          <input type="date" id="tanggalPicker" onchange="syncDateFromPicker()" />
+          <input type="text" id="tanggalText" placeholder="Contoh: Senin, 14 Desember 2026" oninput="generateAll()" />
+        </div>
+        <span class="hint">Pilih lewat kalender di kiri atau ketik langsung di kotak kanan.</span>
+      </div>
+
+      <div class="field">
+        <label for="judulUtama">Judul Utama (WordArt Atas)</label>
+        <input type="text" id="judulUtama" placeholder="Contoh: Jadwal Satgas Alat Berat" oninput="generateAll()" />
+        <div class="chip-wrap" id="judulChips"></div>
+      </div>
+
+      <div class="field">
+        <label for="daftarLokasi">Daftar Lokasi Kegiatan (1 baris = 1 titik lokasi)</label>
+        <textarea id="daftarLokasi" placeholder="Ketik atau tempel daftar lokasi di sini (1 lokasi per baris)..." oninput="generateAll()"></textarea>
+        <span class="hint">Nomor urut otomatis dirapikan oleh sistem, jadi Anda boleh tempel dengan atau tanpa nomor.</span>
+      </div>
+    </section>
+
+    <!-- ZONA 2: PENGATURAN VISUAL & GAYA -->
+    <section class="card">
+      <div class="card-header">
+        <div class="step-badge">2</div>
+        <div class="card-title">Pengaturan Visual & Gaya Poster</div>
+      </div>
+
+      <div class="field">
+        <label for="presetIlustrasi">Preset Ilustrasi Satgas Lapangan</label>
+        <select id="presetIlustrasi" onchange="generateAll()"></select>
+      </div>
+
+      <div class="field">
+        <label for="detailIlustrasi">Detail Tambahan Ilustrasi (Opsional / Kolom Bebas)</label>
+        <input type="text" id="detailIlustrasi" placeholder="Contoh: warna excavator hijau tosca, suasana pagi cerah..." oninput="generateAll()" />
+      </div>
+
+      <div class="field">
+        <label for="templatePoster">Template Desain Poster (WordArt & Panel Tengah)</label>
+        <select id="templatePoster" onchange="generateAll()"></select>
+      </div>
+
+      <div class="field">
+        <label for="gayaVisual">Gaya Visual Ilustrasi</label>
+        <select id="gayaVisual" onchange="generateAll()"></select>
+      </div>
+
+      <div class="field">
+        <label for="rasioPlatform">Rasio & Platform</label>
+        <select id="rasioPlatform" onchange="generateAll()"></select>
+      </div>
+
+      <div class="field">
+        <label for="formatMedsos">Format Box Media Sosial (Pojok Kiri Bawah)</label>
+        <select id="formatMedsos" onchange="generateAll()"></select>
+      </div>
+
+      <div class="field">
+        <label>Identitas 3 Logo Wajib (Terkunci Otomatis — Metode A)</label>
+        <div class="logo-lock-box">
+          Pastikan unggah <strong>3 file logo referensi</strong> di Google Flow:
+          <div class="logo-grid">
+            <div class="logo-pill">↖️ Kiri Atas: <strong>Logo SDA</strong></div>
+            <div class="logo-pill">↗️ Kanan Atas: <strong>Logo PU</strong></div>
+            <div class="logo-pill">↙️ Kiri Bawah: <strong>Box Medsos</strong></div>
+            <div class="logo-pill">↘️ Kanan Bawah: <strong>Logo BerAKHLAK</strong></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ZONA 3: OUTPUT PROMPT GOOGLE FLOW -->
+    <section class="card">
+      <div class="card-header">
+        <div class="step-badge">3</div>
+        <div class="card-title">Prompt Gambar Google Flow (Siap Copy)</div>
+      </div>
+      <div class="output-box" id="outputPrompt"></div>
+      <div class="btn-row">
+        <button type="button" class="btn btn-primary" onclick="copyText('outputPrompt', 'Prompt Google Flow berhasil disalin!')">
+          📋 Salin Prompt Google Flow
+        </button>
+        <a href="https://labs.google/fx/tools/flow" target="_blank" rel="noopener" class="btn btn-flow">
+          🚀 Buka Google Flow
+        </a>
+      </div>
+    </section>
+
+    <!-- ZONA 4: OUTPUT CAPTION INSTAGRAM -->
+    <section class="card">
+      <div class="card-header">
+        <div class="step-badge">4</div>
+        <div class="card-title">Caption Instagram / Medsos</div>
+      </div>
+
+      <div class="field">
+        <label for="gayaCaption">Gaya Bahasa Caption</label>
+        <select id="gayaCaption" onchange="generateAll()"></select>
+      </div>
+
+      <div class="char-stat" id="charStat">✅ Aman (0/2.200 karakter)</div>
+      <div class="caption-box" id="outputCaption"></div>
+
+      <div class="btn-row">
+        <button type="button" class="btn btn-success" onclick="copyText('outputCaption', 'Caption Instagram berhasil disalin!')">
+          📋 Salin Caption IG
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <div class="toast" id="toast">Tersalin!</div>
+
+  <script>
+    // =========================================================================
+    // BANK DATA & DROPDOWN (MUDAH DIEDIT LANGSUNG DARI HP DI GITHUB)
+    // =========================================================================
+
+    const UNIT_BIDANG = [
+      "Bidang Ketersediaan Sumber Daya Air",
+      "Bidang Ketahanan Drainase",
+      "Bidang Jalan dan Jembatan",
+      "UPTD Sumput",
+      "UPTD Porong",
+      "UPTD Prambon",
+      "UPTD Trosobo",
+      "Sekretariat"
+    ];
+
+    const JUDUL_PRESETS = [
+      "Jadwal Satgas Alat Berat",
+      "Jadwal Tenaga Afvour UPTD Sumput",
+      "Jadwal Tenaga Afvour UPTD Porong",
+      "Jadwal Tenaga Afvour UPTD Prambon",
+      "Jadwal Tenaga Afvour UPTD Trosobo",
+      "Jadwal Satgas Afvour Wilayah Kota (Pasu Kota)",
+      "Jadwal Satgas Pembersihan Saluran Drainase",
+      "Jadwal Satgas Pembersihan Saluran Irigasi",
+      "Jadwal Satgas Jalan"
+    ];
+
+    const PRESET_ILUSTRASI = [
+      {
+        label: "Satgas Alat Berat (Excavator & Dump Truck)",
+        en: 'Field officer wearing a bright yellow long-sleeve reflective uniform with bold text "Satgas DPUBMSDA" on the back and a yellow safety helmet, directing a large yellow hydraulic excavator dredging sediment, aquatic weeds, and trash from a canal into the bed of a yellow dump truck under a bright blue sky with fluffy clouds and green trees',
+        captionDesc: "Hari ini tim menurunkan alat berat (excavator) untuk melakukan pengerukan sedimen, tumbuhan air, dan sampah saluran agar kapasitas tampung air tetap optimal dan aliran lancar."
+      },
+      {
+        label: "Satgas Tenaga Afvour UPTD & Pasu Kota (Sabit, Cakar & Mesin Potong Rumput)",
+        en: 'Team of civic river maintenance workers wearing bright yellow long-sleeve work shirts with bold text "Satgas DPUBMSDA" on the back and yellow safety hats, actively clearing overgrown grass, weeds, and debris along a riverbank and afvour canal using sickles (sabit), rakes (cakar), and brush cutters (mesin potong rumput) in bright daylight',
+        captionDesc: "Hari ini tim lapangan melaksanakan pembersihan aliran sungai dan afvour dari rumput liar, tanaman air, serta sampah guna menjaga kelancaran aliran air di wilayah Kabupaten Sidoarjo."
+      },
+      {
+        label: "Satgas Drainase (Pembersihan Saluran & Karung Sampah)",
+        en: 'Team of drainage maintenance officers wearing bright yellow reflective work shirts with bold text "Satgas DPUBMSDA" on the back and yellow safety helmets, cleaning trash and sediment from urban drainage canals using sickles (sabit) and rakes (cakar) and loading the collected waste into sacks (karung) under bright daylight',
+        captionDesc: "Hari ini petugas melaksanakan pembersihan dan pengangkatan sampah serta sedimen pada saluran drainase untuk menjaga kelancaran aliran air dan mencegah genangan."
+      },
+      {
+        label: "Satgas Irigasi / SDA (Pembersihan Saluran Irigasi & Karung)",
+        en: 'Team of irrigation canal maintenance workers wearing bright yellow reflective work shirts with bold text "Satgas DPUBMSDA" on the back and yellow safety helmets, clearing aquatic weeds and debris from agricultural irrigation channels using sickles (sabit) and rakes (cakar) and placing the waste into sacks (karung) surrounded by lush green fields under bright sunny sky',
+        captionDesc: "Hari ini tim melaksanakan pembersihan gulma, rumput liar, dan sampah di jaringan saluran irigasi agar distribusi air ke lahan pertanian tetap terjaga lancar."
+      },
+      {
+        label: "Satgas Jalan (Penambalan Aspal & Stamper)",
+        en: 'Road repair crew wearing yellow safety helmets and bright yellow reflective vests with bold text "Satgas DPUBMSDA" on the back, patching damaged asphalt road pavement using a vibratory plate compactor (stamper) beside neat orange traffic cones under bright clear daylight',
+        captionDesc: "Hari ini tim melaksanakan pemeliharaan dan perbaikan perkerasan jalan (penambalan lubang/overlay) demi menjaga keamanan, kenyamanan, dan kelancaran mobilitas pengguna jalan."
+      },
+      {
+        label: "Satgas Jembatan & Bangunan Pelengkap",
+        en: 'Civic bridge maintenance crew wearing bright yellow reflective uniforms with bold text "Satgas DPUBMSDA" on the back and yellow safety helmets, inspecting, cleaning, and repairing concrete bridge railings and abutments over a clean river under bright sunny clouds',
+        captionDesc: "Hari ini tim melaksanakan pemeriksaan dan pemeliharaan struktur jembatan serta bangunan pelengkap jalan demi keselamatan dan kenyamanan masyarakat."
+      },
+      {
+        label: "Satgas Rumah Pompa & Pengendalian Banjir",
+        en: 'Technical flood-control officers wearing bright yellow reflective uniforms with bold text "Satgas DPUBMSDA" on the back and yellow safety helmets, operating and maintaining modern drainage water pumps beside a tidy canal embankment under bright clear daylight',
+        captionDesc: "Hari ini tim melaksanakan pemeliharaan dan kesiapsiagaan operasional rumah pompa pengendali banjir guna mengantisipasi peningkatan debit air."
+      },
+      {
+        label: "Custom (Isi Manual di Kolom Detail)",
+        en: 'Civic public works fieldwork scene featuring officers wearing bright yellow reflective uniforms with bold text "Satgas DPUBMSDA" on the back and yellow safety helmets working energetically in bright daylight',
+        captionDesc: "Hari ini tim lapangan kembali bergerak melaksanakan pemeliharaan infrastruktur demi kelancaran dan kenyamanan aktivitas masyarakat Kabupaten Sidoarjo."
+      }
+    ];
+
+    const TEMPLATE_POSTER = [
+      {
+        label: "Royal Classic DPUBMSDA (Flagship)",
+        wordart: "bold arched 3D WordArt display typography, top line bright white with thick dark navy outline, main line vibrant golden yellow with thick navy outline and drop shadow, dynamic yellow burst accents on both sides, paired with a bold golden yellow ribbon banner directly underneath",
+        panel: "bright warm cream-white rounded card background with crisp royal blue and golden yellow double border, deep royal blue pill date header with white calendar icon, bright yellow circular number badges, dark navy bold text for effortless readability"
+      },
+      {
+        label: "Aqua Hydro SDA",
+        wordart: "sleek glossy 3D ocean-blue and pure white WordArt display typography with crisp water-sheen highlights and deep navy outline, subtle splash sparkle accents, paired with a deep royal blue ribbon banner directly underneath",
+        panel: "crisp pure white rounded card background with vibrant ocean blue and cyan double border, deep navy pill date header with white calendar icon, bright sky-blue circular number badges with crisp white numbers, dark navy bold text"
+      },
+      {
+        label: "Emerald Clean Drainase",
+        wordart: "bold 3D emerald green and bright lemon-yellow WordArt display typography with dark forest-green outline and clean drop shadow, fresh leaf-spark accents, paired with a deep emerald green ribbon banner directly underneath",
+        panel: "bright soft mint-white rounded card background with crisp emerald green and golden yellow double border, deep forest-green pill date header with white calendar icon, bright yellow circular number badges, dark charcoal bold text"
+      },
+      {
+        label: "Safety Amber Konstruksi",
+        wordart: "chunky 3D safety-orange and crisp white WordArt display typography with thick dark navy outline and heavy industrial drop shadow, dynamic yellow-orange burst accents, paired with a dark navy ribbon banner with yellow text directly underneath",
+        panel: "warm soft peach-cream rounded card background with energetic safety-orange and dark navy double border, deep navy pill date header with white calendar icon, bright amber-orange circular number badges, crisp dark navy bold text"
+      }
