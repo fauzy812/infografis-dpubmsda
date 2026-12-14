@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>Generator Ucapan Hari Besar — DPUBMSDA Sidoarjo</title>
+  <link rel="stylesheet" href="style.css" />
+  <script src="config.js"></script>
+</head>
+<body>
+
+  <nav class="topbar">
+    <a href="index.html" class="back-btn">‹ Menu</a>
+    <div class="topbar-title">Ucapan Hari Besar</div>
+    <button type="button" class="reset-btn" onclick="resetForm()">Reset</button>
+  </nav>
+
+  <main class="container">
+
+    <!-- ZONA 1: DATA UCAPAN -->
+    <section class="card">
+      <div class="card-header">
+        <div class="card-header-left">
+          <div class="step-badge">1</div>
+          <div class="card-title">Input Data Ucapan Hari Besar</div>
+        </div>
+      </div>
+
+      <div class="master-note">
+        💡 Dropdown dan akun medsos otomatis tersinkronisasi dengan tab <strong>MASTER_DATA</strong> di Google Sheets.
+      </div>
+
+      <div class="field">
+        <label for="unitBidang">Unit / Bidang Pengirim</label>
+        <select id="unitBidang" onchange="generateAll()"></select>
+      </div>
+
+      <div class="field">
+        <label for="tanggalText">Hari &amp; Tanggal Peringatan</label>
+        <div class="date-input-group">
+          <input type="text" id="tanggalText" placeholder="Contoh: Selasa, 22 Desember 2026" oninput="generateAll()" />
+          <div class="date-btn-wrap" title="Pilih lewat kalender">
+            📅
+            <input type="date" id="tanggalPicker" onchange="DPUB_APP.syncDateFromPicker()" />
+          </div>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="judulUtama">Judul Ucapan / Momen Peringatan</label>
+        <input type="text" id="judulUtama" value="Selamat Hari Ibu Nasional 2026" placeholder="Contoh: Selamat Hari Bakti PU ke-81" oninput="generateAll()" />
+        <div class="chip-wrap">
+          <button type="button" class="chip" onclick="setJudul('Selamat Hari Bakti PU ke-81')">Hari Bakti PU</button>
+          <button type="button" class="chip" onclick="setJudul('Selamat Hari Air Sedunia')">Hari Air Sedunia</button>
+          <button type="button" class="chip" onclick="setJudul('Selamat Hari Ibu Nasional 2026')">Hari Ibu Nasional</button>
+          <button type="button" class="chip" onclick="setJudul('Dirgahayu Republik Indonesia')">HUT RI</button>
+          <button type="button" class="chip" onclick="setJudul('Selamat Hari Jadi Kabupaten Sidoarjo')">Hari Jadi Sidoarjo</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="pesanUtama">Pesan Utama / Harapan</label>
+        <textarea id="pesanUtama" class="textarea-sm" placeholder="Ketik pesan utama ucapan..." oninput="generateAll()">Terima kasih atas kasih sayang, ketulusan, dan dedikasi tanpa batas</textarea>
+      </div>
+
+      <div class="field">
+        <label for="pesanPendukung">Pesan Pendukung / Doa</label>
+        <textarea id="pesanPendukung" class="textarea-sm" placeholder="Ketik doa atau harapan tambahan..." oninput="generateAll()">Perempuan berdaya membawa perubahan positif bagi keluarga dan bangsa</textarea>
+      </div>
+
+      <div class="field">
+        <label for="penandatangan">Subteks / Penandatangan di Poster</label>
+        <input type="text" id="penandatangan" value="Segenap Pimpinan & Keluarga Besar DPUBMSDA Sidoarjo" oninput="generateAll()" />
+      </div>
+
+      <div class="grid-2">
+        <div class="field">
+          <label for="namaPic">Nama PIC / Pembuat</label>
+          <input type="text" id="namaPic" value="Admin Sosmed" oninput="DPUB_APP.saveDraft()" />
+          <div class="chip-wrap" id="picChips"></div>
+        </div>
+        <div class="field">
+          <label for="statusTayang">Status Tayang</label>
+          <select id="statusTayang" onchange="DPUB_APP.saveDraft()"></select>
+        </div>
+      </div>
+    </section>
+
+    <!-- ZONA 2: DESKRIPSI LATAR & GAYA VISUAL -->
+    <section class="card">
+      <div class="card-header">
+        <div class="card-header-left">
+          <div class="step-badge">2</div>
+          <div class="card-title">Deskripsi Latar &amp; Gaya Poster</div>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="deskripsiLatar">Deskripsi Suasana / Ilustrasi Latar (Kolom Bebas)</label>
+        <textarea id="deskripsiLatar" class="textarea-sm" placeholder="Deskripsikan suasana, tokoh, atau ornamen latar yang diinginkan sebelum pembuatan prompt (boleh dikosongkan untuk latar perayaan resmi otomatis)..." oninput="generateAll()"></textarea>
+        <span class="hint">Contoh: "Ilustrasi ibu dan anak Indonesia tersenyum hangat dengan rangkaian bunga melati dan cahaya pagi keemasan".</span>
+      </div>
+
+      <div class="field">
+        <label for="templatePoster">Tema Warna &amp; Tipografi Judul</label>
+        <select id="templatePoster" onchange="generateAll()"></select>
+      </div>
+
+      <div class="field">
+        <label for="gayaVisual">Gaya Visual Ilustrasi</label>
+        <select id="gayaVisual" onchange="generateAll()"></select>
+      </div>
+
+      <div class="field">
+        <label for="rasioPlatform">Rasio &amp; Platform</label>
+        <select id="rasioPlatform" onchange="generateAll()"></select>
+      </div>
+
+      <div class="field">
+        <label for="formatMedsos">Format Box Media Sosial (Pojok Kiri Bawah)</label>
+        <select id="formatMedsos" onchange="generateAll()"></select>
+        <div class="medsos-preview" id="medsosLivePreview">Memuat akun medsos...</div>
+      </div>
+
+      <div class="field">
+        <label>Identitas 3 Logo Wajib (Terkunci Otomatis — Metode A)</label>
+        <div class="logo-lock-box">
+          Unggah <strong>3 file logo referensi</strong> di Google Flow:
+          <div class="logo-grid">
+            <div class="logo-pill">↖️ Kiri Atas: <strong>Logo SDA</strong> (Ukuran Ringkas Sama)</div>
+            <div class="logo-pill">↗️ Kanan Atas: <strong>Logo PU</strong> (Ukuran Ringkas Sama)</div>
+            <div class="logo-pill">↙️ Kiri Bawah: <strong>Box Medsos</strong></div>
+            <div class="logo-pill">↘️ Kanan Bawah: <strong>Panel Putih + Logo BerAKHLAK</strong></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ZONA 3: OUTPUT PROMPT GOOGLE FLOW -->
+    <section class="card">
+      <div class="card-header">
+        <div class="card-header-left">
+          <div class="step-badge">3</div>
+          <div class="card-title">Prompt Gambar Google Flow (Siap Copy)</div>
+        </div>
+      </div>
+      <div class="output-box" id="outputPrompt"></div>
+      <div class="btn-row">
+        <button type="button" class="btn btn-primary" id="btnSaveCopy" onclick="DPUB_APP.saveAndCopyPrompt()">
+          ☁️ Simpan ke Spreadsheet &amp; Salin Prompt
+        </button>
+      </div>
+      <div class="btn-row-2">
+        <button type="button" class="btn btn-dark" onclick="DPUB_APP.copyText('outputPrompt', 'Prompt disalin (tanpa menyimpan ke arsip)')">
+          📋 Salin Tanpa Simpan
+        </button>
+        <a href="https://labs.google/fx/tools/flow" target="_blank" rel="noopener" class="btn btn-flow">
+          🚀 Buka Google Flow
+        </a>
+      </div>
+    </section>
+
+    <!-- ZONA 4: OUTPUT CAPTION INSTAGRAM -->
+    <section class="card">
+      <div class="card-header">
+        <div class="card-header-left">
+          <div class="step-badge">4</div>
+          <div class="card-title">Caption Instagram / Medsos</div>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="gayaCaption">Gaya Bahasa Caption</label>
+        <select id="gayaCaption" onchange="generateAll()"></select>
+      </div>
+
+      <div class="char-stat" id="charStat">✅ Aman (0/2.200 karakter)</div>
+      <div class="caption-box" id="outputCaption"></div>
+
+      <div class="btn-row">
+        <button type="button" class="btn btn-success" onclick="DPUB_APP.copyText('outputCaption', 'Caption Instagram berhasil disalin!')">
+          📋 Salin Caption IG
+        </button>
+      </div>
+    </section>
+
+    <!-- ZONA 5: ARSIP SPREADSHEET TIM -->
+    <section class="card">
+      <div class="card-header">
+        <div class="card-header-left">
+          <div class="step-badge">5</div>
+          <div class="card-title">Arsip Ucapan Tim</div>
+        </div>
+        <span class="history-count" id="historyCount">0 Data</span>
+      </div>
+
+      <div class="sync-bar">
+        <span id="syncStatusText">⏳ Menyinkronkan Master Data &amp; Arsip...</span>
+        <button type="button" class="sync-refresh" onclick="DPUB_APP.fetchCloudData()">🔄 Sync Master</button>
+      </div>
+
+      <div id="historyContainer"></div>
+    </section>
+
+  </main>
+
+  <div class="toast" id="toast">Tersalin!</div>
+
+  <script src="app.js"></script>
+  <script>
+    function setJudul(text) {
+      document.getElementById("judulUtama").value = text;
+      generateAll();
+    }
+
+    function generateAll() {
+      const unit = document.getElementById("unitBidang").value;
+      const tanggal = document.getElementById("tanggalText").value.trim() || "Selasa, 22 Desember 2026";
+      const judul = document.getElementById("judulUtama").value.trim() || "Selamat Hari Ibu Nasional 2026";
+      const pesan1 = document.getElementById("pesanUtama").value.trim();
+      const pesan2 = document.getElementById("pesanPendukung").value.trim();
+      const ttd = document.getElementById("penandatangan").value.trim();
+      const latar = document.getElementById("deskripsiLatar").value.trim();
+
+      const template = DPUB_APP.findMasterItem("TEMPLATE_POSTER", document.getElementById("templatePoster").value);
+      const gaya = DPUB_APP.findMasterItem("GAYA_VISUAL", document.getElementById("gayaVisual").value);
+      const rasio = DPUB_APP.findMasterItem("RASIO_PLATFORM", document.getElementById("rasioPlatform").value);
+      const captionObj = DPUB_APP.findMasterItem("GAYA_CAPTION", document.getElementById("gayaCaption").value);
+      const medsosInstruction = DPUB_APP.getMedsosInstructionEN(document.getElementById("formatMedsos").value);
+      const medsosCfg = DPUB_APP.getMedsosConfig();
+
+      const sceneDescription = latar
+        ? latar
+        : "Warm celebratory civic greeting composition with soft festive golden sunlight, subtle Indonesian cultural ornaments, and clean open framing that keeps all text highly legible";
+
+      const messagesList = [pesan1, pesan2].filter(Boolean);
+      const messagesPromptPart = messagesList.map(function(m, i) { return (i + 1) + ') "' + m + '"'; }).join("; ");
+
+      const promptText = [
+        "[ROLE]: Act as a Senior Brand and Editorial Greeting Poster Designer specializing in warm, celebratory, and culturally resonant civic greeting visuals.",
+        "[FORMAT & ASPECT RATIO]: " + rasio.en1,
+        "[VISUAL STYLE & PALETTE]: " + gaya.en1 + ", color palette: bright vibrant blue, clean white, and energetic yellow-gold accents",
+        DPUB_APP.getThreeLogosRuleEN(),
+        "[LAYOUT BLUEPRINT]: Centered celebratory editorial poster layout with 4 clear zones: (1) TOP HEADER: Compact equal-sized top-left Logo SDA and top-right Logo PU framing a clean upper-center space, with a small date pill displaying \"" + tanggal + "\". (2) MAIN VISUAL SCENE: " + sceneDescription + ". (3) CENTER EDITORIAL GREETING PANEL: Elegant bold display headline paired with a clean high-contrast translucent or crisp white-cream message card so every Indonesian word is sharp and easy to read. (4) BOTTOM EDGE: Bottom-left social media box balanced horizontally with a clean solid pure-white rounded panel in the bottom-right corner holding the Logo BerAKHLAK, finished with dynamic curved graphic waves along the bottom edge.",
+        '[TOP & MAIN HEADLINE]: Render Indonesian greeting headline "' + judul + '" using typography style: ' + template.en1 + ". Keep the top-left and top-right corners uncluttered with small equal-sized badges for the SDA and PU logos.",
+        "[TEXT CONTENT - INDONESIAN (RENDER VERBATIM)]: " + (messagesPromptPart ? "Greeting Messages: " + messagesPromptPart + ". " : "") + (ttd ? 'Sign-off text at bottom of message card: "' + ttd + '".' : ""),
+        "[SOCIAL MEDIA BOX - BOTTOM LEFT]: " + medsosInstruction,
+        "[TYPOGRAPHY & QUALITY GUARDRAILS]: Render all Indonesian text verbatim with 100% accurate spelling, crisp high-contrast legibility, zero gibberish/garbled letters, zero random watermarks or extra unrequested logos."
+      ].join("\n");
+
+      document.getElementById("outputPrompt").textContent = promptText;
+
+      const bulletLines = messagesList.map(function(m) { return "• " + m; }).join("\n");
+      const captionText = [
+        "✨ " + judul.toUpperCase() + " | " + tanggal + " 🗓️",
+        "",
+        captionObj.en1,
+        "",
+        bulletLines,
+        ttd ? "• " + ttd : "",
+        "",
+        "💬 Mari rayakan momen penuh makna ini dengan semangat kebersamaan dan optimisme. Sampaikan doa dan ucapan terbaik Anda di kolom komentar! ✨",
+        "",
+        "📲 Tetap terhubung dengan kami:",
+        medsosCfg.captionLines,
+        "",
+        medsosCfg.hashtags
+      ].filter(function(line, idx, arr) {
+        return !(line === "" && arr[idx - 1] === "");
+      }).join("\n");
+
+      DPUB_APP.updateCaptionStats(captionText);
+      DPUB_APP.saveDraft();
+    }
+
+    function getFormState() {
+      return {
+        unitBidang: document.getElementById("unitBidang").value,
+        tanggalPicker: document.getElementById("tanggalPicker").value,
+        tanggalText: document.getElementById("tanggalText").value,
+        judulUtama: document.getElementById("judulUtama").value,
+        pesanUtama: document.getElementById("pesanUtama").value,
+        pesanPendukung: document.getElementById("pesanPendukung").value,
+        penandatangan: document.getElementById("penandatangan").value,
+        deskripsiLatar: document.getElementById("deskripsiLatar").value,
+        namaPic: document.getElementById("namaPic").value,
+        statusTayang: document.getElementById("statusTayang").value,
+        templatePoster: document.getElementById("templatePoster").value,
+        gayaVisual: document.getElementById("gayaVisual").value,
+        rasioPlatform: document.getElementById("rasioPlatform").value,
+        formatMedsos: document.getElementById("formatMedsos").value,
+        gayaCaption: document.getElementById("gayaCaption").value
+      };
+    }
+
+    function applyFormState(d) {
+      if (!d) return;
+      if (d.unitBidang) document.getElementById("unitBidang").value = DPUB_APP.resolveSelectName("UNIT_BIDANG", d.unitBidang);
+      if (d.tanggalPicker) document.getElementById("tanggalPicker").value = d.tanggalPicker;
+      if (d.tanggalText) document.getElementById("tanggalText").value = d.tanggalText;
+      if (d.judulUtama !== undefined) document.getElementById("judulUtama").value = d.judulUtama;
+      if (d.pesanUtama !== undefined) document.getElementById("pesanUtama").value = d.pesanUtama;
+      if (d.pesanPendukung !== undefined) document.getElementById("pesanPendukung").value = d.pesanPendukung;
+      if (d.penandatangan !== undefined) document.getElementById("penandatangan").value = d.penandatangan;
+      if (d.deskripsiLatar !== undefined) document.getElementById("deskripsiLatar").value = d.deskripsiLatar;
+      if (d.namaPic !== undefined) document.getElementById("namaPic").value = d.namaPic;
+      if (d.statusTayang) document.getElementById("statusTayang").value = DPUB_APP.resolveSelectName("STATUS_TAYANG", d.statusTayang);
+      if (d.templatePoster !== undefined) document.getElementById("templatePoster").value = DPUB_APP.resolveSelectName("TEMPLATE_POSTER", d.templatePoster);
+      if (d.gayaVisual !== undefined) document.getElementById("gayaVisual").value = DPUB_APP.resolveSelectName("GAYA_VISUAL", d.gayaVisual);
+      if (d.rasioPlatform !== undefined) document.getElementById("rasioPlatform").value = DPUB_APP.resolveSelectName("RASIO_PLATFORM", d.rasioPlatform);
+      if (d.formatMedsos !== undefined) document.getElementById("formatMedsos").value = DPUB_APP.resolveSelectName("FORMAT_MEDSOS", d.formatMedsos);
+      if (d.gayaCaption !== undefined) document.getElementById("gayaCaption").value = DPUB_APP.resolveSelectName("GAYA_CAPTION", d.gayaCaption);
+    }
+
+    function resetForm() {
+      try { localStorage.removeItem("dpubmsda_ucapan_draft_v1"); } catch (e) {}
+      DPUB_APP.setTodayDate();
+      document.getElementById("unitBidang").value = DPUB_APP.resolveSelectName("UNIT_BIDANG", "Sekretariat");
+      document.getElementById("judulUtama").value = "Selamat Hari Ibu Nasional 2026";
+      document.getElementById("pesanUtama").value = "Terima kasih atas kasih sayang, ketulusan, dan dedikasi tanpa batas";
+      document.getElementById("pesanPendukung").value = "Perempuan berdaya membawa perubahan positif bagi keluarga dan bangsa";
+      document.getElementById("penandatangan").value = "Segenap Pimpinan & Keluarga Besar DPUBMSDA Sidoarjo";
+      document.getElementById("deskripsiLatar").value = "";
+      document.getElementById("namaPic").value = "Admin Sosmed";
+      document.getElementById("statusTayang").value = DPUB_APP.resolveSelectName("STATUS_TAYANG", "Siap Posting");
+      document.getElementById("templatePoster").selectedIndex = 0;
+      document.getElementById("gayaVisual").value = DPUB_APP.resolveSelectName("GAYA_VISUAL", "3D Pixar / Animasi Ramah");
+      document.getElementById("rasioPlatform").value = DPUB_APP.resolveSelectName("RASIO_PLATFORM", "4:5 (Feed Instagram / Facebook Portrait)");
+      document.getElementById("formatMedsos").selectedIndex = 0;
+      document.getElementById("gayaCaption").value = DPUB_APP.resolveSelectName("GAYA_CAPTION", "Santai & Ramah");
+      generateAll();
+      DPUB_APP.showToast("Formulir ucapan direset");
+    }
+
+    DPUB_APP.initPage({
+      kategori: "Ucapan",
+      itemNoun: "pesan",
+      draftKey: "dpubmsda_ucapan_draft_v1",
+      historyKey: "dpubmsda_ucapan_history_v1",
+      defaults: {
+        unitBidang: "Sekretariat",
+        gayaVisual: "3D Pixar / Animasi Ramah",
+        rasioPlatform: "4:5 (Feed Instagram / Facebook Portrait)",
+        gayaCaption: "Santai & Ramah",
+        statusTayang: "Siap Posting"
+      },
+      onGenerate: generateAll,
+      getState: getFormState,
+      applyState: applyFormState,
+      applyFallbackRecord: function(item) {
+        document.getElementById("unitBidang").value = DPUB_APP.resolveSelectName("UNIT_BIDANG", item.unit);
+        document.getElementById("tanggalText").value = item.tanggal;
+        document.getElementById("judulUtama").value = item.judul;
+        if (item.isi) document.getElementById("pesanUtama").value = item.isi;
+        if (item.pic) document.getElementById("namaPic").value = item.pic;
+        if (item.statusTayang) document.getElementById("statusTayang").value = DPUB_APP.resolveSelectName("STATUS_TAYANG", item.statusTayang);
+      },
+      buildRecord: function() {
+        const state = getFormState();
+        const msgs = [state.pesanUtama, state.pesanPendukung, state.penandatangan].filter(Boolean);
+        const ratioShort = state.rasioPlatform.split(" ")[0];
+        return {
+          id: "UCP-" + Date.now(),
+          savedAt: new Date().toLocaleString("id-ID", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" }),
+          kategori: "Ucapan",
+          tanggal: state.tanggalText || "Tanpa Tanggal",
+          unit: state.unitBidang,
+          judul: state.judulUtama || "Ucapan Hari Besar",
+          isi: msgs.map(function(m) { return "• " + m; }).join("\n"),
+          locCount: msgs.length,
+          prompt: document.getElementById("outputPrompt").textContent,
+          caption: document.getElementById("outputCaption").textContent,
+          visual: state.gayaVisual + " • " + ratioShort,
+          pic: state.namaPic.trim() || "Admin Sosmed",
+          statusTayang: state.statusTayang,
+          stateJson: JSON.stringify(state)
+        };
+      }
+    });
+  </script>
+</body>
+</html>
