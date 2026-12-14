@@ -1,5 +1,5 @@
 window.DPUB_APP = (function() {
-  const MASTER_CACHE_KEY = "dpubmsda_master_cache_v3";
+  const MASTER_CACHE_KEY = "dpubmsda_master_cache_v4";
   const ARCHIVE_STEP = 10;
 
   let cachedRecords = [];
@@ -146,6 +146,33 @@ window.DPUB_APP = (function() {
         nama: "Modern Bento Pill",
         en1: "compact bold 3D royal-blue and golden-yellow WordArt display typography with clean white sticker outline, paired with a sleek rounded pill-shaped subtitle tag directly underneath instead of a traditional ribbon",
         en2: "modern large-radius Bento-style cream-white card background with clean royal blue border, sleek rounded blue date pill with white calendar icon, bright yellow circular number badges, bold dark navy text"
+      }
+    ],
+    NUANSA_UCAPAN: [
+      {
+        nama: "Hari Bakti PU & Kedinasan (Biru Navy & Kuning DPUBMSDA)",
+        en1: "bold arched 3D golden-yellow and pure white civic display typography with deep royal-navy outline and clean drop shadow, paired with a deep royal-blue ribbon banner with yellow trim",
+        en2: "official DPUBMSDA royal-blue and energetic golden-yellow celebratory framing with subtle modern infrastructure geometric lines, crisp cream-white rounded quote card with royal-blue and yellow double border and sharp dark navy text"
+      },
+      {
+        nama: "Nasional & Kenegaraan (Merah Putih & Emas)",
+        en1: "bold authoritative 3D metallic gold and crisp pure white display typography with deep crimson-red outline and subtle golden glow, paired with a sleek crimson-red and gold ribbon banner",
+        en2: "patriotic Indonesian red-and-white celebratory framing with subtle golden ornamental accents, crisp pure-white rounded quote card with crimson-gold double border and sharp dark navy text"
+      },
+      {
+        nama: "Keagamaan / Islami (Hijau Zamrud & Emas)",
+        en1: "elegant ornamental 3D warm gold and ivory-white display typography with deep emerald-green outline and soft festive glow, paired with a deep emerald-green ribbon banner with gold trim",
+        en2: "serene emerald-green and warm gold celebratory framing with subtle Islamic geometric star-and-lantern motifs, luminous ivory-white rounded quote card with emerald and gold border and dark forest-green text"
+      },
+      {
+        nama: "Sosial, Kemanusiaan & Hari Ibu (Hangat Pastel & Floral)",
+        en1: "warm expressive 3D golden-amber and pure white display typography with deep navy-plum outline and soft sunlit glow, paired with a warm coral-gold ribbon banner",
+        en2: "warm welcoming soft cream-gold and gentle floral celebratory framing with soft sunlit bokeh, clean pure-white rounded quote card with warm gold border and dark charcoal-navy text"
+      },
+      {
+        nama: "Perayaan Umum / Tahun Baru (Cerah Modern)",
+        en1: "vibrant modern 3D sky-blue and sunny-yellow display typography with crisp white sticker outline and deep navy shadow, paired with a bright royal-blue ribbon banner",
+        en2: "bright festive sky-blue, white, and golden-yellow celebratory framing with clean dynamic light bursts, crisp white rounded quote card with bright blue border and dark navy text"
       }
     ],
     GAYA_VISUAL: [
@@ -340,6 +367,7 @@ window.DPUB_APP = (function() {
     populateSelectByName("statusTayang", "STATUS_TAYANG", defs.statusTayang || "Siap Posting");
     populateSelectByName("presetIlustrasi", "PRESET_ILUSTRASI", defs.presetIlustrasi);
     populateSelectByName("templatePoster", "TEMPLATE_POSTER", defs.templatePoster);
+    populateSelectByName("nuansaUcapan", "NUANSA_UCAPAN", defs.nuansaUcapan);
     populateSelectByName("gayaVisual", "GAYA_VISUAL", defs.gayaVisual);
     populateSelectByName("rasioPlatform", "RASIO_PLATFORM", defs.rasioPlatform);
     populateSelectByName("formatMedsos", "FORMAT_MEDSOS", defs.formatMedsos);
