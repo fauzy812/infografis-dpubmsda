@@ -132,6 +132,19 @@
           <label for="jabatanKadis">Jabatan di Pita Nama</label>
           <input type="text" id="jabatanKadis" value="Kepala Dinas PUBMSDA Kab. Sidoarjo" oninput="generateAll()" />
         </div>
+        <div class="field">
+          <label for="bajuKadis">Prompt Ubah Baju / Pakaian Kepala Dinas (Opsional)</label>
+          <textarea id="bajuKadis" class="textarea-sm" placeholder="Kosongkan jika tetap memakai pakaian asli di foto, atau ketik pakaian baru (misal: mengenakan seragam PDH khaki ASN, baju koko putih dan peci hitam, atau rompi Satgas PU)..." oninput="generateAll()"></textarea>
+          <div class="chip-wrap">
+            <button type="button" class="chip" onclick="setBajuKadis('')">Asli Sesuai Foto</button>
+            <button type="button" class="chip" onclick="setBajuKadis('mengenakan seragam dinas harian (PDH) ASN warna khaki lengkap dengan atribut resmi dan papan nama')">👔 PDH Khaki</button>
+            <button type="button" class="chip" onclick="setBajuKadis('mengenakan kemeja lapangan dan rompi keselamatan kuning-biru bertuliskan Satgas DPUBMSDA')">🦺 Rompi Satgas</button>
+            <button type="button" class="chip" onclick="setBajuKadis('mengenakan baju koko putih bersih berkerah rapi dan peci hitam nasional')">🕌 Koko &amp; Peci</button>
+            <button type="button" class="chip" onclick="setBajuKadis('mengenakan kemeja batik Korpri warna biru resmi')">🇮🇩 Batik Korpri</button>
+            <button type="button" class="chip" onclick="setBajuKadis('mengenakan setelan jas formal warna biru dongker gelap, kemeja putih, dan dasi')">🤵 Jas Resmi</button>
+          </div>
+          <span class="hint">Wajah kepala dinas tetap dipertahankan 100% mirip foto referensi, hanya pakaiannya yang disesuaikan.</span>
+        </div>
       </div>
 
       <div class="field">
@@ -298,6 +311,11 @@
       box.style.display = (opsi === "dengan_foto") ? "block" : "none";
     }
 
+    function setBajuKadis(text) {
+      document.getElementById("bajuKadis").value = text;
+      generateAll();
+    }
+
     function applyMomentPreset(key) {
       const p = MOMENT_PRESETS[key];
       if (!p) return;
@@ -320,6 +338,7 @@
       const opsiKadis = document.getElementById("opsiFotoKadis").value;
       const namaKadis = document.getElementById("namaKadis").value.trim();
       const jabatanKadis = document.getElementById("jabatanKadis").value.trim() || "Kepala Dinas PUBMSDA Kab. Sidoarjo";
+      const bajuKadis = document.getElementById("bajuKadis").value.trim();
       const latar = document.getElementById("deskripsiLatar").value.trim();
 
       const nuansa = DPUB_APP.findMasterItem("NUANSA_UCAPAN", document.getElementById("nuansaUcapan").value);
@@ -336,8 +355,12 @@
 
       const isWithKadis = (opsiKadis === "dengan_foto");
 
+      const outfitInstructionEN = bajuKadis
+        ? 'OUTFIT / WARDROBE CHANGE INSTRUCTION: Replace the clothing/outfit of the person in the 4th reference photo so they are wearing: "' + bajuKadis + '", tailored neatly and naturally in waist-up portrait pose, while keeping their exact face, facial features, skin tone, and identity 100% consistent with the 4th reference photo.'
+        : "Keep their dignified formal civic attire consistent with the 4th reference photo in a neat waist-up portrait pose.";
+
       const brandingRuleEN = isWithKadis
-        ? "[BRANDING, 3 LOGOS & HEAD OF DEPARTMENT PHOTO RULE (4 REFERENCE IMAGES)]: Use all 4 uploaded reference images accurately and preserve their exact original shapes, colors, emblems, lettering, and facial likeness without distortion: (1) TOP-LEFT CORNER: Place the uploaded Logo SDA (Sumber Daya Air) at a compact, modest, and proportional badge size; (2) TOP-RIGHT CORNER: Place the uploaded Logo PU (Pekerjaan Umum) at the EXACT SAME compact height and visual scale as the top-left Logo SDA so both top logos look balanced and never oversized; (3) BOTTOM-RIGHT CORNER: Place the uploaded Logo BerAKHLAK inside a clean, solid pure-white rounded rectangular badge panel with subtle soft shadow, aligned horizontally with the bottom-left social media box; (4) RIGHT / LOWER-RIGHT PORTRAIT SUBJECT: Seamlessly integrate the 4th uploaded reference photo (Head of Department portrait) in dignified waist-up formal civic attire standing neatly on the right side above the white BerAKHLAK logo panel, accompanied by a clean official nameplate pill displaying \"" + (namaKadis || "Kepala Dinas PUBMSDA") + "\" and subtitle \"" + jabatanKadis + "\"."
+        ? "[BRANDING, 3 LOGOS & HEAD OF DEPARTMENT PHOTO RULE (4 REFERENCE IMAGES)]: Use all 4 uploaded reference images accurately and preserve their exact original shapes, colors, emblems, lettering, and facial likeness without distortion: (1) TOP-LEFT CORNER: Place the uploaded Logo SDA (Sumber Daya Air) at a compact, modest, and proportional badge size; (2) TOP-RIGHT CORNER: Place the uploaded Logo PU (Pekerjaan Umum) at the EXACT SAME compact height and visual scale as the top-left Logo SDA so both top logos look balanced and never oversized; (3) BOTTOM-RIGHT CORNER: Place the uploaded Logo BerAKHLAK inside a clean, solid pure-white rounded rectangular badge panel with subtle soft shadow, aligned horizontally with the bottom-left social media box; (4) RIGHT / LOWER-RIGHT PORTRAIT SUBJECT: Seamlessly integrate the 4th uploaded reference photo (Head of Department portrait) standing neatly on the right side above the white BerAKHLAK logo panel. " + outfitInstructionEN + ' Accompany the portrait with a clean official nameplate pill displaying "' + (namaKadis || "Kepala Dinas PUBMSDA") + '" and subtitle "' + jabatanKadis + '".'
         : DPUB_APP.getThreeLogosRuleEN();
 
       const layoutBlueprintEN = isWithKadis
@@ -403,6 +426,7 @@
         opsiFotoKadis: document.getElementById("opsiFotoKadis").value,
         namaKadis: document.getElementById("namaKadis").value,
         jabatanKadis: document.getElementById("jabatanKadis").value,
+        bajuKadis: document.getElementById("bajuKadis").value,
         nuansaUcapan: document.getElementById("nuansaUcapan").value,
         deskripsiLatar: document.getElementById("deskripsiLatar").value,
         namaPic: document.getElementById("namaPic").value,
@@ -426,6 +450,7 @@
       if (d.opsiFotoKadis) document.getElementById("opsiFotoKadis").value = d.opsiFotoKadis;
       if (d.namaKadis !== undefined) document.getElementById("namaKadis").value = d.namaKadis;
       if (d.jabatanKadis !== undefined) document.getElementById("jabatanKadis").value = d.jabatanKadis;
+      if (d.bajuKadis !== undefined) document.getElementById("bajuKadis").value = d.bajuKadis;
       if (d.nuansaUcapan !== undefined) document.getElementById("nuansaUcapan").value = DPUB_APP.resolveSelectName("NUANSA_UCAPAN", d.nuansaUcapan);
       if (d.deskripsiLatar !== undefined) document.getElementById("deskripsiLatar").value = d.deskripsiLatar;
       if (d.namaPic !== undefined) document.getElementById("namaPic").value = d.namaPic;
@@ -438,7 +463,7 @@
     }
 
     function resetForm() {
-      try { localStorage.removeItem("dpubmsda_ucapan_draft_v2"); } catch (e) {}
+      try { localStorage.removeItem("dpubmsda_ucapan_draft_v3"); } catch (e) {}
       DPUB_APP.setTodayDate();
       document.getElementById("frasaPembuka").selectedIndex = 0;
       document.getElementById("judulUtama").value = "Hari Bakti PU ke-81";
@@ -448,6 +473,7 @@
       document.getElementById("opsiFotoKadis").value = "tanpa_foto";
       document.getElementById("namaKadis").value = "";
       document.getElementById("jabatanKadis").value = "Kepala Dinas PUBMSDA Kab. Sidoarjo";
+      document.getElementById("bajuKadis").value = "";
       toggleKadisFields();
       document.getElementById("nuansaUcapan").selectedIndex = 0;
       document.getElementById("deskripsiLatar").value = "";
@@ -464,7 +490,7 @@
     DPUB_APP.initPage({
       kategori: "Ucapan",
       itemNoun: "kutipan",
-      draftKey: "dpubmsda_ucapan_draft_v2",
+      draftKey: "dpubmsda_ucapan_draft_v3",
       historyKey: "dpubmsda_ucapan_history_v2",
       defaults: {
         nuansaUcapan: "Hari Bakti PU & Kedinasan (Biru Navy & Kuning DPUBMSDA)",
