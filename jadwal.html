@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
   <title>Generator Jadwal Harian — DPUBMSDA Sidoarjo</title>
+  <script src="config.js"></script>
   <style>
     :root {
       --primary: #0f3d91;
@@ -107,9 +108,7 @@
       font-weight: 700;
       color: var(--primary);
     }
-    .field {
-      margin-bottom: 14px;
-    }
+    .field { margin-bottom: 14px; }
     .field:last-child { margin-bottom: 0; }
     label {
       display: block;
@@ -169,9 +168,7 @@
       border-radius: 999px;
       cursor: pointer;
     }
-    .chip:active {
-      background: #dbeafe;
-    }
+    .chip:active { background: #dbeafe; }
     .logo-lock-box {
       background: #f8fafc;
       border: 1px dashed #94a3b8;
@@ -249,6 +246,7 @@
       text-decoration: none;
     }
     .btn:active { transform: scale(0.99); }
+    .btn:disabled { opacity: 0.65; cursor: wait; }
     .btn-primary { background: var(--primary-light); color: #fff; }
     .btn-dark { background: #1e293b; color: #fff; }
     .btn-success { background: var(--success); color: #fff; }
@@ -263,7 +261,30 @@
       border-radius: 999px;
       margin-bottom: 8px;
     }
-    /* Style Riwayat Database */
+    /* Database Spreadsheet Status & List */
+    .sync-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 8px 12px;
+      margin-bottom: 12px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .sync-refresh {
+      background: #fff;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--primary);
+      cursor: pointer;
+    }
     .history-count {
       font-size: 11.5px;
       font-weight: 700;
@@ -302,10 +323,10 @@
       font-size: 14px;
       font-weight: 700;
       color: var(--text);
-      margin-bottom: 4px;
+      margin-bottom: 3px;
     }
     .history-sub {
-      font-size: 12px;
+      font-size: 11.5px;
       color: var(--muted);
       margin-bottom: 10px;
     }
@@ -393,7 +414,7 @@
       </div>
 
       <div class="field">
-        <label for="tanggalText">Hari & Tanggal Kegiatan (Header Panel)</label>
+        <label for="tanggalText">Hari &amp; Tanggal Kegiatan (Header Panel)</label>
         <div class="date-row">
           <input type="date" id="tanggalPicker" onchange="syncDateFromPicker()" />
           <input type="text" id="tanggalText" placeholder="Contoh: Senin, 14 Desember 2026" oninput="generateAll()" />
@@ -431,7 +452,7 @@ Saluran Anak Afvour Ketapang Desa Wunut Kecamatan Porong</textarea>
       <div class="card-header">
         <div class="card-header-left">
           <div class="step-badge">2</div>
-          <div class="card-title">Pengaturan Visual & Gaya Poster</div>
+          <div class="card-title">Pengaturan Visual &amp; Gaya Poster</div>
         </div>
       </div>
 
@@ -536,12 +557,12 @@ Saluran Anak Afvour Ketapang Desa Wunut Kecamatan Porong</textarea>
       </div>
       <div class="output-box" id="outputPrompt"></div>
       <div class="btn-row">
-        <button type="button" class="btn btn-primary" onclick="saveAndCopyPrompt()">
-          📋 Simpan ke Riwayat &amp; Salin Prompt
+        <button type="button" class="btn btn-primary" id="btnSaveCopy" onclick="saveAndCopyPrompt()">
+          ☁️ Simpan ke Spreadsheet &amp; Salin Prompt
         </button>
       </div>
       <div class="btn-row-2">
-        <button type="button" class="btn btn-dark" onclick="saveToHistory(true)">
+        <button type="button" class="btn btn-dark" id="btnSaveOnly" onclick="saveToCloud(true)">
           💾 Simpan Saja
         </button>
         <a href="https://labs.google/fx/tools/flow" target="_blank" rel="noopener" class="btn btn-flow">
@@ -578,15 +599,21 @@ Saluran Anak Afvour Ketapang Desa Wunut Kecamatan Porong</textarea>
       </div>
     </section>
 
-    <!-- ZONA 5: DATABASE RIWAYAT TERSIMPAN -->
+    <!-- ZONA 5: DATABASE GOOGLE SHEETS TIM -->
     <section class="card">
       <div class="card-header">
         <div class="card-header-left">
           <div class="step-badge">5</div>
-          <div class="card-title">Database Riwayat Prompt</div>
+          <div class="card-title">Arsip Spreadsheet Tim</div>
         </div>
-        <span class="history-count" id="historyCount">0 Tersimpan</span>
+        <span class="history-count" id="historyCount">0 Data</span>
       </div>
+
+      <div class="sync-bar">
+        <span id="syncStatusText">⏳ Memeriksa koneksi spreadsheet...</span>
+        <button type="button" class="sync-refresh" onclick="fetchCloudHistory()">🔄 Refresh</button>
+      </div>
+
       <div id="historyContainer"></div>
     </section>
 
@@ -596,7 +623,18 @@ Saluran Anak Afvour Ketapang Desa Wunut Kecamatan Porong</textarea>
 
   <script>
     const DRAFT_KEY = "dpubmsda_jadwal_draft_v2";
-    const HISTORY_KEY = "dpubmsda_jadwal_history_v1";
+    const LOCAL_HISTORY_KEY = "dpubmsda_jadwal_history_v1";
+    const KATEGORI_NAMA = "Jadwal Harian";
+
+    let cachedRecords = [];
+
+    function getApiUrl() {
+      if (window.APP_CONFIG && window.APP_CONFIG.SPREADSHEET_API_URL) {
+        const u = String(window.APP_CONFIG.SPREADSHEET_API_URL).trim();
+        if (u.startsWith("https://script.google.com/")) return u;
+      }
+      return "";
+    }
 
     const PRESET_ILUSTRASI = [
       {
@@ -893,83 +931,188 @@ Saluran Anak Afvour Ketapang Desa Wunut Kecamatan Porong</textarea>
       } catch (e) { return false; }
     }
 
-    // DATABASE RIWAYAT LOKAL
-    function getHistory() {
-      try {
-        return JSON.parse(localStorage.getItem(HISTORY_KEY)) || [];
-      } catch (e) { return []; }
+    function getLocalHistory() {
+      try { return JSON.parse(localStorage.getItem(LOCAL_HISTORY_KEY)) || []; } catch (e) { return []; }
     }
 
-    function saveToHistory(notify) {
+    function saveLocalHistory(list) {
+      try { localStorage.setItem(LOCAL_HISTORY_KEY, JSON.stringify(list)); } catch (e) {}
+    }
+
+    function buildRecordObject() {
       const state = getFormState();
       const locs = parseLocations(state.daftarLokasi);
-      const item = {
-        id: Date.now(),
-        savedAt: new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" }),
+      const tSelect = document.getElementById("templatePoster");
+      const rSelect = document.getElementById("rasioPlatform");
+      const visualSummary = tSelect.options[tSelect.selectedIndex].text + " • " + rSelect.options[rSelect.selectedIndex].text.split(" ")[0];
+
+      return {
+        id: "JDL-" + Date.now(),
+        savedAt: new Date().toLocaleString("id-ID", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" }),
+        kategori: KATEGORI_NAMA,
         tanggal: state.tanggalText || "Tanpa Tanggal",
         unit: state.unitBidang,
         judul: state.judulUtama || "Jadwal Satgas",
+        isi: locs.map(function(l, i) { return (i + 1) + ". " + l; }).join("\n"),
         locCount: locs.length,
         prompt: document.getElementById("outputPrompt").textContent,
         caption: document.getElementById("outputCaption").textContent,
-        state: state
+        visual: visualSummary,
+        stateJson: JSON.stringify(state)
       };
-      const list = getHistory();
-      list.unshift(item);
-      if (list.length > 50) list.pop();
-      try { localStorage.setItem(HISTORY_KEY, JSON.stringify(list)); } catch (e) {}
-      renderHistory();
-      if (notify) showToast("Tersimpan ke Database Riwayat!");
+    }
+
+    async function saveToCloud(notify) {
+      const record = buildRecordObject();
+      // Simpan juga di HP sebagai cadangan instan
+      const localList = getLocalHistory();
+      localList.unshift(record);
+      if (localList.length > 40) localList.pop();
+      saveLocalHistory(localList);
+
+      const apiUrl = getApiUrl();
+      if (!apiUrl) {
+        cachedRecords = localList;
+        renderRecords(cachedRecords);
+        if (notify) showToast("Tersimpan di memori HP (Isi config.js untuk Spreadsheet)");
+        return;
+      }
+
+      const btn1 = document.getElementById("btnSaveCopy");
+      const btn2 = document.getElementById("btnSaveOnly");
+      btn1.disabled = true;
+      btn2.disabled = true;
+
+      try {
+        await fetch(apiUrl, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ action: "save", data: record })
+        });
+        if (notify) showToast("Tersimpan ke Google Sheets Tim!");
+        await fetchCloudHistory();
+      } catch (err) {
+        cachedRecords = localList;
+        renderRecords(cachedRecords);
+        if (notify) showToast("Tersimpan lokal (cek koneksi internet)");
+      } finally {
+        btn1.disabled = false;
+        btn2.disabled = false;
+      }
     }
 
     function saveAndCopyPrompt() {
-      saveToHistory(false);
-      copyText("outputPrompt", "Disimpan & Prompt Google Flow disalin!");
+      copyText("outputPrompt", "Prompt disalin & menyimpan ke Spreadsheet...");
+      saveToCloud(false);
+    }
+
+    async function fetchCloudHistory() {
+      const apiUrl = getApiUrl();
+      const statusEl = document.getElementById("syncStatusText");
+
+      if (!apiUrl) {
+        statusEl.textContent = "🟡 Mode Lokal HP (URL Spreadsheet belum diisi di config.js)";
+        cachedRecords = getLocalHistory();
+        renderRecords(cachedRecords);
+        return;
+      }
+
+      statusEl.textContent = "⏳ Mengambil data dari Google Sheets...";
+      try {
+        const res = await fetch(apiUrl + "?kategori=" + encodeURIComponent(KATEGORI_NAMA));
+        const json = await res.json();
+        if (json.status === "ok" && Array.isArray(json.data)) {
+          cachedRecords = json.data;
+          statusEl.textContent = "🟢 Terhubung ke Google Sheets Tim";
+          renderRecords(cachedRecords);
+        } else {
+          throw new Error("Format respons tidak sesuai");
+        }
+      } catch (err) {
+        statusEl.textContent = "⚠️ Gagal memuat Spreadsheet (menampilkan arsip HP)";
+        cachedRecords = getLocalHistory();
+        renderRecords(cachedRecords);
+      }
     }
 
     function loadHistoryItem(id) {
-      const item = getHistory().find(function(x) { return x.id === id; });
+      const item = cachedRecords.find(function(x) { return String(x.id) === String(id); });
       if (!item) return;
-      applyFormState(item.state);
-      generateAll();
-      window.scrollTo({ top: 0, behavior: "smooth" });
-      showToast("Data dimuat ke formulir!");
+      try {
+        const parsedState = item.state || (item.stateJson ? JSON.parse(item.stateJson) : null);
+        if (parsedState) {
+          applyFormState(parsedState);
+        } else {
+          document.getElementById("unitBidang").value = item.unit;
+          document.getElementById("tanggalText").value = item.tanggal;
+          document.getElementById("judulUtama").value = item.judul;
+          if (item.isi) document.getElementById("daftarLokasi").value = item.isi;
+        }
+        generateAll();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        showToast("Data dimuat ke formulir!");
+      } catch (e) {
+        showToast("Gagal memuat data.");
+      }
     }
 
     function copyHistoryField(id, field) {
-      const item = getHistory().find(function(x) { return x.id === id; });
+      const item = cachedRecords.find(function(x) { return String(x.id) === String(id); });
       if (!item) return;
       const text = field === "prompt" ? item.prompt : item.caption;
-      const msg = field === "prompt" ? "Prompt dari riwayat disalin!" : "Caption dari riwayat disalin!";
+      const msg = field === "prompt" ? "Prompt dari arsip disalin!" : "Caption dari arsip disalin!";
       copyRawString(text, msg);
     }
 
-    function deleteHistoryItem(id) {
-      const list = getHistory().filter(function(x) { return x.id !== id; });
-      try { localStorage.setItem(HISTORY_KEY, JSON.stringify(list)); } catch (e) {}
-      renderHistory();
-      showToast("Item riwayat dihapus");
+    async function deleteHistoryItem(id) {
+      cachedRecords = cachedRecords.filter(function(x) { return String(x.id) !== String(id); });
+      saveLocalHistory(getLocalHistory().filter(function(x) { return String(x.id) !== String(id); }));
+      renderRecords(cachedRecords);
+
+      const apiUrl = getApiUrl();
+      if (apiUrl) {
+        try {
+          await fetch(apiUrl, {
+            method: "POST",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify({ action: "delete", id: String(id) })
+          });
+          showToast("Data dihapus dari Google Sheets");
+        } catch (e) {
+          showToast("Dihapus dari tampilan lokal");
+        }
+      } else {
+        showToast("Item riwayat dihapus");
+      }
     }
 
-    function renderHistory() {
-      const list = getHistory();
-      document.getElementById("historyCount").textContent = list.length + " Tersimpan";
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function renderRecords(list) {
+      document.getElementById("historyCount").textContent = list.length + " Data";
       const container = document.getElementById("historyContainer");
-      if (list.length === 0) {
-        container.innerHTML = `<div class="history-empty">Belum ada riwayat tersimpan.<br>Ketuk <strong>"Simpan ke Riwayat &amp; Salin Prompt"</strong> di atas untuk mengarsipkan jadwal Anda.</div>`;
+      if (!list || list.length === 0) {
+        container.innerHTML = `<div class="history-empty">Belum ada data di Spreadsheet.<br>Ketuk <strong>"Simpan ke Spreadsheet &amp; Salin Prompt"</strong> di atas untuk menyimpan jadwal pertama tim Anda.</div>`;
         return;
       }
       container.innerHTML = `<div class="history-list">` + list.map(function(item) {
+        const lineCount = item.locCount || (item.isi ? item.isi.split(/\r?\n/).filter(Boolean).length : 0);
         return `
           <div class="history-item">
-            <div class="history-meta">${item.tanggal} • ${item.unit} (Pukul ${item.savedAt})</div>
-            <div class="history-title">${item.judul}</div>
-            <div class="history-sub">${item.locCount} titik lokasi kegiatan</div>
+            <div class="history-meta">${escapeHtml(item.tanggal)} • ${escapeHtml(item.unit)}</div>
+            <div class="history-title">${escapeHtml(item.judul)}</div>
+            <div class="history-sub">${lineCount} titik lokasi • ${escapeHtml(item.visual || "")} (${escapeHtml(item.savedAt)})</div>
             <div class="history-actions">
-              <button type="button" class="h-btn h-btn-load" onclick="loadHistoryItem(${item.id})">✏️ Muat</button>
-              <button type="button" class="h-btn" onclick="copyHistoryField(${item.id}, 'prompt')">📋 Prompt</button>
-              <button type="button" class="h-btn" onclick="copyHistoryField(${item.id}, 'caption')">💬 Caption</button>
-              <button type="button" class="h-btn h-btn-del" onclick="deleteHistoryItem(${item.id})">🗑️</button>
+              <button type="button" class="h-btn h-btn-load" onclick="loadHistoryItem('${escapeHtml(item.id)}')">✏️ Muat</button>
+              <button type="button" class="h-btn" onclick="copyHistoryField('${escapeHtml(item.id)}', 'prompt')">📋 Prompt</button>
+              <button type="button" class="h-btn" onclick="copyHistoryField('${escapeHtml(item.id)}', 'caption')">💬 Caption</button>
+              <button type="button" class="h-btn h-btn-del" onclick="deleteHistoryItem('${escapeHtml(item.id)}')">🗑️</button>
             </div>
           </div>
         `;
@@ -1051,7 +1194,7 @@ Saluran Anak Afvour Ketapang Desa Wunut Kecamatan Porong</textarea>
         document.getElementById("tanggalText").value = formatTanggalIndo(today);
       }
       generateAll();
-      renderHistory();
+      fetchCloudHistory();
     })();
   </script>
 </body>
