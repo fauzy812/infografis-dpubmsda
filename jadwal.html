@@ -76,6 +76,10 @@
       box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
       border: 1px solid #e2e8f0;
     }
+    .card-wa {
+      background: linear-gradient(180deg, #f0fdf4 0%, #ffffff 100%);
+      border: 1.5px solid #86efac;
+    }
     .card-header {
       display: flex;
       align-items: center;
@@ -103,10 +107,16 @@
       justify-content: center;
       flex-shrink: 0;
     }
+    .step-badge-wa {
+      background: #16a34a;
+    }
     .card-title {
       font-size: 15px;
       font-weight: 700;
       color: var(--primary);
+    }
+    .card-title-wa {
+      color: #15803d;
     }
     .field { margin-bottom: 14px; }
     .field:last-child { margin-bottom: 0; }
@@ -147,10 +157,20 @@
       resize: vertical;
       line-height: 1.45;
     }
+    textarea.wa-input {
+      min-height: 95px;
+      border-color: #86efac;
+      font-size: 13px;
+    }
     .date-row {
       display: grid;
       grid-template-columns: 140px 1fr;
       gap: 8px;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
     }
     .chip-wrap {
       display: flex;
@@ -251,6 +271,8 @@
     .btn-dark { background: #1e293b; color: #fff; }
     .btn-success { background: var(--success); color: #fff; }
     .btn-flow { background: #facc15; color: #0f172a; }
+    .btn-wa { background: #16a34a; color: #fff; padding: 11px 14px; }
+    .btn-wa-clear { background: #fff; color: #475569; border: 1px solid #cbd5e1; padding: 11px 14px; }
     .char-stat {
       font-size: 11.5px;
       font-weight: 600;
@@ -261,7 +283,6 @@
       border-radius: 999px;
       margin-bottom: 8px;
     }
-    /* Database Spreadsheet Status & List */
     .sync-bar {
       display: flex;
       align-items: center;
@@ -284,6 +305,16 @@
       font-weight: 700;
       color: var(--primary);
       cursor: pointer;
+      flex-shrink: 0;
+    }
+    .master-note {
+      font-size: 11.5px;
+      color: #475569;
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      border-radius: 10px;
+      padding: 9px 12px;
+      margin-bottom: 14px;
     }
     .history-count {
       font-size: 11.5px;
@@ -313,11 +344,29 @@
       padding: 12px;
       background: #f8fafc;
     }
+    .history-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 4px;
+    }
     .history-meta {
       font-size: 11px;
       font-weight: 700;
       color: var(--primary-light);
-      margin-bottom: 2px;
+    }
+    .status-pill {
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #fef3c7;
+      color: #92400e;
+    }
+    .status-pill.done {
+      background: #dcfce7;
+      color: #166534;
     }
     .history-title {
       font-size: 14px;
@@ -390,6 +439,23 @@
 
   <main class="container">
 
+    <!-- FITUR TEMPEL CEPAT WHATSAPP -->
+    <section class="card card-wa">
+      <div class="card-header">
+        <div class="card-header-left">
+          <div class="step-badge step-badge-wa">⚡</div>
+          <div class="card-title card-title-wa">Tempel Cepat dari Chat WhatsApp</div>
+        </div>
+      </div>
+      <div class="field">
+        <textarea id="waRawText" class="wa-input" placeholder="Tempel pesan laporan jadwal dari grup WA di sini... Sistem otomatis mengisi Tanggal, Bidang, Judul, dan Daftar Lokasi ke formulir di bawah."></textarea>
+        <div class="btn-row-2">
+          <button type="button" class="btn btn-wa" onclick="parseWhatsAppText()">⚡ Ekstrak ke Form</button>
+          <button type="button" class="btn btn-wa-clear" onclick="document.getElementById('waRawText').value=''">Bersihkan</button>
+        </div>
+      </div>
+    </section>
+
     <!-- ZONA 1: DATA JADWAL HARIAN -->
     <section class="card">
       <div class="card-header">
@@ -397,6 +463,10 @@
           <div class="step-badge">1</div>
           <div class="card-title">Input Data Jadwal Harian</div>
         </div>
+      </div>
+
+      <div class="master-note">
+        💡 Pilihan dropdown di bawah otomatis membaca tab <strong>MASTER_DATA</strong> di Google Sheets Anda sehingga bebas diubah kapan saja dari HP.
       </div>
 
       <div class="field">
@@ -425,16 +495,16 @@
       <div class="field">
         <label for="judulUtama">Judul Utama (WordArt Atas)</label>
         <input type="text" id="judulUtama" value="Jadwal Satgas Alat Berat" placeholder="Contoh: Jadwal Satgas Alat Berat" oninput="generateAll()" />
-        <div class="chip-wrap">
-          <button type="button" class="chip" onclick="setJudul('Jadwal Satgas Alat Berat')">Satgas Alat Berat</button>
-          <button type="button" class="chip" onclick="setJudul('Jadwal Tenaga Afvour UPTD Sumput')">UPTD Sumput</button>
-          <button type="button" class="chip" onclick="setJudul('Jadwal Tenaga Afvour UPTD Porong')">UPTD Porong</button>
-          <button type="button" class="chip" onclick="setJudul('Jadwal Tenaga Afvour UPTD Prambon')">UPTD Prambon</button>
-          <button type="button" class="chip" onclick="setJudul('Jadwal Tenaga Afvour UPTD Trosobo')">UPTD Trosobo</button>
-          <button type="button" class="chip" onclick="setJudul('Jadwal Satgas Afvour Wilayah Kota (Pasu Kota)')">Pasu Kota</button>
-          <button type="button" class="chip" onclick="setJudul('Jadwal Satgas Pembersihan Saluran Drainase')">Satgas Drainase</button>
-          <button type="button" class="chip" onclick="setJudul('Jadwal Satgas Pembersihan Saluran Irigasi')">Satgas Irigasi</button>
-          <button type="button" class="chip" onclick="setJudul('Jadwal Satgas Jalan')">Satgas Jalan</button>
+        <div class="chip-wrap" id="judulChips">
+          <button type="button" class="chip" onclick="setJudul('Jadwal Satgas Alat Berat')">Jadwal Satgas Alat Berat</button>
+          <button type="button" class="chip" onclick="setJudul('Jadwal Tenaga Afvour UPTD Sumput')">Jadwal Tenaga Afvour UPTD Sumput</button>
+          <button type="button" class="chip" onclick="setJudul('Jadwal Tenaga Afvour UPTD Porong')">Jadwal Tenaga Afvour UPTD Porong</button>
+          <button type="button" class="chip" onclick="setJudul('Jadwal Tenaga Afvour UPTD Prambon')">Jadwal Tenaga Afvour UPTD Prambon</button>
+          <button type="button" class="chip" onclick="setJudul('Jadwal Tenaga Afvour UPTD Trosobo')">Jadwal Tenaga Afvour UPTD Trosobo</button>
+          <button type="button" class="chip" onclick="setJudul('Jadwal Satgas Afvour Wilayah Kota (Pasu Kota)')">Jadwal Satgas Afvour Wilayah Kota (Pasu Kota)</button>
+          <button type="button" class="chip" onclick="setJudul('Jadwal Satgas Pembersihan Saluran Drainase')">Jadwal Satgas Pembersihan Saluran Drainase</button>
+          <button type="button" class="chip" onclick="setJudul('Jadwal Satgas Pembersihan Saluran Irigasi')">Jadwal Satgas Pembersihan Saluran Irigasi</button>
+          <button type="button" class="chip" onclick="setJudul('Jadwal Satgas Jalan')">Jadwal Satgas Jalan</button>
         </div>
       </div>
 
@@ -444,6 +514,26 @@
 Saluran Anak Afvour Bahgepuk Desa Gagangpanjang Kecamatan Tanggulangin
 Saluran Anak Afvour Ketapang Desa Wunut Kecamatan Porong</textarea>
         <span class="hint">Nomor urut otomatis dirapikan oleh sistem, boleh ditempel dengan atau tanpa nomor.</span>
+      </div>
+
+      <div class="grid-2">
+        <div class="field">
+          <label for="namaPic">Nama PIC / Pembuat</label>
+          <input type="text" id="namaPic" value="Tim Sosmed" placeholder="Nama PIC..." oninput="saveDraft()" />
+          <div class="chip-wrap" id="picChips">
+            <button type="button" class="chip" onclick="setPic('Tim Sosmed')">Tim Sosmed</button>
+            <button type="button" class="chip" onclick="setPic('Admin Sosmed')">Admin Sosmed</button>
+          </div>
+        </div>
+        <div class="field">
+          <label for="statusTayang">Status Tayang</label>
+          <select id="statusTayang" onchange="saveDraft()">
+            <option value="Ide / Draft">Ide / Draft</option>
+            <option value="Proses Desain">Proses Desain</option>
+            <option value="Siap Posting" selected>Siap Posting</option>
+            <option value="Sudah dipublikasikan">Sudah dipublikasikan</option>
+          </select>
+        </div>
       </div>
     </section>
 
@@ -536,12 +626,12 @@ Saluran Anak Afvour Ketapang Desa Wunut Kecamatan Porong</textarea>
       <div class="field">
         <label>Identitas 3 Logo Wajib (Terkunci Otomatis — Metode A)</label>
         <div class="logo-lock-box">
-          Pastikan unggah <strong>3 file logo referensi</strong> di Google Flow:
+          Unggah <strong>3 file logo referensi</strong> di Google Flow:
           <div class="logo-grid">
-            <div class="logo-pill">↖️ Kiri Atas: <strong>Logo SDA</strong></div>
-            <div class="logo-pill">↗️ Kanan Atas: <strong>Logo PU</strong></div>
+            <div class="logo-pill">↖️ Kiri Atas: <strong>Logo SDA</strong> (Ukuran Ringkas Sama)</div>
+            <div class="logo-pill">↗️ Kanan Atas: <strong>Logo PU</strong> (Ukuran Ringkas Sama)</div>
             <div class="logo-pill">↙️ Kiri Bawah: <strong>Box Medsos</strong></div>
-            <div class="logo-pill">↘️ Kanan Bawah: <strong>Logo BerAKHLAK</strong></div>
+            <div class="logo-pill">↘️ Kanan Bawah: <strong>Panel Putih + Logo BerAKHLAK</strong></div>
           </div>
         </div>
       </div>
@@ -610,8 +700,8 @@ Saluran Anak Afvour Ketapang Desa Wunut Kecamatan Porong</textarea>
       </div>
 
       <div class="sync-bar">
-        <span id="syncStatusText">⏳ Memeriksa koneksi spreadsheet...</span>
-        <button type="button" class="sync-refresh" onclick="fetchCloudHistory()">🔄 Refresh</button>
+        <span id="syncStatusText">⏳ Menyinkronkan Master Data &amp; Arsip...</span>
+        <button type="button" class="sync-refresh" onclick="fetchCloudData()">🔄 Sync Master</button>
       </div>
 
       <div id="historyContainer"></div>
@@ -622,11 +712,197 @@ Saluran Anak Afvour Ketapang Desa Wunut Kecamatan Porong</textarea>
   <div class="toast" id="toast">Tersalin!</div>
 
   <script>
-    const DRAFT_KEY = "dpubmsda_jadwal_draft_v2";
+    const DRAFT_KEY = "dpubmsda_jadwal_draft_v3";
     const LOCAL_HISTORY_KEY = "dpubmsda_jadwal_history_v1";
+    const MASTER_CACHE_KEY = "dpubmsda_master_cache_v1";
     const KATEGORI_NAMA = "Jadwal Harian";
 
     let cachedRecords = [];
+
+    // Default Master Data (Digunakan otomatis jika offline / saat loading awal)
+    let MASTER = {
+      UNIT_BIDANG: [
+        { nama: "Bidang Ketersediaan Sumber Daya Air" },
+        { nama: "Bidang Ketahanan Drainase" },
+        { nama: "Bidang Jalan dan Jembatan" },
+        { nama: "UPTD Sumput" },
+        { nama: "UPTD Porong" },
+        { nama: "UPTD Prambon" },
+        { nama: "UPTD Trosobo" },
+        { nama: "Sekretariat" }
+      ],
+      JUDUL_CEPAT: [
+        { nama: "Jadwal Satgas Alat Berat" },
+        { nama: "Jadwal Tenaga Afvour UPTD Sumput" },
+        { nama: "Jadwal Tenaga Afvour UPTD Porong" },
+        { nama: "Jadwal Tenaga Afvour UPTD Prambon" },
+        { nama: "Jadwal Tenaga Afvour UPTD Trosobo" },
+        { nama: "Jadwal Satgas Afvour Wilayah Kota (Pasu Kota)" },
+        { nama: "Jadwal Satgas Pembersihan Saluran Drainase" },
+        { nama: "Jadwal Satgas Pembersihan Saluran Irigasi" },
+        { nama: "Jadwal Satgas Jalan" }
+      ],
+      PRESET_ILUSTRASI: [
+        {
+          nama: "Satgas Alat Berat (Excavator & Dump Truck)",
+          en1: `Field officer wearing a bright yellow long-sleeve reflective uniform with bold text "Satgas DPUBMSDA" on the back and a yellow safety helmet, directing a large yellow hydraulic excavator dredging sediment, aquatic weeds, and trash from a canal into the bed of a yellow dump truck under a bright blue sky with fluffy clouds and green trees`,
+          en2: `Hari ini tim menurunkan alat berat (excavator) untuk melakukan pengerukan sedimen, tumbuhan air, dan sampah saluran agar kapasitas tampung air tetap optimal dan aliran lancar.`
+        },
+        {
+          nama: "Satgas Tenaga Afvour UPTD & Pasu Kota (Sabit, Cakar & Mesin Potong Rumput)",
+          en1: `Team of civic river maintenance workers wearing bright yellow long-sleeve work shirts with bold text "Satgas DPUBMSDA" on the back and yellow safety hats, actively clearing overgrown grass, weeds, and debris along a riverbank and afvour canal using sickles (sabit), rakes (cakar), and brush cutters (mesin potong rumput) in bright daylight`,
+          en2: `Hari ini tim lapangan melaksanakan pembersihan aliran sungai dan afvour dari rumput liar, tanaman air, serta sampah guna menjaga kelancaran aliran air di wilayah Kabupaten Sidoarjo.`
+        },
+        {
+          nama: "Satgas Drainase (Pembersihan Saluran & Karung Sampah)",
+          en1: `Team of drainage maintenance officers wearing bright yellow reflective work shirts with bold text "Satgas DPUBMSDA" on the back and yellow safety helmets, cleaning trash and sediment from urban drainage canals using sickles (sabit) and rakes (cakar) and loading the collected waste into sacks (karung) under bright daylight`,
+          en2: `Hari ini petugas melaksanakan pembersihan dan pengangkatan sampah serta sedimen pada saluran drainase untuk menjaga kelancaran aliran air dan mencegah genangan.`
+        },
+        {
+          nama: "Satgas Irigasi / SDA (Pembersihan Saluran Irigasi & Karung)",
+          en1: `Team of irrigation canal maintenance workers wearing bright yellow reflective work shirts with bold text "Satgas DPUBMSDA" on the back and yellow safety helmets, clearing aquatic weeds and debris from agricultural irrigation channels using sickles (sabit) and rakes (cakar) and placing the waste into sacks (karung) surrounded by lush green fields under bright sunny sky`,
+          en2: `Hari ini tim melaksanakan pembersihan gulma, rumput liar, dan sampah di jaringan saluran irigasi agar distribusi air ke lahan pertanian tetap terjaga lancar.`
+        },
+        {
+          nama: "Satgas Jalan (Penambalan Aspal & Stamper)",
+          en1: `Road repair crew wearing yellow safety helmets and bright yellow reflective vests with bold text "Satgas DPUBMSDA" on the back, patching damaged asphalt road pavement using a vibratory plate compactor (stamper) beside neat orange traffic cones under bright clear daylight`,
+          en2: `Hari ini tim melaksanakan pemeliharaan dan perbaikan perkerasan jalan (penambalan lubang/overlay) demi menjaga keamanan, kenyamanan, dan kelancaran mobilitas pengguna jalan.`
+        },
+        {
+          nama: "Satgas Jembatan & Bangunan Pelengkap",
+          en1: `Civic bridge maintenance crew wearing bright yellow reflective uniforms with bold text "Satgas DPUBMSDA" on the back and yellow safety helmets, inspecting, cleaning, and repairing concrete bridge railings and abutments over a clean river under bright sunny clouds`,
+          en2: `Hari ini tim melaksanakan pemeriksaan dan pemeliharaan struktur jembatan serta bangunan pelengkap jalan demi keselamatan dan kenyamanan masyarakat.`
+        },
+        {
+          nama: "Satgas Rumah Pompa & Pengendalian Banjir",
+          en1: `Technical flood-control officers wearing bright yellow reflective uniforms with bold text "Satgas DPUBMSDA" on the back and yellow safety helmets, operating and maintaining modern drainage water pumps beside a tidy canal embankment under bright clear daylight`,
+          en2: `Hari ini tim melaksanakan pemeliharaan dan kesiapsiagaan operasional rumah pompa pengendali banjir guna mengantisipasi peningkatan debit air.`
+        },
+        {
+          nama: "Custom (Isi Manual di Kolom Detail)",
+          en1: `Civic public works fieldwork scene featuring officers wearing bright yellow reflective uniforms with bold text "Satgas DPUBMSDA" on the back and yellow safety helmets working energetically in bright daylight`,
+          en2: `Hari ini tim lapangan kembali bergerak melaksanakan pemeliharaan infrastruktur demi kelancaran dan kenyamanan aktivitas masyarakat Kabupaten Sidoarjo.`
+        }
+      ],
+      TEMPLATE_POSTER: [
+        {
+          nama: "Royal Classic DPUBMSDA (Flagship)",
+          en1: `bold arched 3D WordArt display typography, top line bright white with thick dark navy outline, main line vibrant golden yellow with thick navy outline and drop shadow, dynamic yellow burst accents on both sides, paired with a bold golden yellow ribbon banner directly underneath`,
+          en2: `bright warm cream-white rounded card background with crisp royal blue and golden yellow double border, deep royal blue pill date header with white calendar icon, bright yellow circular number badges, dark navy bold text for effortless readability`
+        },
+        {
+          nama: "Aqua Hydro SDA",
+          en1: `sleek glossy 3D ocean-blue and pure white WordArt display typography with crisp water-sheen highlights and deep navy outline, subtle splash sparkle accents, paired with a deep royal blue ribbon banner directly underneath`,
+          en2: `crisp pure white rounded card background with vibrant ocean blue and cyan double border, deep navy pill date header with white calendar icon, bright sky-blue circular number badges with crisp white numbers, dark navy bold text`
+        },
+        {
+          nama: "Emerald Clean Drainase",
+          en1: `bold 3D emerald green and bright lemon-yellow WordArt display typography with dark forest-green outline and clean drop shadow, fresh leaf-spark accents, paired with a deep emerald green ribbon banner directly underneath`,
+          en2: `bright soft mint-white rounded card background with crisp emerald green and golden yellow double border, deep forest-green pill date header with white calendar icon, bright yellow circular number badges, dark charcoal bold text`
+        },
+        {
+          nama: "Safety Amber Konstruksi",
+          en1: `chunky 3D safety-orange and crisp white WordArt display typography with thick dark navy outline and heavy industrial drop shadow, dynamic yellow-orange burst accents, paired with a dark navy ribbon banner with yellow text directly underneath`,
+          en2: `warm soft peach-cream rounded card background with energetic safety-orange and dark navy double border, deep navy pill date header with white calendar icon, bright amber-orange circular number badges, crisp dark navy bold text`
+        },
+        {
+          nama: "Sky Breeze Pagi Cerah",
+          en1: `modern bold geometric 3D WordArt with bright sky-blue to sunny yellow gradient fill, crisp white sticker outline, and soft morning shadow, paired with a bright sky-blue ribbon banner directly underneath`,
+          en2: `bright light ice-blue frosted card background with crisp white inner border and royal blue outer frame, deep navy pill date header with white calendar icon, vibrant golden yellow circular number badges, sharp dark navy bold text`
+        },
+        {
+          nama: "Sunburst Pop-Art",
+          en1: `chunky comic-style 3D extruded WordArt lettering in vibrant yellow-orange gradient with thick dark navy outline, energetic speed-line accents and halftone shadow, paired with a bold brick-red ribbon banner directly underneath`,
+          en2: `soft sunlit pastel yellow rounded card background with thick dark navy blue border, bold royal blue pill date header with white calendar icon, energetic orange-gold circular number badges, high-contrast dark navy text`
+        },
+        {
+          nama: "Midnight Navy & Gold",
+          en1: `authoritative 3D metallic gold and bright white WordArt display typography with deep midnight-navy outline and crisp bevel, paired with a deep midnight-navy ribbon banner with gold trim directly underneath`,
+          en2: `crisp pure white rounded card background with thick midnight-navy border and thin golden inner line, deep navy pill date header with white calendar icon, royal blue circular number badges with crisp white numbers, ultra-sharp dark navy bold text`
+        },
+        {
+          nama: "Toska Segar Sungai",
+          en1: `vibrant 3D tropical teal and bright yellow WordArt display typography with deep teal-navy outline and clean drop shadow, paired with a deep teal ribbon banner directly underneath`,
+          en2: `crisp pure white rounded card background with vibrant teal and sunny yellow double border, deep teal pill date header with white calendar icon, bright lemon-yellow circular number badges, dark slate bold text`
+        },
+        {
+          nama: "Clean Civic Editorial",
+          en1: `bold uppercase modern civic display typography inside a sleek angled bright royal-blue and golden-yellow header badge with crisp white border, paired with a clean minimal ribbon subtitle underneath`,
+          en2: `clean pure white rounded card background with subtle soft elevation shadow, crisp royal blue top accent bar, royal blue pill date header with white calendar icon, dark navy circular number badges with white numbers, dark charcoal bold text`
+        },
+        {
+          nama: "Electric Cobalt & Lime",
+          en1: `energetic 3D electric cobalt-blue and bright lime-green WordArt display typography with dark navy outline and playful burst accents, paired with a deep cobalt-blue ribbon banner directly underneath`,
+          en2: `bright white-cream rounded card background with vibrant cobalt-blue and lime-green double border, deep cobalt pill date header with white calendar icon, bright lime-green circular number badges, dark navy bold text`
+        },
+        {
+          nama: "Terracotta & Sand",
+          en1: `warm 3D terracotta-orange and soft cream WordArt display typography with deep espresso-navy outline and clean shadow, paired with a rich warm brown-navy ribbon banner directly underneath`,
+          en2: `soft warm sand-cream rounded card background with terracotta and dark navy double border, deep navy pill date header with white calendar icon, warm amber-gold circular number badges, dark navy bold text`
+        },
+        {
+          nama: "Arctic Siaga Cepat",
+          en1: `sharp high-contrast 3D pure white and royal blue WordArt display typography with bold crimson-red dynamic accents and dark navy outline, paired with a deep navy ribbon banner with crimson trim directly underneath`,
+          en2: `crisp pure white rounded card background with deep navy border and thin crimson-red inner accent line, deep navy pill date header with white calendar icon, royal blue circular number badges with white numbers, sharp dark navy bold text`
+        },
+        {
+          nama: "Pastel Mint & Slate",
+          en1: `clean 3D pure white and sage-mint WordArt display typography with dark slate-gray outline and soft shadow, paired with a modern dark slate ribbon banner directly underneath`,
+          en2: `very light pastel mint rounded card background with crisp dark slate-gray border, dark slate pill date header with white calendar icon, soft golden-yellow circular number badges, dark slate bold text`
+        },
+        {
+          nama: "Golden Hour Warmth",
+          en1: `radiant 3D warm golden-amber and ivory-white WordArt display typography with deep navy outline and warm sunlight glow, paired with a rich sunset-orange ribbon banner directly underneath`,
+          en2: `warm ivory-white rounded card background with antique gold and deep navy double border, deep navy pill date header with white calendar icon, bright golden-yellow circular number badges, dark navy bold text`
+        },
+        {
+          nama: "Modern Bento Pill",
+          en1: `compact bold 3D royal-blue and golden-yellow WordArt display typography with clean white sticker outline, paired with a sleek rounded pill-shaped subtitle tag directly underneath instead of a traditional ribbon`,
+          en2: `modern large-radius Bento-style cream-white card background with clean royal blue border, sleek rounded blue date pill with white calendar icon, bright yellow circular number badges, bold dark navy text`
+        }
+      ],
+      GAYA_VISUAL: [
+        { nama: "Anime / Studio Ghibli Cerah (Sesuai Contoh)", en1: `vibrant Japanese anime and Studio Ghibli inspired cel-shaded illustration, crisp clean ink linework, bright sunlit sky with fluffy clouds, lush vivid colors, energetic daylight atmosphere, ultra sharp 8K resolution` },
+        { nama: "3D Pixar / Animasi Ramah", en1: `charming 3D stylized Pixar-like animation render, expressive friendly characters, soft warm daylight studio lighting, rich smooth textures, vibrant saturated colors, clean 8K render` },
+        { nama: "Ilustrasi Komik Modern / Semi-Realis", en1: `modern detailed digital comic book illustration, clean bold ink outlines, dynamic heroic fieldwork perspective, vivid high-contrast colors, crisp 8K digital artwork` },
+        { nama: "Flat Vector Modern & Bersih", en1: `modern flat vector editorial illustration, sleek geometric shapes, clean solid color blocks, crisp sharp vector lines, contemporary civic infographic aesthetic` },
+        { nama: "Isometric 3D Infografis", en1: `clean 3D isometric miniature diorama illustration, detailed vehicles and civic workers, soft global illumination, crisp architectural clarity, vibrant bright colors` },
+        { nama: "Cerah Modern & Tipografi Tegas", en1: `vibrant bright graphic design poster style, modern clean layout, bold crisp typography, energetic daylight colors, high contrast, ultra sharp 8K` },
+        { nama: "Cat Air Digital (Watercolor) Hangat", en1: `soft digital watercolor and gouache storybook illustration, warm friendly hand-painted textures, sunlit sky, clean high-contrast framing for legible text panels` },
+        { nama: "Fotorealistis Editorial Sinematik", en1: `ultra-realistic documentary editorial photography style, bright natural daylight, crisp focus, vibrant true-to-life colors, clean composition leaving clear space for graphic panels` },
+        { nama: "Pop Art / Retro Poster Dinamis", en1: `bold vibrant pop art poster illustration, energetic subtle halftone accents, punchy bright yellow and royal blue tones, eye-catching dynamic comic energy` },
+        { nama: "Formal Bersih & Minimalis", en1: `minimalist modern government graphic design, clean structured grid layout, authoritative uncluttered composition, subtle refined professional accents` }
+      ],
+      RASIO_PLATFORM: [
+        { nama: "9:16 (Story IG / Reels / TikTok / Status WA)", en1: `vertical 9:16 aspect ratio, full-screen mobile infographic poster layout` },
+        { nama: "4:5 (Feed Instagram / Facebook Portrait)", en1: `vertical 4:5 aspect ratio, tall social media feed poster layout` },
+        { nama: "1:1 (Feed Persegi IG / FB / WA)", en1: `square 1:1 aspect ratio, balanced compact social media poster layout` },
+        { nama: "3:4 (Poster Cetak / Feed Portrait)", en1: `vertical 3:4 aspect ratio, classic portrait infographic poster layout` },
+        { nama: "16:9 (Banner Web / X / YouTube / Videotron)", en1: `horizontal 16:9 widescreen aspect ratio, landscape banner infographic layout` },
+        { nama: "2:3 (Poster Vertikal / Pinterest / X-Banner)", en1: `vertical 2:3 aspect ratio, tall vertical display poster layout` }
+      ],
+      FORMAT_MEDSOS: [
+        { nama: "Box 4 Baris (Vertikal Kiri Bawah)", en1: `Display a compact vertical rounded box at the bottom-left corner titled "Media Sosial Kami :" with a bold blue header and yellow accent strokes, stacking all 4 social media accounts neatly in 1 vertical column (4 stacked rows from top to bottom), leaving ample clear breathing room on the bottom-right side for the white BerAKHLAK logo panel. Display official icons and exact handles — Instagram: @dpubmsda_sidoarjo, TikTok: @dpubmsda_sidoarjo, Facebook: dpubmsda.sidoarjo, WhatsApp: 0821-4134-0670.` },
+        { nama: "Box 2 Baris (Grid 2x2 Kiri Bawah)", en1: `Display a compact rounded box at the bottom-left corner titled "Media Sosial Kami :" with a clean border, arranging the 4 social media accounts in a neat 2x2 grid (Instagram and Facebook on top row, TikTok and WhatsApp on bottom row), keeping the bottom-right corner completely free for the white BerAKHLAK logo panel. Exact handles — Instagram: @dpubmsda_sidoarjo, TikTok: @dpubmsda_sidoarjo, Facebook: dpubmsda.sidoarjo, WhatsApp: 0821-4134-0670.` },
+        { nama: "Tidak Tampilkan", en1: `Omit the social media box completely, keeping only clean dynamic curved graphic waves on the bottom-left while placing the white BerAKHLAK logo panel cleanly in the bottom-right corner.` }
+      ],
+      GAYA_CAPTION: [
+        { nama: "Informatif & Lugas", en1: `Halo Sobat DPUBMSDA! 👋\nTim kami kembali bergerak untuk melayani masyarakat. Berikut informasi lengkapnya:` },
+        { nama: "Santai & Ramah", en1: `Halo Sobat DPUBMSDA! 👋\nBiar aktivitas harianmu makin lancar, yuk intip jadwal tim lapangan kami hari ini:` },
+        { nama: "Formal & Resmi", en1: `Halo Sobat DPUBMSDA.\nBersama ini kami sampaikan jadwal kegiatan operasional lapangan untuk diketahui bersama:` }
+      ],
+      STATUS_TAYANG: [
+        { nama: "Ide / Draft" },
+        { nama: "Proses Desain" },
+        { nama: "Siap Posting" },
+        { nama: "Sudah dipublikasikan" }
+      ],
+      DAFTAR_PIC: [
+        { nama: "Tim Sosmed" },
+        { nama: "Admin Sosmed" },
+        { nama: "Fauzy" }
+      ]
+    };
 
     function getApiUrl() {
       if (window.APP_CONFIG && window.APP_CONFIG.SPREADSHEET_API_URL) {
@@ -636,141 +912,108 @@ Saluran Anak Afvour Ketapang Desa Wunut Kecamatan Porong</textarea>
       return "";
     }
 
-    const PRESET_ILUSTRASI = [
-      {
-        en: `Field officer wearing a bright yellow long-sleeve reflective uniform with bold text "Satgas DPUBMSDA" on the back and a yellow safety helmet, directing a large yellow hydraulic excavator dredging sediment, aquatic weeds, and trash from a canal into the bed of a yellow dump truck under a bright blue sky with fluffy clouds and green trees`,
-        captionDesc: `Hari ini tim menurunkan alat berat (excavator) untuk melakukan pengerukan sedimen, tumbuhan air, dan sampah saluran agar kapasitas tampung air tetap optimal dan aliran lancar.`
-      },
-      {
-        en: `Team of civic river maintenance workers wearing bright yellow long-sleeve work shirts with bold text "Satgas DPUBMSDA" on the back and yellow safety hats, actively clearing overgrown grass, weeds, and debris along a riverbank and afvour canal using sickles (sabit), rakes (cakar), and brush cutters (mesin potong rumput) in bright daylight`,
-        captionDesc: `Hari ini tim lapangan melaksanakan pembersihan aliran sungai dan afvour dari rumput liar, tanaman air, serta sampah guna menjaga kelancaran aliran air di wilayah Kabupaten Sidoarjo.`
-      },
-      {
-        en: `Team of drainage maintenance officers wearing bright yellow reflective work shirts with bold text "Satgas DPUBMSDA" on the back and yellow safety helmets, cleaning trash and sediment from urban drainage canals using sickles (sabit) and rakes (cakar) and loading the collected waste into sacks (karung) under bright daylight`,
-        captionDesc: `Hari ini petugas melaksanakan pembersihan dan pengangkatan sampah serta sedimen pada saluran drainase untuk menjaga kelancaran aliran air dan mencegah genangan.`
-      },
-      {
-        en: `Team of irrigation canal maintenance workers wearing bright yellow reflective work shirts with bold text "Satgas DPUBMSDA" on the back and yellow safety helmets, clearing aquatic weeds and debris from agricultural irrigation channels using sickles (sabit) and rakes (cakar) and placing the waste into sacks (karung) surrounded by lush green fields under bright sunny sky`,
-        captionDesc: `Hari ini tim melaksanakan pembersihan gulma, rumput liar, dan sampah di jaringan saluran irigasi agar distribusi air ke lahan pertanian tetap terjaga lancar.`
-      },
-      {
-        en: `Road repair crew wearing yellow safety helmets and bright yellow reflective vests with bold text "Satgas DPUBMSDA" on the back, patching damaged asphalt road pavement using a vibratory plate compactor (stamper) beside neat orange traffic cones under bright clear daylight`,
-        captionDesc: `Hari ini tim melaksanakan pemeliharaan dan perbaikan perkerasan jalan (penambalan lubang/overlay) demi menjaga keamanan, kenyamanan, dan kelancaran mobilitas pengguna jalan.`
-      },
-      {
-        en: `Civic bridge maintenance crew wearing bright yellow reflective uniforms with bold text "Satgas DPUBMSDA" on the back and yellow safety helmets, inspecting, cleaning, and repairing concrete bridge railings and abutments over a clean river under bright sunny clouds`,
-        captionDesc: `Hari ini tim melaksanakan pemeriksaan dan pemeliharaan struktur jembatan serta bangunan pelengkap jalan demi keselamatan dan kenyamanan masyarakat.`
-      },
-      {
-        en: `Technical flood-control officers wearing bright yellow reflective uniforms with bold text "Satgas DPUBMSDA" on the back and yellow safety helmets, operating and maintaining modern drainage water pumps beside a tidy canal embankment under bright clear daylight`,
-        captionDesc: `Hari ini tim melaksanakan pemeliharaan dan kesiapsiagaan operasional rumah pompa pengendali banjir guna mengantisipasi peningkatan debit air.`
-      },
-      {
-        en: `Civic public works fieldwork scene featuring officers wearing bright yellow reflective uniforms with bold text "Satgas DPUBMSDA" on the back and yellow safety helmets working energetically in bright daylight`,
-        captionDesc: `Hari ini tim lapangan kembali bergerak melaksanakan pemeliharaan infrastruktur demi kelancaran dan kenyamanan aktivitas masyarakat Kabupaten Sidoarjo.`
+    function applyMasterDataToUI(masterRows) {
+      if (!Array.isArray(masterRows) || masterRows.length === 0) return;
+
+      const grouped = {};
+      masterRows.forEach(function(item) {
+        if (!grouped[item.kategori]) grouped[item.kategori] = [];
+        grouped[item.kategori].push(item);
+      });
+
+      Object.keys(grouped).forEach(function(kat) {
+        if (grouped[kat].length > 0) {
+          MASTER[kat] = grouped[kat];
+        }
+      });
+
+      try { localStorage.setItem(MASTER_CACHE_KEY, JSON.stringify(MASTER)); } catch (e) {}
+      rebuildMasterControls();
+    }
+
+    function rebuildMasterControls() {
+      // 1. Unit / Bidang
+      const unitEl = document.getElementById("unitBidang");
+      const prevUnit = unitEl.value;
+      unitEl.innerHTML = "";
+      MASTER.UNIT_BIDANG.forEach(function(item) {
+        const opt = document.createElement("option");
+        opt.value = item.nama;
+        opt.textContent = item.nama;
+        unitEl.appendChild(opt);
+      });
+      if (prevUnit && Array.from(unitEl.options).some(function(o) { return o.value === prevUnit; })) {
+        unitEl.value = prevUnit;
       }
-    ];
 
-    const TEMPLATE_POSTER = [
-      {
-        wordart: `bold arched 3D WordArt display typography, top line bright white with thick dark navy outline, main line vibrant golden yellow with thick navy outline and drop shadow, dynamic yellow burst accents on both sides, paired with a bold golden yellow ribbon banner directly underneath`,
-        panel: `bright warm cream-white rounded card background with crisp royal blue and golden yellow double border, deep royal blue pill date header with white calendar icon, bright yellow circular number badges, dark navy bold text for effortless readability`
-      },
-      {
-        wordart: `sleek glossy 3D ocean-blue and pure white WordArt display typography with crisp water-sheen highlights and deep navy outline, subtle splash sparkle accents, paired with a deep royal blue ribbon banner directly underneath`,
-        panel: `crisp pure white rounded card background with vibrant ocean blue and cyan double border, deep navy pill date header with white calendar icon, bright sky-blue circular number badges with crisp white numbers, dark navy bold text`
-      },
-      {
-        wordart: `bold 3D emerald green and bright lemon-yellow WordArt display typography with dark forest-green outline and clean drop shadow, fresh leaf-spark accents, paired with a deep emerald green ribbon banner directly underneath`,
-        panel: `bright soft mint-white rounded card background with crisp emerald green and golden yellow double border, deep forest-green pill date header with white calendar icon, bright yellow circular number badges, dark charcoal bold text`
-      },
-      {
-        wordart: `chunky 3D safety-orange and crisp white WordArt display typography with thick dark navy outline and heavy industrial drop shadow, dynamic yellow-orange burst accents, paired with a dark navy ribbon banner with yellow text directly underneath`,
-        panel: `warm soft peach-cream rounded card background with energetic safety-orange and dark navy double border, deep navy pill date header with white calendar icon, bright amber-orange circular number badges, crisp dark navy bold text`
-      },
-      {
-        wordart: `modern bold geometric 3D WordArt with bright sky-blue to sunny yellow gradient fill, crisp white sticker outline, and soft morning shadow, paired with a bright sky-blue ribbon banner directly underneath`,
-        panel: `bright light ice-blue frosted card background with crisp white inner border and royal blue outer frame, deep navy pill date header with white calendar icon, vibrant golden yellow circular number badges, sharp dark navy bold text`
-      },
-      {
-        wordart: `chunky comic-style 3D extruded WordArt lettering in vibrant yellow-orange gradient with thick dark navy outline, energetic speed-line accents and halftone shadow, paired with a bold brick-red ribbon banner directly underneath`,
-        panel: `soft sunlit pastel yellow rounded card background with thick dark navy blue border, bold royal blue pill date header with white calendar icon, energetic orange-gold circular number badges, high-contrast dark navy text`
-      },
-      {
-        wordart: `authoritative 3D metallic gold and bright white WordArt display typography with deep midnight-navy outline and crisp bevel, paired with a deep midnight-navy ribbon banner with gold trim directly underneath`,
-        panel: `crisp pure white rounded card background with thick midnight-navy border and thin golden inner line, deep navy pill date header with white calendar icon, royal blue circular number badges with crisp white numbers, ultra-sharp dark navy bold text`
-      },
-      {
-        wordart: `vibrant 3D tropical teal and bright yellow WordArt display typography with deep teal-navy outline and clean drop shadow, paired with a deep teal ribbon banner directly underneath`,
-        panel: `crisp pure white rounded card background with vibrant teal and sunny yellow double border, deep teal pill date header with white calendar icon, bright lemon-yellow circular number badges, dark slate bold text`
-      },
-      {
-        wordart: `bold uppercase modern civic display typography inside a sleek angled bright royal-blue and golden-yellow header badge with crisp white border, paired with a clean minimal ribbon subtitle underneath`,
-        panel: `clean pure white rounded card background with subtle soft elevation shadow, crisp royal blue top accent bar, royal blue pill date header with white calendar icon, dark navy circular number badges with white numbers, dark charcoal bold text`
-      },
-      {
-        wordart: `energetic 3D electric cobalt-blue and bright lime-green WordArt display typography with dark navy outline and playful burst accents, paired with a deep cobalt-blue ribbon banner directly underneath`,
-        panel: `bright white-cream rounded card background with vibrant cobalt-blue and lime-green double border, deep cobalt pill date header with white calendar icon, bright lime-green circular number badges, dark navy bold text`
-      },
-      {
-        wordart: `warm 3D terracotta-orange and soft cream WordArt display typography with deep espresso-navy outline and clean shadow, paired with a rich warm brown-navy ribbon banner directly underneath`,
-        panel: `soft warm sand-cream rounded card background with terracotta and dark navy double border, deep navy pill date header with white calendar icon, warm amber-gold circular number badges, dark navy bold text`
-      },
-      {
-        wordart: `sharp high-contrast 3D pure white and royal blue WordArt display typography with bold crimson-red dynamic accents and dark navy outline, paired with a deep navy ribbon banner with crimson trim directly underneath`,
-        panel: `crisp pure white rounded card background with deep navy border and thin crimson-red inner accent line, deep navy pill date header with white calendar icon, royal blue circular number badges with white numbers, sharp dark navy bold text`
-      },
-      {
-        wordart: `clean 3D pure white and sage-mint WordArt display typography with dark slate-gray outline and soft shadow, paired with a modern dark slate ribbon banner directly underneath`,
-        panel: `very light pastel mint rounded card background with crisp dark slate-gray border, dark slate pill date header with white calendar icon, soft golden-yellow circular number badges, dark slate bold text`
-      },
-      {
-        wordart: `radiant 3D warm golden-amber and ivory-white WordArt display typography with deep navy outline and warm sunlight glow, paired with a rich sunset-orange ribbon banner directly underneath`,
-        panel: `warm ivory-white rounded card background with antique gold and deep navy double border, deep navy pill date header with white calendar icon, bright golden-yellow circular number badges, dark navy bold text`
-      },
-      {
-        wordart: `compact bold 3D royal-blue and golden-yellow WordArt display typography with clean white sticker outline, paired with a sleek rounded pill-shaped subtitle tag directly underneath instead of a traditional ribbon`,
-        panel: `modern large-radius Bento-style cream-white card background with clean royal blue border, sleek rounded blue date pill with white calendar icon, bright yellow circular number badges, bold dark navy text`
+      // 2. Judul Cepat Chips
+      const judulChips = document.getElementById("judulChips");
+      judulChips.innerHTML = "";
+      MASTER.JUDUL_CEPAT.forEach(function(item) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "chip";
+        btn.textContent = item.nama;
+        btn.onclick = function() { setJudul(item.nama); };
+        judulChips.appendChild(btn);
+      });
+
+      // 3. PIC Chips
+      const picChips = document.getElementById("picChips");
+      picChips.innerHTML = "";
+      MASTER.DAFTAR_PIC.forEach(function(item) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "chip";
+        btn.textContent = item.nama;
+        btn.onclick = function() { setPic(item.nama); };
+        picChips.appendChild(btn);
+      });
+
+      // 4. Status Tayang
+      const statusEl = document.getElementById("statusTayang");
+      const prevStatus = statusEl.value;
+      statusEl.innerHTML = "";
+      MASTER.STATUS_TAYANG.forEach(function(item) {
+        const opt = document.createElement("option");
+        opt.value = item.nama;
+        opt.textContent = item.nama;
+        statusEl.appendChild(opt);
+      });
+      if (prevStatus && Array.from(statusEl.options).some(function(o) { return o.value === prevStatus; })) {
+        statusEl.value = prevStatus;
       }
-    ];
 
-    const GAYA_VISUAL = [
-      `vibrant Japanese anime and Studio Ghibli inspired cel-shaded illustration, crisp clean ink linework, bright sunlit sky with fluffy clouds, lush vivid colors, energetic daylight atmosphere, ultra sharp 8K resolution`,
-      `charming 3D stylized Pixar-like animation render, expressive friendly characters, soft warm daylight studio lighting, rich smooth textures, vibrant saturated colors, clean 8K render`,
-      `modern detailed digital comic book illustration, clean bold ink outlines, dynamic heroic fieldwork perspective, vivid high-contrast colors, crisp 8K digital artwork`,
-      `modern flat vector editorial illustration, sleek geometric shapes, clean solid color blocks, crisp sharp vector lines, contemporary civic infographic aesthetic`,
-      `clean 3D isometric miniature diorama illustration, detailed vehicles and civic workers, soft global illumination, crisp architectural clarity, vibrant bright colors`,
-      `vibrant bright graphic design poster style, modern clean layout, bold crisp typography, energetic daylight colors, high contrast, ultra sharp 8K`,
-      `soft digital watercolor and gouache storybook illustration, warm friendly hand-painted textures, sunlit sky, clean high-contrast framing for legible text panels`,
-      `ultra-realistic documentary editorial photography style, bright natural daylight, crisp focus, vibrant true-to-life colors, clean composition leaving clear space for graphic panels`,
-      `bold vibrant pop art poster illustration, energetic subtle halftone accents, punchy bright yellow and royal blue tones, eye-catching dynamic comic energy`,
-      `minimalist modern government graphic design, clean structured grid layout, authoritative uncluttered composition, subtle refined professional accents`
-    ];
+      // 5. Indexed Dropdowns
+      rebuildIndexedSelect("presetIlustrasi", MASTER.PRESET_ILUSTRASI);
+      rebuildIndexedSelect("templatePoster", MASTER.TEMPLATE_POSTER);
+      rebuildIndexedSelect("gayaVisual", MASTER.GAYA_VISUAL);
+      rebuildIndexedSelect("rasioPlatform", MASTER.RASIO_PLATFORM);
+      rebuildIndexedSelect("formatMedsos", MASTER.FORMAT_MEDSOS);
+      rebuildIndexedSelect("gayaCaption", MASTER.GAYA_CAPTION);
+    }
 
-    const RASIO_PLATFORM = [
-      `vertical 9:16 aspect ratio, full-screen mobile infographic poster layout`,
-      `vertical 4:5 aspect ratio, tall social media feed poster layout`,
-      `square 1:1 aspect ratio, balanced compact social media poster layout`,
-      `vertical 3:4 aspect ratio, classic portrait infographic poster layout`,
-      `horizontal 16:9 widescreen aspect ratio, landscape banner infographic layout`,
-      `vertical 2:3 aspect ratio, tall vertical display poster layout`
-    ];
-
-    const FORMAT_MEDSOS = [
-      `Display a compact vertical rounded box at the bottom-left corner titled "Media Sosial Kami :" with a bold blue header and yellow accent strokes, stacking all 4 social media accounts neatly in 1 vertical column (4 stacked rows from top to bottom), leaving ample clear breathing room on the bottom-right side for the BerAKHLAK logo. Display official icons and exact handles — Instagram: @dpubmsda_sidoarjo, TikTok: @dpubmsda_sidoarjo, Facebook: dpubmsda.sidoarjo, WhatsApp: 0821-4134-0670.`,
-      `Display a compact rounded box at the bottom-left corner titled "Media Sosial Kami :" with a clean border, arranging the 4 social media accounts in a neat 2x2 grid (Instagram and Facebook on top row, TikTok and WhatsApp on bottom row), keeping the bottom-right corner completely free for the BerAKHLAK logo. Exact handles — Instagram: @dpubmsda_sidoarjo, TikTok: @dpubmsda_sidoarjo, Facebook: dpubmsda.sidoarjo, WhatsApp: 0821-4134-0670.`,
-      `Omit the social media box completely, keeping only clean dynamic curved graphic waves on the bottom-left while placing the BerAKHLAK logo cleanly in the bottom-right corner.`
-    ];
-
-    const GAYA_CAPTION = [
-      `Halo Sobat DPUBMSDA! 👋\nTim kami kembali bergerak untuk melayani masyarakat. Berikut informasi lengkapnya:`,
-      `Halo Sobat DPUBMSDA! 👋\nBiar aktivitas harianmu makin lancar, yuk intip jadwal tim lapangan kami hari ini:`,
-      `Halo Sobat DPUBMSDA.\nBersama ini kami sampaikan jadwal kegiatan operasional lapangan untuk diketahui bersama:`
-    ];
+    function rebuildIndexedSelect(id, list) {
+      const el = document.getElementById(id);
+      const prevIdx = Number(el.value) || 0;
+      el.innerHTML = "";
+      list.forEach(function(item, idx) {
+        const opt = document.createElement("option");
+        opt.value = String(idx);
+        opt.textContent = item.nama;
+        el.appendChild(opt);
+      });
+      el.value = prevIdx < list.length ? String(prevIdx) : "0";
+    }
 
     function setJudul(text) {
       document.getElementById("judulUtama").value = text;
       generateAll();
+    }
+
+    function setPic(text) {
+      document.getElementById("namaPic").value = text;
+      saveDraft();
     }
 
     function formatTanggalIndo(dateObj) {
@@ -789,6 +1032,147 @@ Saluran Anak Afvour Ketapang Desa Wunut Kecamatan Porong</textarea>
       const dt = new Date(parts[0], parts[1] - 1, parts[2]);
       document.getElementById("tanggalText").value = formatTanggalIndo(dt);
       generateAll();
+    }
+
+    // FITUR EKSTRAK CEPAT DARI CHAT WHATSAPP
+    function parseWhatsAppText() {
+      const raw = document.getElementById("waRawText").value.trim();
+      if (!raw) {
+        showToast("Tempel dulu teks chat WhatsApp di kotak hijau!");
+        return;
+      }
+
+      const lines = raw.split(/\r?\n/).map(function(l) { return l.trim(); }).filter(Boolean);
+      const bulanMap = {
+        januari: 0, februari: 1, maret: 2, april: 3, mei: 4, juni: 5,
+        juli: 6, agustus: 7, september: 8, oktober: 9, november: 10, desember: 11
+      };
+
+      let foundDate = "";
+      let foundJudul = "";
+      let foundUnit = "";
+      const extractedLocations = [];
+
+      const dateRegex = /(?:(Senin|Selasa|Rabu|Kamis|Jumat|Jum'at|Sabtu|Minggu)\s*,?\s*)?(\d{1,2})\s+(Januari|Februari|Maret|April|Mei|Juni|Juli|Agustus|September|Oktober|November|Desember)\s+(\d{4})/i;
+      const slashDateRegex = /\b(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})\b/;
+
+      lines.forEach(function(line) {
+        const cleanLine = line.replace(/\*/g, "").trim();
+
+        // 1. Cari Tanggal
+        if (!foundDate) {
+          const m = cleanLine.match(dateRegex);
+          if (m) {
+            const d = Number(m[2]);
+            const bIdx = bulanMap[m[3].toLowerCase()];
+            const y = Number(m[4]);
+            const dt = new Date(y, bIdx, d);
+            foundDate = formatTanggalIndo(dt);
+            const yyyy = dt.getFullYear();
+            const mm = String(dt.getMonth() + 1).padStart(2, "0");
+            const dd = String(dt.getDate()).padStart(2, "0");
+            document.getElementById("tanggalPicker").value = `${yyyy}-${mm}-${dd}`;
+            return;
+          }
+          const ms = cleanLine.match(slashDateRegex);
+          if (ms) {
+            const dt = new Date(Number(ms[3]), Number(ms[2]) - 1, Number(ms[1]));
+            foundDate = formatTanggalIndo(dt);
+            return;
+          }
+        }
+
+        // 2. Cari Unit / Bidang dari Master Data
+        if (!foundUnit) {
+          const matchedUnit = MASTER.UNIT_BIDANG.find(function(u) {
+            return cleanLine.toLowerCase().includes(u.nama.toLowerCase());
+          });
+          if (matchedUnit) {
+            foundUnit = matchedUnit.nama;
+          }
+        }
+
+        // 3. Cari Judul Kegiatan
+        if (!foundJudul) {
+          const judulPrefix = cleanLine.match(/^(?:judul|kegiatan|agenda)\s*[:\-]\s*(.+)/i);
+          if (judulPrefix) {
+            foundJudul = judulPrefix[1].trim();
+            return;
+          }
+          if (/^jadwal\b/i.test(cleanLine) && !/^\d+[\.\)]/.test(cleanLine)) {
+            foundJudul = toSmartTitleCase(cleanLine);
+            return;
+          }
+        }
+
+        // 4. Cari Titik Lokasi
+        if (/^(assalamualaikum|waalaikumsalam|salam|izin\s+melaporkan|berikut\s+|terima\s+kasih|hormat\s+kami|#|http)/i.test(cleanLine)) {
+          return;
+        }
+        if (/^(hari|tanggal|hari\/tanggal|bidang|unit|uptd|lokasi|titik\s+lokasi)\s*[:\-]?\s*$/i.test(cleanLine)) {
+          return;
+        }
+
+        const isNumberedOrBulleted = /^(\d+[\.\)\-:]\s+|[\-\•\*]\s+)/.test(cleanLine);
+        const hasLocationKeyword = /(saluran|afvour|afvoer|kali\s+|sungai|desa\s+|ds\.|kecamatan|kec\.|kelurahan|kel\.|dusun|dsn\.|jalan\s+|jl\.|ruas\s+|overlay|pemeliharaan|rumpom|kantor\s+uptd)/i.test(cleanLine);
+
+        if (isNumberedOrBulleted || (hasLocationKeyword && !/^jadwal\b/i.test(cleanLine))) {
+          const locClean = cleanLine.replace(/^(\d+[\.\)\-:]\s*|[\-\•\*]\s*)/, "").trim();
+          if (locClean.length > 3) {
+            extractedLocations.push(locClean);
+          }
+        }
+      });
+
+      // Fallback deteksi Unit dari kata kunci jika belum ketemu eksplisit
+      const combinedLower = raw.toLowerCase();
+      if (!foundUnit) {
+        if (combinedLower.includes("pasu kota") || combinedLower.includes("drainase")) {
+          foundUnit = "Bidang Ketahanan Drainase";
+        } else if (combinedLower.includes("alat berat") || combinedLower.includes("excavator") || combinedLower.includes("irigasi")) {
+          foundUnit = "Bidang Ketersediaan Sumber Daya Air";
+        } else if (combinedLower.includes("jalan") || combinedLower.includes("overlay") || combinedLower.includes("jembatan")) {
+          foundUnit = "Bidang Jalan dan Jembatan";
+        }
+      }
+
+      if (foundDate) document.getElementById("tanggalText").value = foundDate;
+      if (foundUnit) document.getElementById("unitBidang").value = foundUnit;
+      if (foundJudul) document.getElementById("judulUtama").value = foundJudul;
+      if (extractedLocations.length > 0) {
+        document.getElementById("daftarLokasi").value = extractedLocations.join("\n");
+      }
+
+      // Auto-pilih Preset Ilustrasi berdasarkan kata kunci
+      const checkText = ((foundJudul || "") + " " + raw).toLowerCase();
+      if (checkText.includes("alat berat") || checkText.includes("excavator")) {
+        document.getElementById("presetIlustrasi").value = "0";
+      } else if (checkText.includes("afvour") || checkText.includes("uptd") || checkText.includes("pasu kota")) {
+        document.getElementById("presetIlustrasi").value = "1";
+      } else if (checkText.includes("drainase")) {
+        document.getElementById("presetIlustrasi").value = "2";
+      } else if (checkText.includes("irigasi")) {
+        document.getElementById("presetIlustrasi").value = "3";
+      } else if (checkText.includes("jalan") || checkText.includes("overlay")) {
+        document.getElementById("presetIlustrasi").value = "4";
+      } else if (checkText.includes("jembatan")) {
+        document.getElementById("presetIlustrasi").value = "5";
+      } else if (checkText.includes("pompa") || checkText.includes("rumpom")) {
+        document.getElementById("presetIlustrasi").value = "6";
+      }
+
+      generateAll();
+      showToast(`Berhasil ekstrak ${extractedLocations.length} titik lokasi dari WA!`);
+    }
+
+    function toSmartTitleCase(str) {
+      const upperKeep = ["UPTD", "SDA", "PU", "DPUBMSDA", "Pasu"];
+      return str.split(/\s+/).map(function(word) {
+        const clean = word.replace(/[^a-zA-Z]/g, "");
+        const matched = upperKeep.find(function(k) { return k.toLowerCase() === clean.toLowerCase(); });
+        if (matched) return word.replace(clean, matched);
+        return word.charAt(0).toUpperCase() + word.slice(1).toLowerCase();
+      }).join(" ");
     }
 
     function parseLocations(rawText) {
@@ -815,12 +1199,12 @@ Saluran Anak Afvour Ketapang Desa Wunut Kecamatan Porong</textarea>
       const mIdx = Number(document.getElementById("formatMedsos").value) || 0;
       const cIdx = Number(document.getElementById("gayaCaption").value) || 0;
 
-      const preset = PRESET_ILUSTRASI[pIdx] || PRESET_ILUSTRASI[0];
-      const template = TEMPLATE_POSTER[tIdx] || TEMPLATE_POSTER[0];
-      const gaya = GAYA_VISUAL[gIdx] || GAYA_VISUAL[0];
-      const rasio = RASIO_PLATFORM[rIdx] || RASIO_PLATFORM[0];
-      const medsos = FORMAT_MEDSOS[mIdx] || FORMAT_MEDSOS[0];
-      const opener = GAYA_CAPTION[cIdx] || GAYA_CAPTION[0];
+      const preset = MASTER.PRESET_ILUSTRASI[pIdx] || MASTER.PRESET_ILUSTRASI[0];
+      const template = MASTER.TEMPLATE_POSTER[tIdx] || MASTER.TEMPLATE_POSTER[0];
+      const gaya = MASTER.GAYA_VISUAL[gIdx] || MASTER.GAYA_VISUAL[0];
+      const rasio = MASTER.RASIO_PLATFORM[rIdx] || MASTER.RASIO_PLATFORM[0];
+      const medsos = MASTER.FORMAT_MEDSOS[mIdx] || MASTER.FORMAT_MEDSOS[0];
+      const captionObj = MASTER.GAYA_CAPTION[cIdx] || MASTER.GAYA_CAPTION[0];
 
       const locations = parseLocations(rawLokasi);
       const finalLocations = locations.length > 0
@@ -831,19 +1215,19 @@ Saluran Anak Afvour Ketapang Desa Wunut Kecamatan Porong</textarea>
       const numberedLines = finalLocations.map(function(loc, i) { return (i + 1) + ". " + loc; }).join("\n");
 
       const bgScene = detail
-        ? preset.en + ". Additional scene detail: " + detail
-        : preset.en;
+        ? preset.en1 + ". Additional scene detail: " + detail
+        : preset.en1;
 
       const promptText = [
         `[ROLE]: Act as an Expert Civic Infographic & Operational Poster Illustrator specializing in vibrant, high-readability daily fieldwork schedule posters with dynamic WordArt headers and clean central information panels.`,
-        `[FORMAT & ASPECT RATIO]: ${rasio}`,
-        `[VISUAL STYLE & PALETTE]: ${gaya}, color palette: bright vibrant blue, clean white, and energetic yellow accents`,
-        `[BRANDING & 3 LOGOS RULE (REFERENCE IMAGES)]: Use the 3 uploaded reference logo images accurately and preserve their exact original shapes, colors, emblems, and lettering without distortion: (1) TOP-LEFT CORNER: Place the uploaded Logo SDA (Sumber Daya Air); (2) TOP-RIGHT CORNER: Place the uploaded Logo PU (Pekerjaan Umum); (3) BOTTOM-RIGHT CORNER: Place the uploaded Logo BerAKHLAK aligned horizontally with the bottom-left social media box. Maintain clean safe margins around all 3 logos so no text, banners, or illustrations overlap them.`,
-        `[LAYOUT BLUEPRINT]: Strict vertical poster layout with 4 clear zones: (1) TOP HEADER: Top-left Logo SDA and top-right Logo PU framing a large eye-catching 2-line 3D WordArt title in the upper center with dynamic burst accents on left/right, paired with a bold colored ribbon banner directly underneath for the division subtitle. (2) UPPER-MIDDLE BACKGROUND: Full-bleed lively fieldwork action illustration filling the scene naturally behind the panels. (3) CENTER-BOTTOM MAIN FOCAL POINT (POV): A large, prominent centered rounded rectangular schedule card designed for maximum text readability (exact card colors, border, date pill, and number badge colors MUST strictly follow the [CENTER FOCAL POINT] panel style instructions below). (4) BOTTOM EDGE: Bottom-left social media box balanced with the bottom-right Logo BerAKHLAK, finished with clean dynamic curved graphic waves along the bottom edge.`,
-        `[TOP HEADER - WORDART TITLE]: Render Indonesian title "${judul}" using style: ${template.wordart}. Underneath on a yellow ribbon banner, display subtitle: "${unit}". Leave clear breathing room at the top-left and top-right corners for the SDA and PU logos.`,
+        `[FORMAT & ASPECT RATIO]: ${rasio.en1}`,
+        `[VISUAL STYLE & PALETTE]: ${gaya.en1}, color palette: bright vibrant blue, clean white, and energetic yellow accents`,
+        `[BRANDING & 3 LOGOS RULE (REFERENCE IMAGES)]: Use the 3 uploaded reference logo images accurately and preserve their exact original shapes, colors, emblems, and lettering without distortion: (1) TOP-LEFT CORNER: Place the uploaded Logo SDA (Sumber Daya Air) at a compact, modest, and proportional badge size; (2) TOP-RIGHT CORNER: Place the uploaded Logo PU (Pekerjaan Umum) at the EXACT SAME compact height and visual scale as the top-left Logo SDA so both top logos look balanced, neat, and never oversized; (3) BOTTOM-RIGHT CORNER: Place the uploaded Logo BerAKHLAK inside a clean, solid pure-white rounded rectangular badge panel with subtle soft shadow, aligned horizontally with the bottom-left social media box. Maintain clean safe margins around all 3 logos so no text, banners, or illustrations overlap them.`,
+        `[LAYOUT BLUEPRINT]: Strict vertical poster layout with 4 clear zones: (1) TOP HEADER: Compact equal-sized top-left Logo SDA and top-right Logo PU framing a large eye-catching 2-line 3D WordArt title in the upper center with dynamic burst accents on left/right, paired with a bold colored ribbon banner directly underneath for the division subtitle. (2) UPPER-MIDDLE BACKGROUND: Full-bleed lively fieldwork action illustration filling the scene naturally behind the panels. (3) CENTER-BOTTOM MAIN FOCAL POINT (POV): A large, prominent centered rounded rectangular schedule card designed for maximum text readability (exact card colors, border, date pill, and number badge colors MUST strictly follow the [CENTER FOCAL POINT] panel style instructions below). (4) BOTTOM EDGE: Bottom-left social media box balanced horizontally with a clean solid pure-white rounded panel in the bottom-right corner holding the Logo BerAKHLAK, finished with clean dynamic curved graphic waves along the bottom edge.`,
+        `[TOP HEADER - WORDART TITLE]: Render Indonesian title "${judul}" using style: ${template.en1}. Underneath on a yellow ribbon banner, display subtitle: "${unit}". Keep the top-left and top-right corners uncluttered with small equal-sized badges for the SDA and PU logos.`,
         `[BACKGROUND ILLUSTRATION]: ${bgScene}`,
-        `[CENTER FOCAL POINT (POV) - BRIGHT SCHEDULE PANEL]: Make this centered schedule card the unmistakable visual focal point (POV). Panel style & colors: ${template.panel}. Top pill date header displaying: "${tanggal}". Inside, neatly list all numbered locations with thin horizontal divider lines: ${numberedInline}.`,
-        `[SOCIAL MEDIA BOX - BOTTOM LEFT]: ${medsos}`,
+        `[CENTER FOCAL POINT (POV) - BRIGHT SCHEDULE PANEL]: Make this centered schedule card the unmistakable visual focal point (POV). Panel style & colors: ${template.en2}. Top pill date header displaying: "${tanggal}". Inside, neatly list all numbered locations with thin horizontal divider lines: ${numberedInline}.`,
+        `[SOCIAL MEDIA BOX - BOTTOM LEFT]: ${medsos.en1}`,
         `[TYPOGRAPHY & QUALITY GUARDRAILS]: Render all Indonesian text verbatim with 100% accurate spelling (especially village/district names), crisp high-contrast legibility, zero gibberish/garbled letters, zero random watermarks or extra unrequested logos.`
       ].join("\n");
 
@@ -852,9 +1236,9 @@ Saluran Anak Afvour Ketapang Desa Wunut Kecamatan Porong</textarea>
       const captionText = [
         `🚧 ${judul.toUpperCase()} | ${tanggal} 🗓️`,
         ``,
-        `${opener}`,
+        `${captionObj.en1}`,
         ``,
-        `🛠️ ${preset.captionDesc}`,
+        `🛠️ ${preset.en2}`,
         ``,
         `📍 Titik Lokasi Hari Ini (${unit}):`,
         `${numberedLines}`,
@@ -892,6 +1276,8 @@ Saluran Anak Afvour Ketapang Desa Wunut Kecamatan Porong</textarea>
         tanggalText: document.getElementById("tanggalText").value,
         judulUtama: document.getElementById("judulUtama").value,
         daftarLokasi: document.getElementById("daftarLokasi").value,
+        namaPic: document.getElementById("namaPic").value,
+        statusTayang: document.getElementById("statusTayang").value,
         presetIlustrasi: document.getElementById("presetIlustrasi").value,
         detailIlustrasi: document.getElementById("detailIlustrasi").value,
         templatePoster: document.getElementById("templatePoster").value,
@@ -909,6 +1295,8 @@ Saluran Anak Afvour Ketapang Desa Wunut Kecamatan Porong</textarea>
       if (d.tanggalText) document.getElementById("tanggalText").value = d.tanggalText;
       if (d.judulUtama !== undefined) document.getElementById("judulUtama").value = d.judulUtama;
       if (d.daftarLokasi !== undefined) document.getElementById("daftarLokasi").value = d.daftarLokasi;
+      if (d.namaPic !== undefined) document.getElementById("namaPic").value = d.namaPic;
+      if (d.statusTayang) document.getElementById("statusTayang").value = d.statusTayang;
       if (d.presetIlustrasi !== undefined) document.getElementById("presetIlustrasi").value = d.presetIlustrasi;
       if (d.detailIlustrasi !== undefined) document.getElementById("detailIlustrasi").value = d.detailIlustrasi;
       if (d.templatePoster !== undefined) document.getElementById("templatePoster").value = d.templatePoster;
@@ -929,6 +1317,18 @@ Saluran Anak Afvour Ketapang Desa Wunut Kecamatan Porong</textarea>
         applyFormState(JSON.parse(raw));
         return true;
       } catch (e) { return false; }
+    }
+
+    function loadMasterCache() {
+      try {
+        const raw = localStorage.getItem(MASTER_CACHE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (parsed && parsed.UNIT_BIDANG) {
+          MASTER = parsed;
+          rebuildMasterControls();
+        }
+      } catch (e) {}
     }
 
     function getLocalHistory() {
@@ -958,13 +1358,14 @@ Saluran Anak Afvour Ketapang Desa Wunut Kecamatan Porong</textarea>
         prompt: document.getElementById("outputPrompt").textContent,
         caption: document.getElementById("outputCaption").textContent,
         visual: visualSummary,
+        pic: state.namaPic.trim() || "Tim Sosmed",
+        statusTayang: state.statusTayang || "Siap Posting",
         stateJson: JSON.stringify(state)
       };
     }
 
     async function saveToCloud(notify) {
       const record = buildRecordObject();
-      // Simpan juga di HP sebagai cadangan instan
       const localList = getLocalHistory();
       localList.unshift(record);
       if (localList.length > 40) localList.pop();
@@ -974,7 +1375,7 @@ Saluran Anak Afvour Ketapang Desa Wunut Kecamatan Porong</textarea>
       if (!apiUrl) {
         cachedRecords = localList;
         renderRecords(cachedRecords);
-        if (notify) showToast("Tersimpan di memori HP (Isi config.js untuk Spreadsheet)");
+        if (notify) showToast("Tersimpan di memori HP");
         return;
       }
 
@@ -990,7 +1391,7 @@ Saluran Anak Afvour Ketapang Desa Wunut Kecamatan Porong</textarea>
           body: JSON.stringify({ action: "save", data: record })
         });
         if (notify) showToast("Tersimpan ke Google Sheets Tim!");
-        await fetchCloudHistory();
+        await fetchCloudData();
       } catch (err) {
         cachedRecords = localList;
         renderRecords(cachedRecords);
@@ -1006,24 +1407,28 @@ Saluran Anak Afvour Ketapang Desa Wunut Kecamatan Porong</textarea>
       saveToCloud(false);
     }
 
-    async function fetchCloudHistory() {
+    async function fetchCloudData() {
       const apiUrl = getApiUrl();
       const statusEl = document.getElementById("syncStatusText");
 
       if (!apiUrl) {
-        statusEl.textContent = "🟡 Mode Lokal HP (URL Spreadsheet belum diisi di config.js)";
+        statusEl.textContent = "🟡 Mode Lokal HP (Isi config.js untuk Spreadsheet)";
         cachedRecords = getLocalHistory();
         renderRecords(cachedRecords);
         return;
       }
 
-      statusEl.textContent = "⏳ Mengambil data dari Google Sheets...";
+      statusEl.textContent = "⏳ Sinkronisasi Master Data & Arsip...";
       try {
         const res = await fetch(apiUrl + "?kategori=" + encodeURIComponent(KATEGORI_NAMA));
         const json = await res.json();
-        if (json.status === "ok" && Array.isArray(json.data)) {
-          cachedRecords = json.data;
-          statusEl.textContent = "🟢 Terhubung ke Google Sheets Tim";
+        if (json.status === "ok") {
+          if (Array.isArray(json.master) && json.master.length > 0) {
+            applyMasterDataToUI(json.master);
+            generateAll();
+          }
+          cachedRecords = Array.isArray(json.data) ? json.data : [];
+          statusEl.textContent = "🟢 Terhubung (Master Data & Arsip Aktif)";
           renderRecords(cachedRecords);
         } else {
           throw new Error("Format respons tidak sesuai");
@@ -1032,6 +1437,30 @@ Saluran Anak Afvour Ketapang Desa Wunut Kecamatan Porong</textarea>
         statusEl.textContent = "⚠️ Gagal memuat Spreadsheet (menampilkan arsip HP)";
         cachedRecords = getLocalHistory();
         renderRecords(cachedRecords);
+      }
+    }
+
+    async function cycleRecordStatus(id) {
+      const item = cachedRecords.find(function(x) { return String(x.id) === String(id); });
+      if (!item) return;
+      const statuses = MASTER.STATUS_TAYANG.map(function(s) { return s.nama; });
+      const currIdx = statuses.indexOf(item.statusTayang);
+      const nextStatus = statuses[(currIdx + 1) % statuses.length];
+      item.statusTayang = nextStatus;
+      renderRecords(cachedRecords);
+
+      const apiUrl = getApiUrl();
+      if (apiUrl) {
+        try {
+          await fetch(apiUrl, {
+            method: "POST",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify({ action: "updateStatus", id: String(id), statusTayang: nextStatus })
+          });
+          showToast("Status diubah ke: " + nextStatus);
+        } catch (e) {
+          showToast("Gagal memperbarui status ke server");
+        }
       }
     }
 
@@ -1047,6 +1476,8 @@ Saluran Anak Afvour Ketapang Desa Wunut Kecamatan Porong</textarea>
           document.getElementById("tanggalText").value = item.tanggal;
           document.getElementById("judulUtama").value = item.judul;
           if (item.isi) document.getElementById("daftarLokasi").value = item.isi;
+          if (item.pic) document.getElementById("namaPic").value = item.pic;
+          if (item.statusTayang) document.getElementById("statusTayang").value = item.statusTayang;
         }
         generateAll();
         window.scrollTo({ top: 0, behavior: "smooth" });
@@ -1103,11 +1534,16 @@ Saluran Anak Afvour Ketapang Desa Wunut Kecamatan Porong</textarea>
       }
       container.innerHTML = `<div class="history-list">` + list.map(function(item) {
         const lineCount = item.locCount || (item.isi ? item.isi.split(/\r?\n/).filter(Boolean).length : 0);
+        const statusText = item.statusTayang || "Siap Posting";
+        const isDone = statusText.toLowerCase().includes("publikasi") || statusText.toLowerCase().includes("tayang");
         return `
           <div class="history-item">
-            <div class="history-meta">${escapeHtml(item.tanggal)} • ${escapeHtml(item.unit)}</div>
+            <div class="history-top-row">
+              <div class="history-meta">${escapeHtml(item.tanggal)} • ${escapeHtml(item.unit)}</div>
+              <button type="button" class="status-pill ${isDone ? 'done' : ''}" style="border:none;cursor:pointer;" onclick="cycleRecordStatus('${escapeHtml(item.id)}')" title="Ketuk untuk ganti status">${escapeHtml(statusText)}</button>
+            </div>
             <div class="history-title">${escapeHtml(item.judul)}</div>
-            <div class="history-sub">${lineCount} titik lokasi • ${escapeHtml(item.visual || "")} (${escapeHtml(item.savedAt)})</div>
+            <div class="history-sub">${lineCount} titik • PIC: <strong>${escapeHtml(item.pic || 'Tim Sosmed')}</strong> • ${escapeHtml(item.savedAt)}</div>
             <div class="history-actions">
               <button type="button" class="h-btn h-btn-load" onclick="loadHistoryItem('${escapeHtml(item.id)}')">✏️ Muat</button>
               <button type="button" class="h-btn" onclick="copyHistoryField('${escapeHtml(item.id)}', 'prompt')">📋 Prompt</button>
@@ -1134,6 +1570,8 @@ Saluran Anak Afvour Ketapang Desa Wunut Kecamatan Porong</textarea>
         "Saluran Anak Afvour Bahgepuk Desa Gagangpanjang Kecamatan Tanggulangin",
         "Saluran Anak Afvour Ketapang Desa Wunut Kecamatan Porong"
       ].join("\n");
+      document.getElementById("namaPic").value = "Tim Sosmed";
+      document.getElementById("statusTayang").value = "Siap Posting";
       document.getElementById("presetIlustrasi").selectedIndex = 0;
       document.getElementById("detailIlustrasi").value = "";
       document.getElementById("templatePoster").selectedIndex = 0;
@@ -1184,6 +1622,7 @@ Saluran Anak Afvour Ketapang Desa Wunut Kecamatan Porong</textarea>
     }
 
     (function init() {
+      loadMasterCache();
       const loaded = loadDraft();
       if (!loaded) {
         const today = new Date();
@@ -1194,7 +1633,7 @@ Saluran Anak Afvour Ketapang Desa Wunut Kecamatan Porong</textarea>
         document.getElementById("tanggalText").value = formatTanggalIndo(today);
       }
       generateAll();
-      fetchCloudHistory();
+      fetchCloudData();
     })();
   </script>
 </body>
