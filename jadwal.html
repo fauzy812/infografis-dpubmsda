@@ -107,17 +107,13 @@
       justify-content: center;
       flex-shrink: 0;
     }
-    .step-badge-wa {
-      background: #16a34a;
-    }
+    .step-badge-wa { background: #16a34a; }
     .card-title {
       font-size: 15px;
       font-weight: 700;
       color: var(--primary);
     }
-    .card-title-wa {
-      color: #15803d;
-    }
+    .card-title-wa { color: #15803d; }
     .field { margin-bottom: 14px; }
     .field:last-child { margin-bottom: 0; }
     label {
@@ -133,6 +129,16 @@
       color: var(--muted);
       font-weight: 400;
       margin-top: 4px;
+    }
+    .medsos-preview {
+      margin-top: 6px;
+      padding: 8px 10px;
+      background: #f0f9ff;
+      border: 1px solid #bae6fd;
+      border-radius: 8px;
+      font-size: 11.5px;
+      color: #0369a1;
+      line-height: 1.45;
     }
     input[type="text"],
     input[type="date"],
@@ -466,7 +472,7 @@
       </div>
 
       <div class="master-note">
-        💡 Pilihan dropdown di bawah otomatis membaca tab <strong>MASTER_DATA</strong> di Google Sheets Anda sehingga bebas diubah kapan saja dari HP.
+        💡 Seluruh pilihan dropdown dan data akun media sosial otomatis membaca tab <strong>MASTER_DATA</strong> di Google Sheets Anda.
       </div>
 
       <div class="field">
@@ -621,6 +627,9 @@ Saluran Anak Afvour Ketapang Desa Wunut Kecamatan Porong</textarea>
           <option value="1">Box 2 Baris (Grid 2x2 Kiri Bawah)</option>
           <option value="2">Tidak Tampilkan</option>
         </select>
+        <div class="medsos-preview" id="medsosLivePreview">
+          <strong>Akun Aktif (MASTER_DATA):</strong> Memuat...
+        </div>
       </div>
 
       <div class="field">
@@ -714,12 +723,11 @@ Saluran Anak Afvour Ketapang Desa Wunut Kecamatan Porong</textarea>
   <script>
     const DRAFT_KEY = "dpubmsda_jadwal_draft_v3";
     const LOCAL_HISTORY_KEY = "dpubmsda_jadwal_history_v1";
-    const MASTER_CACHE_KEY = "dpubmsda_master_cache_v1";
+    const MASTER_CACHE_KEY = "dpubmsda_master_cache_v2";
     const KATEGORI_NAMA = "Jadwal Harian";
 
     let cachedRecords = [];
 
-    // Default Master Data (Digunakan otomatis jika offline / saat loading awal)
     let MASTER = {
       UNIT_BIDANG: [
         { nama: "Bidang Ketersediaan Sumber Daya Air" },
@@ -882,9 +890,16 @@ Saluran Anak Afvour Ketapang Desa Wunut Kecamatan Porong</textarea>
         { nama: "2:3 (Poster Vertikal / Pinterest / X-Banner)", en1: `vertical 2:3 aspect ratio, tall vertical display poster layout` }
       ],
       FORMAT_MEDSOS: [
-        { nama: "Box 4 Baris (Vertikal Kiri Bawah)", en1: `Display a compact vertical rounded box at the bottom-left corner titled "Media Sosial Kami :" with a bold blue header and yellow accent strokes, stacking all 4 social media accounts neatly in 1 vertical column (4 stacked rows from top to bottom), leaving ample clear breathing room on the bottom-right side for the white BerAKHLAK logo panel. Display official icons and exact handles — Instagram: @dpubmsda_sidoarjo, TikTok: @dpubmsda_sidoarjo, Facebook: dpubmsda.sidoarjo, WhatsApp: 0821-4134-0670.` },
-        { nama: "Box 2 Baris (Grid 2x2 Kiri Bawah)", en1: `Display a compact rounded box at the bottom-left corner titled "Media Sosial Kami :" with a clean border, arranging the 4 social media accounts in a neat 2x2 grid (Instagram and Facebook on top row, TikTok and WhatsApp on bottom row), keeping the bottom-right corner completely free for the white BerAKHLAK logo panel. Exact handles — Instagram: @dpubmsda_sidoarjo, TikTok: @dpubmsda_sidoarjo, Facebook: dpubmsda.sidoarjo, WhatsApp: 0821-4134-0670.` },
+        { nama: "Box 4 Baris (Vertikal Kiri Bawah)", en1: `Display a compact vertical rounded box at the bottom-left corner titled "Media Sosial Kami :" with a bold blue header and yellow accent strokes, stacking all {MEDSOS_COUNT} social media accounts neatly in 1 vertical column ({MEDSOS_COUNT} stacked rows from top to bottom), leaving ample clear breathing room on the bottom-right side for the white BerAKHLAK logo panel. Display official icons and exact handles — {MEDSOS_LIST}.` },
+        { nama: "Box 2 Baris (Grid 2x2 Kiri Bawah)", en1: `Display a compact rounded box at the bottom-left corner titled "Media Sosial Kami :" with a clean border, arranging the {MEDSOS_COUNT} social media accounts in a neat 2x2 grid, keeping the bottom-right corner completely free for the white BerAKHLAK logo panel. Exact handles — {MEDSOS_LIST}.` },
         { nama: "Tidak Tampilkan", en1: `Omit the social media box completely, keeping only clean dynamic curved graphic waves on the bottom-left while placing the white BerAKHLAK logo panel cleanly in the bottom-right corner.` }
+      ],
+      DATA_MEDSOS: [
+        { nama: "Instagram", en1: "@dpubmsda_sidoarjo", en2: "IG" },
+        { nama: "TikTok", en1: "@dpubmsda_sidoarjo", en2: "TikTok" },
+        { nama: "Facebook", en1: "dpubmsda.sidoarjo", en2: "FB" },
+        { nama: "WhatsApp", en1: "0821-4134-0670", en2: "WA" },
+        { nama: "Hashtag Wajib", en1: "#DPUBMSDA #BerAkhlak #BanggaMelayaniBangsa", en2: "HASHTAG" }
       ],
       GAYA_CAPTION: [
         { nama: "Informatif & Lugas", en1: `Halo Sobat DPUBMSDA! 👋\nTim kami kembali bergerak untuk melayani masyarakat. Berikut informasi lengkapnya:` },
@@ -912,6 +927,43 @@ Saluran Anak Afvour Ketapang Desa Wunut Kecamatan Porong</textarea>
       return "";
     }
 
+    function getMedsosConfig() {
+      const list = Array.isArray(MASTER.DATA_MEDSOS) ? MASTER.DATA_MEDSOS : [];
+      const accounts = list.filter(function(item) {
+        return item.en1 && String(item.en2 || "").toUpperCase() !== "HASHTAG";
+      });
+      const hashtagObj = list.find(function(item) {
+        return String(item.en2 || "").toUpperCase() === "HASHTAG" && item.en1;
+      });
+
+      const promptList = accounts.length > 0
+        ? accounts.map(function(a) { return a.nama + ": " + a.en1; }).join(", ")
+        : "Instagram: @dpubmsda_sidoarjo, TikTok: @dpubmsda_sidoarjo, Facebook: dpubmsda.sidoarjo, WhatsApp: 0821-4134-0670";
+
+      const captionRows = [];
+      for (let i = 0; i < accounts.length; i += 2) {
+        const first = accounts[i];
+        const firstLabel = first.en2 || first.nama;
+        const second = accounts[i + 1];
+        if (second) {
+          const secondLabel = second.en2 || second.nama;
+          captionRows.push(`• ${firstLabel}: ${first.en1} | ${secondLabel}: ${second.en1}`);
+        } else {
+          captionRows.push(`• ${firstLabel}: ${first.en1}`);
+        }
+      }
+
+      return {
+        accounts: accounts,
+        accountCount: accounts.length || 4,
+        promptList: promptList,
+        captionLines: captionRows.length > 0
+          ? captionRows.join("\n")
+          : "• IG: @dpubmsda_sidoarjo | TikTok: @dpubmsda_sidoarjo\n• FB: dpubmsda.sidoarjo | WA: 0821-4134-0670",
+        hashtags: hashtagObj ? hashtagObj.en1 : "#DPUBMSDA #BerAkhlak #BanggaMelayaniBangsa"
+      };
+    }
+
     function applyMasterDataToUI(masterRows) {
       if (!Array.isArray(masterRows) || masterRows.length === 0) return;
 
@@ -932,7 +984,6 @@ Saluran Anak Afvour Ketapang Desa Wunut Kecamatan Porong</textarea>
     }
 
     function rebuildMasterControls() {
-      // 1. Unit / Bidang
       const unitEl = document.getElementById("unitBidang");
       const prevUnit = unitEl.value;
       unitEl.innerHTML = "";
@@ -946,7 +997,6 @@ Saluran Anak Afvour Ketapang Desa Wunut Kecamatan Porong</textarea>
         unitEl.value = prevUnit;
       }
 
-      // 2. Judul Cepat Chips
       const judulChips = document.getElementById("judulChips");
       judulChips.innerHTML = "";
       MASTER.JUDUL_CEPAT.forEach(function(item) {
@@ -958,7 +1008,6 @@ Saluran Anak Afvour Ketapang Desa Wunut Kecamatan Porong</textarea>
         judulChips.appendChild(btn);
       });
 
-      // 3. PIC Chips
       const picChips = document.getElementById("picChips");
       picChips.innerHTML = "";
       MASTER.DAFTAR_PIC.forEach(function(item) {
@@ -970,7 +1019,6 @@ Saluran Anak Afvour Ketapang Desa Wunut Kecamatan Porong</textarea>
         picChips.appendChild(btn);
       });
 
-      // 4. Status Tayang
       const statusEl = document.getElementById("statusTayang");
       const prevStatus = statusEl.value;
       statusEl.innerHTML = "";
@@ -984,7 +1032,6 @@ Saluran Anak Afvour Ketapang Desa Wunut Kecamatan Porong</textarea>
         statusEl.value = prevStatus;
       }
 
-      // 5. Indexed Dropdowns
       rebuildIndexedSelect("presetIlustrasi", MASTER.PRESET_ILUSTRASI);
       rebuildIndexedSelect("templatePoster", MASTER.TEMPLATE_POSTER);
       rebuildIndexedSelect("gayaVisual", MASTER.GAYA_VISUAL);
@@ -1034,7 +1081,6 @@ Saluran Anak Afvour Ketapang Desa Wunut Kecamatan Porong</textarea>
       generateAll();
     }
 
-    // FITUR EKSTRAK CEPAT DARI CHAT WHATSAPP
     function parseWhatsAppText() {
       const raw = document.getElementById("waRawText").value.trim();
       if (!raw) {
@@ -1059,7 +1105,6 @@ Saluran Anak Afvour Ketapang Desa Wunut Kecamatan Porong</textarea>
       lines.forEach(function(line) {
         const cleanLine = line.replace(/\*/g, "").trim();
 
-        // 1. Cari Tanggal
         if (!foundDate) {
           const m = cleanLine.match(dateRegex);
           if (m) {
@@ -1082,7 +1127,6 @@ Saluran Anak Afvour Ketapang Desa Wunut Kecamatan Porong</textarea>
           }
         }
 
-        // 2. Cari Unit / Bidang dari Master Data
         if (!foundUnit) {
           const matchedUnit = MASTER.UNIT_BIDANG.find(function(u) {
             return cleanLine.toLowerCase().includes(u.nama.toLowerCase());
@@ -1092,7 +1136,6 @@ Saluran Anak Afvour Ketapang Desa Wunut Kecamatan Porong</textarea>
           }
         }
 
-        // 3. Cari Judul Kegiatan
         if (!foundJudul) {
           const judulPrefix = cleanLine.match(/^(?:judul|kegiatan|agenda)\s*[:\-]\s*(.+)/i);
           if (judulPrefix) {
@@ -1105,7 +1148,6 @@ Saluran Anak Afvour Ketapang Desa Wunut Kecamatan Porong</textarea>
           }
         }
 
-        // 4. Cari Titik Lokasi
         if (/^(assalamualaikum|waalaikumsalam|salam|izin\s+melaporkan|berikut\s+|terima\s+kasih|hormat\s+kami|#|http)/i.test(cleanLine)) {
           return;
         }
@@ -1124,7 +1166,6 @@ Saluran Anak Afvour Ketapang Desa Wunut Kecamatan Porong</textarea>
         }
       });
 
-      // Fallback deteksi Unit dari kata kunci jika belum ketemu eksplisit
       const combinedLower = raw.toLowerCase();
       if (!foundUnit) {
         if (combinedLower.includes("pasu kota") || combinedLower.includes("drainase")) {
@@ -1143,7 +1184,6 @@ Saluran Anak Afvour Ketapang Desa Wunut Kecamatan Porong</textarea>
         document.getElementById("daftarLokasi").value = extractedLocations.join("\n");
       }
 
-      // Auto-pilih Preset Ilustrasi berdasarkan kata kunci
       const checkText = ((foundJudul || "") + " " + raw).toLowerCase();
       if (checkText.includes("alat berat") || checkText.includes("excavator")) {
         document.getElementById("presetIlustrasi").value = "0";
@@ -1205,6 +1245,25 @@ Saluran Anak Afvour Ketapang Desa Wunut Kecamatan Porong</textarea>
       const rasio = MASTER.RASIO_PLATFORM[rIdx] || MASTER.RASIO_PLATFORM[0];
       const medsos = MASTER.FORMAT_MEDSOS[mIdx] || MASTER.FORMAT_MEDSOS[0];
       const captionObj = MASTER.GAYA_CAPTION[cIdx] || MASTER.GAYA_CAPTION[0];
+      const medsosCfg = getMedsosConfig();
+
+      // Update live preview akun medsos dari MASTER_DATA
+      const previewEl = document.getElementById("medsosLivePreview");
+      if (previewEl) {
+        previewEl.innerHTML = `<strong>Akun Aktif (MASTER_DATA):</strong> ${escapeHtml(medsosCfg.promptList)}<br><strong>Hashtag:</strong> ${escapeHtml(medsosCfg.hashtags)}`;
+      }
+
+      // Suntikkan data medsos dinamis ke instruksi box medsos
+      let medsosInstruction = medsos.en1
+        .replace(/\{MEDSOS_COUNT\}/g, String(medsosCfg.accountCount))
+        .replace(/\{MEDSOS_LIST\}/g, medsosCfg.promptList);
+
+      // Kompatibilitas mundur jika sheet lama masih menyimpan teks akun statis
+      medsosInstruction = medsosInstruction
+        .replace(/all 4 social media accounts/g, `all ${medsosCfg.accountCount} social media accounts`)
+        .replace(/\(4 stacked rows from top to bottom\)/g, `(${medsosCfg.accountCount} stacked rows from top to bottom)`)
+        .replace(/the 4 social media accounts/g, `the ${medsosCfg.accountCount} social media accounts`)
+        .replace(/Instagram:\s*@dpubmsda_sidoarjo,\s*TikTok:\s*@dpubmsda_sidoarjo,\s*Facebook:\s*dpubmsda\.sidoarjo,\s*WhatsApp:\s*0821-4134-0670/g, medsosCfg.promptList);
 
       const locations = parseLocations(rawLokasi);
       const finalLocations = locations.length > 0
@@ -1227,7 +1286,7 @@ Saluran Anak Afvour Ketapang Desa Wunut Kecamatan Porong</textarea>
         `[TOP HEADER - WORDART TITLE]: Render Indonesian title "${judul}" using style: ${template.en1}. Underneath on a yellow ribbon banner, display subtitle: "${unit}". Keep the top-left and top-right corners uncluttered with small equal-sized badges for the SDA and PU logos.`,
         `[BACKGROUND ILLUSTRATION]: ${bgScene}`,
         `[CENTER FOCAL POINT (POV) - BRIGHT SCHEDULE PANEL]: Make this centered schedule card the unmistakable visual focal point (POV). Panel style & colors: ${template.en2}. Top pill date header displaying: "${tanggal}". Inside, neatly list all numbered locations with thin horizontal divider lines: ${numberedInline}.`,
-        `[SOCIAL MEDIA BOX - BOTTOM LEFT]: ${medsos.en1}`,
+        `[SOCIAL MEDIA BOX - BOTTOM LEFT]: ${medsosInstruction}`,
         `[TYPOGRAPHY & QUALITY GUARDRAILS]: Render all Indonesian text verbatim with 100% accurate spelling (especially village/district names), crisp high-contrast legibility, zero gibberish/garbled letters, zero random watermarks or extra unrequested logos.`
       ].join("\n");
 
@@ -1246,10 +1305,9 @@ Saluran Anak Afvour Ketapang Desa Wunut Kecamatan Porong</textarea>
         `💡 Pantau jadwal harian ini agar perjalanan dan aktivitas Anda tetap lancar. Punya info titik yang butuh perhatian? Tulis di komentar, dan yuk simpan atau bagikan info ini ke kerabat yang melintas! 🙌`,
         ``,
         `📲 Tetap terhubung dengan kami:`,
-        `• IG: @dpubmsda_sidoarjo | TikTok: @dpubmsda_sidoarjo`,
-        `• FB: dpubmsda.sidoarjo | WA: 0821-4134-0670`,
+        `${medsosCfg.captionLines}`,
         ``,
-        `#DPUBMSDA #BerAkhlak #BanggaMelayaniBangsa`
+        `${medsosCfg.hashtags}`
       ].join("\n");
 
       document.getElementById("outputCaption").textContent = captionText;
