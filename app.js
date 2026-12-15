@@ -1,5 +1,5 @@
 window.DPUB_APP = (function() {
-  const MASTER_CACHE_KEY = "dpubmsda_master_cache_v4";
+  const MASTER_CACHE_KEY = "dpubmsda_master_cache_v5";
   const ARCHIVE_STEP = 10;
 
   let cachedRecords = [];
@@ -173,6 +173,36 @@ window.DPUB_APP = (function() {
         nama: "Perayaan Umum / Tahun Baru (Cerah Modern)",
         en1: "vibrant modern 3D sky-blue and sunny-yellow display typography with crisp white sticker outline and deep navy shadow, paired with a bright royal-blue ribbon banner",
         en2: "bright festive sky-blue, white, and golden-yellow celebratory framing with clean dynamic light bursts, crisp white rounded quote card with bright blue border and dark navy text"
+      }
+    ],
+    LAYOUT_INFORMATIF: [
+      {
+        nama: "Alur Langkah (Step-by-Step Flow)",
+        en1: "sequential vertical step-by-step flow cards connected by directional arrows, each step featuring a bold circular step badge (1, 2, 3...), concise title/instruction text, and a small supporting mini-icon"
+      },
+      {
+        nama: "Sorotan Angka & Capaian (KPI / Statistik Cards)",
+        en1: "high-impact modular KPI and statistic highlight grid where numbers, percentages, and key metrics are displayed in oversized bold accent numerals inside clean high-contrast metric cards"
+      },
+      {
+        nama: "Tips & Imbauan Publik (Checklist / Do's & Don'ts)",
+        en1: "structured public advisory checklist cards with clear green checkmark / amber alert badge icons next to each actionable tip, designed for instant mobile scanning"
+      },
+      {
+        nama: "Pengumuman & Rekayasa Lalu Lintas (Highlight Callout)",
+        en1: "authoritative civic public announcement layout with a prominent warning/notice banner header, bold structured key points inside a high-contrast callout frame, and clear road/location emphasis"
+      },
+      {
+        nama: "Perbandingan Kiri-Kanan (Boleh vs Dilarang / Sebelum vs Sesudah)",
+        en1: "clean two-column split comparison layout contrasting positive/recommended practices on one side and prohibited/before conditions on the other using color-coded header bars"
+      },
+      {
+        nama: "Tanya Jawab / FAQ Publik (Q&A Cards)",
+        en1: "friendly civic Q&A explainer layout organized into distinct question-and-answer speech-bubble or stacked info cards with clear Q/A accent tags"
+      },
+      {
+        nama: "Peta Titik & Zona Wilayah (Lokasi & Cakupan)",
+        en1: "structured regional coverage infographic pairing a clean stylized vector map/zone diagram motif with numbered location/area callout cards"
       }
     ],
     GAYA_VISUAL: [
@@ -368,6 +398,7 @@ window.DPUB_APP = (function() {
     populateSelectByName("presetIlustrasi", "PRESET_ILUSTRASI", defs.presetIlustrasi);
     populateSelectByName("templatePoster", "TEMPLATE_POSTER", defs.templatePoster);
     populateSelectByName("nuansaUcapan", "NUANSA_UCAPAN", defs.nuansaUcapan);
+    populateSelectByName("layoutInformatif", "LAYOUT_INFORMATIF", defs.layoutInformatif);
     populateSelectByName("gayaVisual", "GAYA_VISUAL", defs.gayaVisual);
     populateSelectByName("rasioPlatform", "RASIO_PLATFORM", defs.rasioPlatform);
     populateSelectByName("formatMedsos", "FORMAT_MEDSOS", defs.formatMedsos);
