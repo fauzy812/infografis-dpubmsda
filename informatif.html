@@ -27,23 +27,23 @@
       </div>
 
       <div class="master-note">
-        💡 Dropdown dan akun medsos otomatis tersinkronisasi dengan tab <strong>MASTER_DATA</strong> di Google Sheets.
+        💡 Pilihan layout infografis, template warna, dan akun medsos otomatis tersinkronisasi dengan tab <strong>MASTER_DATA</strong> di Google Sheets.
+      </div>
+
+      <div class="field">
+        <label>Preset Topik Cepat (1-Tap Isi Otomatis)</label>
+        <div class="chip-wrap">
+          <button type="button" class="chip" onclick="applyTopicPreset('Layanan Online')">📲 Layanan Online</button>
+          <button type="button" class="chip" onclick="applyTopicPreset('Cara Lapor')">📢 Cara Lapor Aduan</button>
+          <button type="button" class="chip" onclick="applyTopicPreset('Siaga Banjir')">🌧️ Imbauan Siaga Banjir</button>
+          <button type="button" class="chip" onclick="applyTopicPreset('Capaian Kinerja')">📊 Capaian Kinerja</button>
+          <button type="button" class="chip" onclick="applyTopicPreset('Perbaikan Jalan')">🚧 Info Perbaikan Jalan</button>
+        </div>
       </div>
 
       <div class="field">
         <label for="unitBidang">Unit / Bidang</label>
         <select id="unitBidang" onchange="generateAll()"></select>
-      </div>
-
-      <div class="field">
-        <label for="tanggalText">Hari &amp; Tanggal Tayang</label>
-        <div class="date-input-group">
-          <input type="text" id="tanggalText" placeholder="Contoh: Senin, 14 Desember 2026" oninput="generateAll()" />
-          <div class="date-btn-wrap" title="Pilih lewat kalender">
-            📅
-            <input type="date" id="tanggalPicker" onchange="DPUB_APP.syncDateFromPicker()" />
-          </div>
-        </div>
       </div>
 
       <div class="field">
@@ -54,20 +54,38 @@
       <div class="field">
         <label for="judulUtama">Judul Utama / Topik Edukasi</label>
         <input type="text" id="judulUtama" value="3 Langkah Mudah Mengajukan Layanan Online" placeholder="Ketik judul infografis..." oninput="generateAll()" />
-        <div class="chip-wrap">
-          <button type="button" class="chip" onclick="setJudul('3 Langkah Mudah Mengajukan Layanan Online')">Alur Layanan Online</button>
-          <button type="button" class="chip" onclick="setJudul('Imbauan Siaga Musim Hujan & Jaga Kebersihan Saluran')">Imbauan Siaga Banjir</button>
-          <button type="button" class="chip" onclick="setJudul('Capaian Pemeliharaan Jalan & Drainase Sidoarjo')">Capaian Kinerja</button>
-          <button type="button" class="chip" onclick="setJudul('Cara Lapor Jalan Rusak & Saluran Tersumbat')">Cara Lapor Masyarakat</button>
+      </div>
+
+      <div class="field">
+        <label for="subJudul">Subjudul / Pengantar Singkat (1 Kalimat di Bawah Judul)</label>
+        <input type="text" id="subJudul" value="Ajukan permohonan rekomendasi teknis dan layanan DPUBMSDA Sidoarjo lebih cepat dari rumah." placeholder="Ketik pengantar singkat atau biarkan kosong..." oninput="generateAll()" />
+      </div>
+
+      <div class="field">
+        <label for="daftarPoin">Daftar Poin / Isi Edukasi (1 baris = 1 poin)</label>
+        <textarea id="daftarPoin" placeholder="Ketik 3–5 poin informasi, langkah layanan, atau data capaian (1 baris per poin)..." oninput="generateAll()">Siapkan dokumen persyaratan dalam format PDF atau JPG
+Daftar dan unggah berkas melalui portal layanan resmi
+Pantau status permohonan secara real-time lewat nomor tiket</textarea>
+        <span class="hint">Otomatis dirangkai menjadi kartu visual berurutan sesuai Jenis Layout Infografis yang dipilih.</span>
+      </div>
+
+      <div class="field">
+        <label for="tanggalText">Hari &amp; Tanggal Tayang</label>
+        <div class="date-input-group">
+          <input type="text" id="tanggalText" placeholder="Contoh: Selasa, 15 Desember 2026" oninput="generateAll()" />
+          <div class="date-btn-wrap" title="Pilih lewat kalender">
+            📅
+            <input type="date" id="tanggalPicker" onchange="DPUB_APP.syncDateFromPicker()" />
+          </div>
         </div>
       </div>
 
       <div class="field">
-        <label for="daftarPoin">Daftar Poin / Langkah Edukasi (1 baris = 1 poin)</label>
-        <textarea id="daftarPoin" placeholder="Ketik 3–5 poin informasi atau langkah layanan (1 baris per poin)..." oninput="generateAll()">Siapkan dokumen persyaratan dalam format PDF atau JPG
-Daftar dan unggah berkas melalui portal layanan resmi
-Pantau status permohonan secara real-time lewat nomor tiket</textarea>
-        <span class="hint">Nomor urut otomatis dirapikan oleh sistem menjadi kartu poin berurutan di poster.</span>
+        <label for="tampilTanggal">Tampilan Tanggal di Dalam Gambar</label>
+        <select id="tampilTanggal" onchange="generateAll()">
+          <option value="sembunyikan">Sembunyikan Tanggal di Gambar (Agar Konten Evergreen)</option>
+          <option value="tampilkan">Tampilkan Pil Tanggal di Gambar</option>
+        </select>
       </div>
 
       <div class="grid-2">
@@ -83,13 +101,53 @@ Pantau status permohonan secara real-time lewat nomor tiket</textarea>
       </div>
     </section>
 
-    <!-- ZONA 2: DESKRIPSI LATAR & GAYA VISUAL -->
+    <!-- ZONA 2: FOTO KEPALA DINAS, LAYOUT INFOGRAFIS & GAYA VISUAL -->
     <section class="card">
       <div class="card-header">
         <div class="card-header-left">
           <div class="step-badge">2</div>
-          <div class="card-title">Deskripsi Latar &amp; Gaya Poster</div>
+          <div class="card-title">Layout Infografis, Tokoh &amp; Gaya Poster</div>
         </div>
+      </div>
+
+      <div class="field">
+        <label for="opsiFotoKadis">Opsi Foto Kepala Dinas (2 Pilihan)</label>
+        <select id="opsiFotoKadis" onchange="toggleKadisFields(); generateAll();">
+          <option value="tanpa_foto">Tanpa Foto Kepala Dinas (Fokus Infografis &amp; Ilustrasi)</option>
+          <option value="dengan_foto">Dengan Foto Kepala Dinas (Upload Referensi ke-4 di Google Flow)</option>
+        </select>
+      </div>
+
+      <div id="kadisDetailBox" style="display:none; background:#eff6ff; border:1px solid #bfdbfe; border-radius:12px; padding:12px; margin-bottom:14px;">
+        <div style="font-size:12px; color:#1e3a8a; margin-bottom:10px;">
+          📸 <strong>Mode 4 Referensi Gambar Aktif:</strong> Di Google Flow, unggah <strong>3 Logo (SDA, PU, BerAKHLAK)</strong> + <strong>1 Foto Kepala Dinas</strong> sebagai referensi ke-4.
+        </div>
+        <div class="field">
+          <label for="namaKadis">Nama &amp; Gelar Kepala Dinas</label>
+          <input type="text" id="namaKadis" placeholder="Contoh: Dwi Eko Saptono, S.T., M.M." oninput="generateAll()" />
+        </div>
+        <div class="field">
+          <label for="jabatanKadis">Jabatan di Pita Nama</label>
+          <input type="text" id="jabatanKadis" value="Kepala Dinas PUBMSDA Kab. Sidoarjo" oninput="generateAll()" />
+        </div>
+        <div class="field">
+          <label for="bajuKadis">Prompt Ubah Baju / Pakaian Kepala Dinas (Opsional)</label>
+          <textarea id="bajuKadis" class="textarea-sm" placeholder="Kosongkan jika tetap memakai pakaian asli di foto, atau ketik pakaian baru..." oninput="generateAll()"></textarea>
+          <div class="chip-wrap">
+            <button type="button" class="chip" onclick="setBajuKadis('')">Asli Sesuai Foto</button>
+            <button type="button" class="chip" onclick="setBajuKadis('mengenakan seragam dinas harian (PDH) ASN warna khaki lengkap dengan atribut resmi dan papan nama')">👔 PDH Khaki</button>
+            <button type="button" class="chip" onclick="setBajuKadis('mengenakan kemeja lapangan dan rompi keselamatan kuning-biru bertuliskan Satgas DPUBMSDA')">🦺 Rompi Satgas</button>
+            <button type="button" class="chip" onclick="setBajuKadis('mengenakan baju koko putih bersih berkerah rapi dan peci hitam nasional')">🕌 Koko &amp; Peci</button>
+            <button type="button" class="chip" onclick="setBajuKadis('mengenakan kemeja batik Korpri warna biru resmi')">🇮🇩 Batik Korpri</button>
+            <button type="button" class="chip" onclick="setBajuKadis('mengenakan setelan jas formal warna biru dongker gelap, kemeja putih, dan dasi')">🤵 Jas Resmi</button>
+          </div>
+          <span class="hint">Wajah kepala dinas tetap dipertahankan 100% mirip foto referensi, hanya pakaiannya yang disesuaikan.</span>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="layoutInformatif">Jenis Layout Infografis (7 Pilihan Master Data)</label>
+        <select id="layoutInformatif" onchange="generateAll()"></select>
       </div>
 
       <div class="field">
@@ -205,18 +263,113 @@ Pantau status permohonan secara real-time lewat nomor tiket</textarea>
 
   <script src="app.js"></script>
   <script>
-    function setJudul(text) {
-      document.getElementById("judulUtama").value = text;
+    const TOPIC_PRESETS = {
+      "Layanan Online": {
+        unit: "Sekretariat",
+        badge: "INFO & EDUKASI PUBLIK",
+        judul: "3 Langkah Mudah Mengajukan Layanan Online",
+        subJudul: "Ajukan permohonan rekomendasi teknis dan layanan DPUBMSDA Sidoarjo lebih cepat dari rumah.",
+        poin: [
+          "Siapkan dokumen persyaratan dalam format PDF atau JPG",
+          "Daftar dan unggah berkas melalui portal layanan resmi",
+          "Pantau status permohonan secara real-time lewat nomor tiket"
+        ].join("\n"),
+        layout: "Alur Langkah (Step-by-Step Flow)",
+        latar: "Friendly Indonesian citizen submitting digital documents via smartphone while a helpful DPUBMSDA public service officer processes the online application on a clean modern desk"
+      },
+      "Cara Lapor": {
+        unit: "Sekretariat",
+        badge: "KANAL PENGADUAN MASYARAKAT",
+        judul: "Cara Lapor Jalan Rusak & Saluran Tersumbat",
+        subJudul: "Partisipasi Anda membantu tim Satgas DPUBMSDA bergerak lebih cepat menangani titik kerusakan.",
+        poin: [
+          "Foto kondisi titik jalan rusak atau saluran yang tersumbat secara jelas",
+          "Catat lokasi lengkap (Nama Jalan, Desa/Kelurahan, dan Kecamatan)",
+          "Kirim laporan via WhatsApp resmi DPUBMSDA atau DM Instagram"
+        ].join("\n"),
+        layout: "Alur Langkah (Step-by-Step Flow)",
+        latar: "Citizen taking a photo of a pothole with a smartphone beside a responsive DPUBMSDA field officer holding a tablet and safety helmet"
+      },
+      "Siaga Banjir": {
+        unit: "Bidang Ketahanan Drainase",
+        badge: "IMBAUAN SIAGA MUSIM HUJAN",
+        judul: "Jaga Kebersihan Saluran, Cegah Genangan!",
+        subJudul: "Mari bersama menjaga kelancaran aliran sungai dan drainase di lingkungan Kabupaten Sidoarjo.",
+        poin: [
+          "Jangan membuang sampah rumah tangga atau plastik ke selokan dan sungai",
+          "Hindari mendirikan bangunan di atas sempadan saluran dan afvour",
+          "Segera laporkan jika menemukan sumbatan sampah atau pintu air bermasalah"
+        ].join("\n"),
+        layout: "Tips & Imbauan Publik (Checklist / Do's & Don'ts)",
+        latar: "Clean flowing urban drainage canal flanked by green trees and tidy Sidoarjo neighborhood under bright clear sky after rain"
+      },
+      "Capaian Kinerja": {
+        unit: "Sekretariat",
+        badge: "CAPAIAN KINERJA & PELAYANAN",
+        judul: "Capaian Penyelesaian Layanan Masyarakat",
+        subJudul: "Komitmen nyata DPUBMSDA Kabupaten Sidoarjo menghadirkan infrastruktur yang andal dan responsif.",
+        poin: [
+          "94% laporan dan aduan masyarakat tertangani tepat waktu",
+          "< 24 Jam rata-rata waktu respons awal tim lapangan",
+          "Kategori Sangat Baik pada Indeks Kepuasan Masyarakat"
+        ].join("\n"),
+        layout: "Sorotan Angka & Capaian (KPI / Statistik Cards)",
+        latar: "Panoramic view of newly paved asphalt road, clean irrigation canal, and proud DPUBMSDA field team in bright yellow uniforms"
+      },
+      "Perbaikan Jalan": {
+        unit: "Bidang Jalan dan Jembatan",
+        badge: "PENGUMUMAN PEMELIHARAAN JALAN",
+        judul: "Info Pekerjaan Pemeliharaan Ruas Jalan",
+        subJudul: "Mohon maaf atas ketidaknyamanan perjalanan Anda selama proses peningkatan kualitas jalan berlangsung.",
+        poin: [
+          "Patuhi rambu peringatan dan arahan petugas di sekitar lokasi pekerjaan",
+          "Kurangi kecepatan kendaraan saat melintasi area pengaspalan/overlay",
+          "Gunakan jalur alternatif untuk menghindari kepadatan lalu lintas"
+        ].join("\n"),
+        layout: "Pengumuman & Rekayasa Lalu Lintas (Highlight Callout)",
+        latar: "Neatly organized road maintenance zone with orange traffic cones, warning signs, and DPUBMSDA road crew repairing asphalt pavement"
+      }
+    };
+
+    function toggleKadisFields() {
+      const opsi = document.getElementById("opsiFotoKadis").value;
+      const box = document.getElementById("kadisDetailBox");
+      box.style.display = (opsi === "dengan_foto") ? "block" : "none";
+    }
+
+    function setBajuKadis(text) {
+      document.getElementById("bajuKadis").value = text;
       generateAll();
+    }
+
+    function applyTopicPreset(key) {
+      const p = TOPIC_PRESETS[key];
+      if (!p) return;
+      document.getElementById("unitBidang").value = DPUB_APP.resolveSelectName("UNIT_BIDANG", p.unit);
+      document.getElementById("badgeKategori").value = p.badge;
+      document.getElementById("judulUtama").value = p.judul;
+      document.getElementById("subJudul").value = p.subJudul;
+      document.getElementById("daftarPoin").value = p.poin;
+      document.getElementById("layoutInformatif").value = DPUB_APP.resolveSelectName("LAYOUT_INFORMATIF", p.layout);
+      document.getElementById("deskripsiLatar").value = p.latar;
+      generateAll();
+      DPUB_APP.showToast("Preset " + key + " diterapkan!");
     }
 
     function generateAll() {
       const unit = document.getElementById("unitBidang").value;
-      const tanggal = document.getElementById("tanggalText").value.trim() || "Senin, 14 Desember 2026";
       const badge = document.getElementById("badgeKategori").value.trim() || "INFO & EDUKASI PUBLIK";
       const judul = document.getElementById("judulUtama").value.trim() || "3 Langkah Mudah Mengajukan Layanan Online";
+      const subJudul = document.getElementById("subJudul").value.trim();
+      const tanggal = document.getElementById("tanggalText").value.trim() || "Senin, 14 Desember 2026";
+      const tampilTanggal = document.getElementById("tampilTanggal").value;
+      const opsiKadis = document.getElementById("opsiFotoKadis").value;
+      const namaKadis = document.getElementById("namaKadis").value.trim();
+      const jabatanKadis = document.getElementById("jabatanKadis").value.trim() || "Kepala Dinas PUBMSDA Kab. Sidoarjo";
+      const bajuKadis = document.getElementById("bajuKadis").value.trim();
       const latar = document.getElementById("deskripsiLatar").value.trim();
 
+      const layoutObj = DPUB_APP.findMasterItem("LAYOUT_INFORMATIF", document.getElementById("layoutInformatif").value);
       const template = DPUB_APP.findMasterItem("TEMPLATE_POSTER", document.getElementById("templatePoster").value);
       const gaya = DPUB_APP.findMasterItem("GAYA_VISUAL", document.getElementById("gayaVisual").value);
       const rasio = DPUB_APP.findMasterItem("RASIO_PLATFORM", document.getElementById("rasioPlatform").value);
@@ -234,26 +387,53 @@ Pantau status permohonan secara real-time lewat nomor tiket</textarea>
 
       const visualSupport = latar
         ? "Supporting background & editorial illustration: " + latar
-        : "Supporting clean civic spot illustrations matching each numbered point over a bright uncluttered background";
+        : "Supporting clean civic spot illustrations matching each point over a bright uncluttered background";
+
+      const isWithKadis = (opsiKadis === "dengan_foto");
+
+      const outfitInstructionEN = bajuKadis
+        ? 'OUTFIT / WARDROBE CHANGE INSTRUCTION: Replace the clothing/outfit of the person in the 4th reference photo so they are wearing: "' + bajuKadis + '", tailored neatly and naturally in waist-up portrait pose, while keeping their exact face, facial features, skin tone, and identity 100% consistent with the 4th reference photo.'
+        : "Keep their dignified formal civic attire consistent with the 4th reference photo in a neat waist-up portrait pose.";
+
+      const brandingRuleEN = isWithKadis
+        ? "[BRANDING, 3 LOGOS & HEAD OF DEPARTMENT PHOTO RULE (4 REFERENCE IMAGES)]: Use all 4 uploaded reference images accurately and preserve their exact original shapes, colors, emblems, lettering, and facial likeness without distortion: (1) TOP-LEFT CORNER: Place the uploaded Logo SDA (Sumber Daya Air) at a compact, modest, and proportional badge size; (2) TOP-RIGHT CORNER: Place the uploaded Logo PU (Pekerjaan Umum) at the EXACT SAME compact height and visual scale as the top-left Logo SDA so both top logos look balanced and never oversized; (3) BOTTOM-RIGHT CORNER: Place the uploaded Logo BerAKHLAK inside a clean, solid pure-white rounded rectangular badge panel with subtle soft shadow, aligned horizontally with the bottom-left social media box; (4) RIGHT / LOWER-RIGHT PORTRAIT SUBJECT: Seamlessly integrate the 4th uploaded reference photo (Head of Department portrait) standing neatly on the lower-right side above the white BerAKHLAK logo panel. " + outfitInstructionEN + ' Accompany the portrait with a clean official nameplate pill displaying "' + (namaKadis || "Kepala Dinas PUBMSDA") + '" and subtitle "' + jabatanKadis + '".'
+        : DPUB_APP.getThreeLogosRuleEN();
+
+      const layoutBlueprintEN = isWithKadis
+        ? "[LAYOUT BLUEPRINT (INFOGRAPHIC + HEAD OF DEPARTMENT PORTRAIT)]: Structured civic explainer poster with 4 clear zones: (1) TOP HEADER: Compact equal-sized top-left Logo SDA and top-right Logo PU framing the upper-center category ribbon \"" + badge + "\" (" + unit + "), large eye-catching headline" + (subJudul ? ", and clean subtitle bar" : "") + (tampilTanggal === "tampilkan" ? ', plus a small date tag "' + tanggal + '"' : "") + ". (2) SUPPORTING ILLUSTRATION: " + visualSupport + ". (3) LEFT-TO-CENTER INFOGRAPHIC CARDS + RIGHT PORTRAIT ZONE: Arrange the information points using layout structure: " + layoutObj.en1 + " (card styling: " + template.en2 + ") on the left-to-center zone with generous breathing room so zero text overlaps the Head of Department portrait positioned cleanly on the right side. (4) BOTTOM EDGE: Bottom-left social media box balanced horizontally with the clean solid pure-white rounded panel in the bottom-right corner holding the Logo BerAKHLAK, finished with dynamic curved graphic waves along the bottom edge."
+        : "[LAYOUT BLUEPRINT (MODULAR CIVIC INFOGRAPHIC)]: Structured civic explainer poster with 4 clear zones: (1) TOP HEADER: Compact equal-sized top-left Logo SDA and top-right Logo PU framing the upper-center category ribbon \"" + badge + "\" (" + unit + "), large eye-catching headline" + (subJudul ? ", and clean subtitle bar" : "") + (tampilTanggal === "tampilkan" ? ', plus a small date tag "' + tanggal + '"' : "") + ". (2) SUPPORTING ILLUSTRATION: " + visualSupport + ". (3) CENTER MAIN FOCAL POINT (POV): Arrange the information points using layout structure: " + layoutObj.en1 + " with high-contrast card styling: " + template.en2 + ". (4) BOTTOM EDGE: Bottom-left social media box balanced horizontally with a clean solid pure-white rounded panel in the bottom-right corner holding the Logo BerAKHLAK, finished with dynamic curved graphic waves along the bottom edge.";
+
+      const textParts = [
+        'Category Ribbon: "' + badge + '"',
+        'Unit Subtitle: "' + unit + '"',
+        'Main Headline: "' + judul + '"'
+      ];
+      if (subJudul) textParts.push('Subtitle / Intro Line: "' + subJudul + '"');
+      if (tampilTanggal === "tampilkan") textParts.push('Date Tag: "' + tanggal + '"');
+      textParts.push("Infographic Points: " + numberedInline);
+      if (isWithKadis && namaKadis) {
+        textParts.push('Portrait Nameplate Badge: "' + namaKadis + '" — "' + jabatanKadis + '"');
+      }
 
       const promptText = [
         "[ROLE]: Act as a Senior Civic Infographic and Information Architect specializing in transforming public services, policies, data, and tips into crystal-clear visual explainers.",
         "[FORMAT & ASPECT RATIO]: " + rasio.en1,
         "[VISUAL STYLE & PALETTE]: " + gaya.en1 + ", color palette: bright vibrant blue, clean white, and energetic yellow accents",
-        DPUB_APP.getThreeLogosRuleEN(),
-        "[LAYOUT BLUEPRINT]: Modular step-by-step civic infographic poster with 4 clear zones: (1) TOP HEADER: Compact equal-sized top-left Logo SDA and top-right Logo PU framing a bold upper-center category ribbon \"" + badge + "\" (" + unit + ") and large eye-catching headline. (2) SUPPORTING ILLUSTRATION: " + visualSupport + ". (3) CENTER MAIN FOCAL POINT (POV): Modular step-by-step infographic cards with strong visual hierarchy, bold numbered badges, and high-contrast text boxes for maximum readability (panel styling: " + template.en2 + "). (4) BOTTOM EDGE: Bottom-left social media box balanced horizontally with a clean solid pure-white rounded panel in the bottom-right corner holding the Logo BerAKHLAK, finished with clean dynamic curved graphic waves along the bottom edge.",
-        '[TOP HEADER - HEADLINE]: Render Indonesian headline "' + judul + '" using style: ' + template.en1 + '. Display category badge: "' + badge + '" and unit subtitle: "' + unit + '". Keep top-left and top-right corners uncluttered with small equal-sized badges for the SDA and PU logos.',
-        "[TEXT CONTENT - INDONESIAN (RENDER VERBATIM)]: " + numberedInline + ".",
+        brandingRuleEN,
+        layoutBlueprintEN,
+        '[TOP HEADER - HEADLINE STYLE]: Render Indonesian headline "' + judul + '" using typography style: ' + template.en1 + ". Keep top-left and top-right corners uncluttered with small equal-sized badges for the SDA and PU logos.",
+        "[TEXT CONTENT - INDONESIAN (RENDER VERBATIM)]: " + textParts.join(". ") + ".",
         "[SOCIAL MEDIA BOX - BOTTOM LEFT]: " + medsosInstruction,
         "[TYPOGRAPHY & QUALITY GUARDRAILS]: Render all Indonesian text verbatim with 100% accurate spelling, crisp high-contrast legibility, zero gibberish/garbled letters, zero random watermarks or extra unrequested logos."
       ].join("\n");
 
       document.getElementById("outputPrompt").textContent = promptText;
 
-      const captionText = [
+      const captionParts = [
         "💡 " + judul.toUpperCase() + " | " + tanggal + " 🗓️",
         "",
         captionObj.en1,
+        subJudul ? "\n📌 " + subJudul : "",
         "",
         numberedLines,
         "",
@@ -263,20 +443,29 @@ Pantau status permohonan secara real-time lewat nomor tiket</textarea>
         medsosCfg.captionLines,
         "",
         medsosCfg.hashtags
-      ].join("\n");
+      ].filter(function(line, idx, arr) {
+        return !(line === "" && (idx === 0 || arr[idx - 1] === ""));
+      });
 
-      DPUB_APP.updateCaptionStats(captionText);
+      DPUB_APP.updateCaptionStats(captionParts.join("\n"));
       DPUB_APP.saveDraft();
     }
 
     function getFormState() {
       return {
         unitBidang: document.getElementById("unitBidang").value,
-        tanggalPicker: document.getElementById("tanggalPicker").value,
-        tanggalText: document.getElementById("tanggalText").value,
         badgeKategori: document.getElementById("badgeKategori").value,
         judulUtama: document.getElementById("judulUtama").value,
+        subJudul: document.getElementById("subJudul").value,
         daftarPoin: document.getElementById("daftarPoin").value,
+        tanggalPicker: document.getElementById("tanggalPicker").value,
+        tanggalText: document.getElementById("tanggalText").value,
+        tampilTanggal: document.getElementById("tampilTanggal").value,
+        opsiFotoKadis: document.getElementById("opsiFotoKadis").value,
+        namaKadis: document.getElementById("namaKadis").value,
+        jabatanKadis: document.getElementById("jabatanKadis").value,
+        bajuKadis: document.getElementById("bajuKadis").value,
+        layoutInformatif: document.getElementById("layoutInformatif").value,
         deskripsiLatar: document.getElementById("deskripsiLatar").value,
         namaPic: document.getElementById("namaPic").value,
         statusTayang: document.getElementById("statusTayang").value,
@@ -291,11 +480,18 @@ Pantau status permohonan secara real-time lewat nomor tiket</textarea>
     function applyFormState(d) {
       if (!d) return;
       if (d.unitBidang) document.getElementById("unitBidang").value = DPUB_APP.resolveSelectName("UNIT_BIDANG", d.unitBidang);
-      if (d.tanggalPicker) document.getElementById("tanggalPicker").value = d.tanggalPicker;
-      if (d.tanggalText) document.getElementById("tanggalText").value = d.tanggalText;
       if (d.badgeKategori !== undefined) document.getElementById("badgeKategori").value = d.badgeKategori;
       if (d.judulUtama !== undefined) document.getElementById("judulUtama").value = d.judulUtama;
+      if (d.subJudul !== undefined) document.getElementById("subJudul").value = d.subJudul;
       if (d.daftarPoin !== undefined) document.getElementById("daftarPoin").value = d.daftarPoin;
+      if (d.tanggalPicker) document.getElementById("tanggalPicker").value = d.tanggalPicker;
+      if (d.tanggalText) document.getElementById("tanggalText").value = d.tanggalText;
+      if (d.tampilTanggal) document.getElementById("tampilTanggal").value = d.tampilTanggal;
+      if (d.opsiFotoKadis) document.getElementById("opsiFotoKadis").value = d.opsiFotoKadis;
+      if (d.namaKadis !== undefined) document.getElementById("namaKadis").value = d.namaKadis;
+      if (d.jabatanKadis !== undefined) document.getElementById("jabatanKadis").value = d.jabatanKadis;
+      if (d.bajuKadis !== undefined) document.getElementById("bajuKadis").value = d.bajuKadis;
+      if (d.layoutInformatif !== undefined) document.getElementById("layoutInformatif").value = DPUB_APP.resolveSelectName("LAYOUT_INFORMATIF", d.layoutInformatif);
       if (d.deskripsiLatar !== undefined) document.getElementById("deskripsiLatar").value = d.deskripsiLatar;
       if (d.namaPic !== undefined) document.getElementById("namaPic").value = d.namaPic;
       if (d.statusTayang) document.getElementById("statusTayang").value = DPUB_APP.resolveSelectName("STATUS_TAYANG", d.statusTayang);
@@ -304,19 +500,28 @@ Pantau status permohonan secara real-time lewat nomor tiket</textarea>
       if (d.rasioPlatform !== undefined) document.getElementById("rasioPlatform").value = DPUB_APP.resolveSelectName("RASIO_PLATFORM", d.rasioPlatform);
       if (d.formatMedsos !== undefined) document.getElementById("formatMedsos").value = DPUB_APP.resolveSelectName("FORMAT_MEDSOS", d.formatMedsos);
       if (d.gayaCaption !== undefined) document.getElementById("gayaCaption").value = DPUB_APP.resolveSelectName("GAYA_CAPTION", d.gayaCaption);
+      toggleKadisFields();
     }
 
     function resetForm() {
-      try { localStorage.removeItem("dpubmsda_informatif_draft_v1"); } catch (e) {}
+      try { localStorage.removeItem("dpubmsda_informatif_draft_v2"); } catch (e) {}
       DPUB_APP.setTodayDate();
       document.getElementById("unitBidang").value = DPUB_APP.resolveSelectName("UNIT_BIDANG", "Sekretariat");
       document.getElementById("badgeKategori").value = "INFO & EDUKASI PUBLIK";
       document.getElementById("judulUtama").value = "3 Langkah Mudah Mengajukan Layanan Online";
+      document.getElementById("subJudul").value = "Ajukan permohonan rekomendasi teknis dan layanan DPUBMSDA Sidoarjo lebih cepat dari rumah.";
       document.getElementById("daftarPoin").value = [
         "Siapkan dokumen persyaratan dalam format PDF atau JPG",
         "Daftar dan unggah berkas melalui portal layanan resmi",
         "Pantau status permohonan secara real-time lewat nomor tiket"
       ].join("\n");
+      document.getElementById("tampilTanggal").value = "sembunyikan";
+      document.getElementById("opsiFotoKadis").value = "tanpa_foto";
+      document.getElementById("namaKadis").value = "";
+      document.getElementById("jabatanKadis").value = "Kepala Dinas PUBMSDA Kab. Sidoarjo";
+      document.getElementById("bajuKadis").value = "";
+      toggleKadisFields();
+      document.getElementById("layoutInformatif").selectedIndex = 0;
       document.getElementById("deskripsiLatar").value = "";
       document.getElementById("namaPic").value = "Tim Medsos DPUBMSDA";
       document.getElementById("statusTayang").value = DPUB_APP.resolveSelectName("STATUS_TAYANG", "Siap Posting");
@@ -332,10 +537,11 @@ Pantau status permohonan secara real-time lewat nomor tiket</textarea>
     DPUB_APP.initPage({
       kategori: "Informatif",
       itemNoun: "poin",
-      draftKey: "dpubmsda_informatif_draft_v1",
-      historyKey: "dpubmsda_informatif_history_v1",
+      draftKey: "dpubmsda_informatif_draft_v2",
+      historyKey: "dpubmsda_informatif_history_v2",
       defaults: {
         unitBidang: "Sekretariat",
+        layoutInformatif: "Alur Langkah (Step-by-Step Flow)",
         gayaVisual: "Flat Vector Modern & Bersih",
         rasioPlatform: "4:5 (Feed Instagram / Facebook Portrait)",
         gayaCaption: "Santai & Ramah",
@@ -367,7 +573,7 @@ Pantau status permohonan secara real-time lewat nomor tiket</textarea>
           locCount: pts.length,
           prompt: document.getElementById("outputPrompt").textContent,
           caption: document.getElementById("outputCaption").textContent,
-          visual: state.gayaVisual + " • " + ratioShort,
+          visual: state.layoutInformatif.split(" (")[0] + " • " + ratioShort,
           pic: state.namaPic.trim() || "Tim Medsos DPUBMSDA",
           statusTayang: state.statusTayang,
           stateJson: JSON.stringify(state)
