@@ -10,7 +10,7 @@
 <body>
 
   <nav class="topbar">
-    <a href="index.html" class="back-btn">‹ Menu</a>
+    <a href="index.html" class="back-btn">‹ Dashboard</a>
     <div class="topbar-title">Jadwal Kegiatan Harian</div>
     <button type="button" class="reset-btn" onclick="resetForm()">Reset</button>
   </nav>
@@ -44,7 +44,7 @@
       </div>
 
       <div class="master-note">
-        💡 Dropdown dan akun medsos otomatis tersinkronisasi dengan tab <strong>MASTER_DATA</strong> di Google Sheets.
+        💡 Dropdown, nama aset Google Flow, dan akun medsos otomatis tersinkronisasi dengan tab <strong>MASTER_DATA</strong> di Google Sheets.
       </div>
 
       <div class="field">
@@ -55,7 +55,7 @@
       <div class="field">
         <label for="tanggalText">Hari &amp; Tanggal Kegiatan (Header Panel)</label>
         <div class="date-input-group">
-          <input type="text" id="tanggalText" placeholder="Contoh: Senin, 14 Desember 2026" oninput="generateAll()" />
+          <input type="text" id="tanggalText" placeholder="Contoh: Selasa, 15 Desember 2026" oninput="generateAll()" />
           <div class="date-btn-wrap" title="Pilih lewat kalender">
             📅
             <input type="date" id="tanggalPicker" onchange="DPUB_APP.syncDateFromPicker()" />
@@ -74,7 +74,7 @@
         <textarea id="daftarLokasi" placeholder="Ketik atau tempel daftar lokasi di sini..." oninput="generateAll()">Saluran Kedunguling Desa Kedungpeluk Kecamatan Candi
 Saluran Anak Afvour Bahgepuk Desa Gagangpanjang Kecamatan Tanggulangin
 Saluran Anak Afvour Ketapang Desa Wunut Kecamatan Porong</textarea>
-        <span class="hint">Nomor urut otomatis dirapikan oleh sistem, boleh ditempel dengan atau tanpa nomor.</span>
+        <div class="density-badge" id="densityBadge">✅ Ideal (3 lokasi): Tata letak kartu standar lega.</div>
       </div>
 
       <div class="grid-2">
@@ -90,13 +90,14 @@ Saluran Anak Afvour Ketapang Desa Wunut Kecamatan Porong</textarea>
       </div>
     </section>
 
-    <!-- ZONA 2: PENGATURAN VISUAL & GAYA -->
+    <!-- ZONA 2: PENGATURAN VISUAL & VARIASI HARIAN -->
     <section class="card">
       <div class="card-header">
         <div class="card-header-left">
           <div class="step-badge">2</div>
-          <div class="card-title">Pengaturan Visual &amp; Gaya Poster</div>
+          <div class="card-title">Pengaturan Visual &amp; Variasi Harian</div>
         </div>
+        <button type="button" class="btn btn-shuffle" onclick="shuffleFreshLook()">🎲 Acak Gaya Segar</button>
       </div>
 
       <div class="field">
@@ -105,8 +106,14 @@ Saluran Anak Afvour Ketapang Desa Wunut Kecamatan Porong</textarea>
       </div>
 
       <div class="field">
+        <label for="cameraVariation">Variasi Sudut Pandang &amp; Suasana Harian</label>
+        <select id="cameraVariation" onchange="generateAll()"></select>
+        <span class="hint">Menjaga seragam &amp; logo tetap konsisten, sambil memvariasikan komposisi adegan agar feed harian tidak monoton.</span>
+      </div>
+
+      <div class="field">
         <label for="detailIlustrasi">Detail Tambahan Ilustrasi (Opsional / Kolom Bebas)</label>
-        <input type="text" id="detailIlustrasi" placeholder="Contoh: warna excavator hijau tosca, suasana pagi cerah..." oninput="generateAll()" />
+        <input type="text" id="detailIlustrasi" placeholder="Contoh: excavator kuning di tepi saluran irigasi pedesaan..." oninput="generateAll()" />
       </div>
 
       <div class="field">
@@ -131,49 +138,50 @@ Saluran Anak Afvour Ketapang Desa Wunut Kecamatan Porong</textarea>
       </div>
 
       <div class="field">
-        <label>Identitas 3 Logo Wajib (Terkunci Otomatis — Metode A)</label>
+        <label>Bank Aset Google Flow (Terkunci Otomatis di Prompt)</label>
         <div class="logo-lock-box">
-          Unggah <strong>3 file logo referensi</strong> di Google Flow:
-          <div class="logo-grid">
-            <div class="logo-pill">↖️ Kiri Atas: <strong>Logo SDA</strong> (Ukuran Ringkas Sama)</div>
-            <div class="logo-pill">↗️ Kanan Atas: <strong>Logo PU</strong> (Ukuran Ringkas Sama)</div>
-            <div class="logo-pill">↙️ Kiri Bawah: <strong>Box Medsos</strong></div>
-            <div class="logo-pill">↘️ Kanan Bawah: <strong>Panel Putih + Logo BerAKHLAK</strong></div>
-          </div>
+          Prompt otomatis memanggil <strong>nama aset tersimpan</strong> di Google Flow Anda:
+          <div class="logo-grid" id="assetLockPreview"></div>
         </div>
       </div>
     </section>
 
-    <!-- ZONA 3: OUTPUT PROMPT GOOGLE FLOW -->
+    <!-- ZONA 3: OUTPUT PROMPT GOOGLE FLOW (GAMBAR & VIDEO) -->
     <section class="card">
       <div class="card-header">
         <div class="card-header-left">
           <div class="step-badge">3</div>
-          <div class="card-title">Prompt Gambar Google Flow (Siap Copy)</div>
+          <div class="card-title">Prompt Google Flow (Gambar &amp; Video Veo)</div>
         </div>
       </div>
       <div class="output-box" id="outputPrompt"></div>
+      <div id="outputVideoPrompt" style="display:none;"></div>
       <div class="btn-row">
         <button type="button" class="btn btn-primary" id="btnSaveCopy" onclick="DPUB_APP.saveAndCopyPrompt()">
           ☁️ Simpan ke Spreadsheet &amp; Salin Prompt
         </button>
       </div>
       <div class="btn-row-2">
-        <button type="button" class="btn btn-dark" onclick="DPUB_APP.copyText('outputPrompt', 'Prompt disalin (tanpa menyimpan ke arsip)')">
-          📋 Salin Tanpa Simpan
+        <button type="button" class="btn btn-video" onclick="DPUB_APP.copyText('outputVideoPrompt', 'Prompt Video Veo (6–8 detik) disalin!')">
+          🎬 Salin Prompt Video
         </button>
         <a href="https://labs.google/fx/tools/flow" target="_blank" rel="noopener" class="btn btn-flow">
           🚀 Buka Google Flow
         </a>
       </div>
+      <div class="btn-row">
+        <button type="button" class="btn btn-dark" onclick="DPUB_APP.copyText('outputPrompt', 'Prompt Gambar disalin (tanpa menyimpan ke arsip)')">
+          📋 Salin Tanpa Simpan
+        </button>
+      </div>
     </section>
 
-    <!-- ZONA 4: OUTPUT CAPTION INSTAGRAM -->
+    <!-- ZONA 4: OUTPUT CAPTION INSTAGRAM & BROADCAST WA -->
     <section class="card">
       <div class="card-header">
         <div class="card-header-left">
           <div class="step-badge">4</div>
-          <div class="card-title">Caption Instagram / Medsos</div>
+          <div class="card-title">Caption Instagram &amp; Broadcast WA</div>
         </div>
       </div>
 
@@ -184,10 +192,14 @@ Saluran Anak Afvour Ketapang Desa Wunut Kecamatan Porong</textarea>
 
       <div class="char-stat" id="charStat">✅ Aman (0/2.200 karakter)</div>
       <div class="caption-box" id="outputCaption"></div>
+      <div id="outputWaBroadcast" style="display:none;"></div>
 
-      <div class="btn-row">
+      <div class="btn-row-2">
         <button type="button" class="btn btn-success" onclick="DPUB_APP.copyText('outputCaption', 'Caption Instagram berhasil disalin!')">
           📋 Salin Caption IG
+        </button>
+        <button type="button" class="btn btn-wa-out" onclick="DPUB_APP.copyText('outputWaBroadcast', 'Teks Broadcast WhatsApp berhasil disalin!')">
+          📲 Salin Broadcast WA
         </button>
       </div>
     </section>
@@ -197,7 +209,7 @@ Saluran Anak Afvour Ketapang Desa Wunut Kecamatan Porong</textarea>
       <div class="card-header">
         <div class="card-header-left">
           <div class="step-badge">5</div>
-          <div class="card-title">Arsip Spreadsheet Tim</div>
+          <div class="card-title">Arsip Jadwal Harian Tim</div>
         </div>
         <span class="history-count" id="historyCount">0 Data</span>
       </div>
@@ -224,6 +236,24 @@ Saluran Anak Afvour Ketapang Desa Wunut Kecamatan Porong</textarea>
         if (matched) return word.replace(clean, matched);
         return word.charAt(0).toUpperCase() + word.slice(1).toLowerCase();
       }).join(" ");
+    }
+
+    function shuffleFreshLook() {
+      const templates = DPUB_APP.getMasterList("TEMPLATE_POSTER");
+      const styles = DPUB_APP.getMasterList("GAYA_VISUAL");
+      const cams = DPUB_APP.getMasterList("CAMERA_VARIATIONS").filter(function(c) { return c.en1 !== "AUTO"; });
+
+      if (templates.length > 0) {
+        document.getElementById("templatePoster").value = templates[Math.floor(Math.random() * templates.length)].nama;
+      }
+      if (styles.length > 0) {
+        document.getElementById("gayaVisual").value = styles[Math.floor(Math.random() * styles.length)].nama;
+      }
+      if (cams.length > 0) {
+        document.getElementById("cameraVariation").value = cams[Math.floor(Math.random() * cams.length)].nama;
+      }
+      generateAll();
+      DPUB_APP.showToast("Kombinasi gaya & sudut pandang segar diterapkan!");
     }
 
     function parseWhatsAppText() {
@@ -315,7 +345,7 @@ Saluran Anak Afvour Ketapang Desa Wunut Kecamatan Porong</textarea>
 
     function generateAll() {
       const unit = document.getElementById("unitBidang").value;
-      const tanggal = document.getElementById("tanggalText").value.trim() || "Senin, 14 Desember 2026";
+      const tanggal = document.getElementById("tanggalText").value.trim() || "Selasa, 15 Desember 2026";
       const judul = document.getElementById("judulUtama").value.trim() || "Jadwal Satgas Alat Berat";
       const detail = document.getElementById("detailIlustrasi").value.trim();
 
@@ -324,30 +354,43 @@ Saluran Anak Afvour Ketapang Desa Wunut Kecamatan Porong</textarea>
       const gaya = DPUB_APP.findMasterItem("GAYA_VISUAL", document.getElementById("gayaVisual").value);
       const rasio = DPUB_APP.findMasterItem("RASIO_PLATFORM", document.getElementById("rasioPlatform").value);
       const captionObj = DPUB_APP.findMasterItem("GAYA_CAPTION", document.getElementById("gayaCaption").value);
+      const cameraEN = DPUB_APP.getCameraVariationEN(document.getElementById("cameraVariation").value, tanggal);
       const medsosInstruction = DPUB_APP.getMedsosInstructionEN(document.getElementById("formatMedsos").value);
       const medsosCfg = DPUB_APP.getMedsosConfig();
+      const assets = DPUB_APP.getFlowAssets();
 
       const locations = DPUB_APP.parseLines(document.getElementById("daftarLokasi").value);
       const finalLocations = locations.length > 0 ? locations : ["Saluran Kedunguling Desa Kedungpeluk Kecamatan Candi"];
 
+      const density = DPUB_APP.analyzeScheduleDensity(finalLocations);
+      const badgeEl = document.getElementById("densityBadge");
+      if (badgeEl) {
+        badgeEl.textContent = density.badgeText;
+        badgeEl.className = "density-badge" + (density.level === "warn" ? " warn" : (density.level === "alert" ? " alert" : ""));
+      }
+
       const numberedInline = finalLocations.map(function(loc, i) { return (i + 1) + ") " + loc; }).join("; ");
       const numberedLines = finalLocations.map(function(loc, i) { return (i + 1) + ". " + loc; }).join("\n");
-      const bgScene = detail ? preset.en1 + ". Additional scene detail: " + detail : preset.en1;
+      const bgScene = preset.en1 + ". Camera & lighting direction: " + cameraEN + (detail ? ". Additional scene detail: " + detail : "");
 
       const promptText = [
         "[ROLE]: Act as an Expert Civic Infographic & Operational Poster Illustrator specializing in vibrant, high-readability daily fieldwork schedule posters with dynamic WordArt headers and clean central information panels.",
         "[FORMAT & ASPECT RATIO]: " + rasio.en1,
         "[VISUAL STYLE & PALETTE]: " + gaya.en1 + ", color palette: bright vibrant blue, clean white, and energetic yellow accents",
         DPUB_APP.getThreeLogosRuleEN(),
-        "[LAYOUT BLUEPRINT]: Strict vertical poster layout with 4 clear zones: (1) TOP HEADER: Compact equal-sized top-left Logo SDA and top-right Logo PU framing a large eye-catching 2-line 3D WordArt title in the upper center with dynamic burst accents on left/right, paired with a bold colored ribbon banner directly underneath for the division subtitle. (2) UPPER-MIDDLE BACKGROUND: Full-bleed lively fieldwork action illustration filling the scene naturally behind the panels. (3) CENTER-BOTTOM MAIN FOCAL POINT (POV): A large, prominent centered rounded rectangular schedule card designed for maximum text readability (exact card colors, border, date pill, and number badge colors MUST strictly follow the [CENTER FOCAL POINT] panel style instructions below). (4) BOTTOM EDGE: Bottom-left social media box balanced horizontally with a clean solid pure-white rounded panel in the bottom-right corner holding the Logo BerAKHLAK, finished with clean dynamic curved graphic waves along the bottom edge.",
-        '[TOP HEADER - WORDART TITLE]: Render Indonesian title "' + judul + '" using style: ' + template.en1 + '. Underneath on a yellow ribbon banner, display subtitle: "' + unit + '". Keep the top-left and top-right corners uncluttered with small equal-sized badges for the SDA and PU logos.',
+        DPUB_APP.getCharacterIdentityLockEN(),
+        "[LAYOUT BLUEPRINT]: Strict vertical poster layout with 4 clear zones: (1) TOP HEADER: Compact equal-sized top-left " + assets.sda + " and top-right " + assets.pu + " framing a large eye-catching 2-line 3D WordArt title in the upper center with dynamic burst accents on left/right, paired with a bold colored ribbon banner directly underneath for the division subtitle. (2) UPPER-MIDDLE BACKGROUND: Full-bleed lively fieldwork action illustration filling the scene naturally behind the panels. (3) CENTER-BOTTOM MAIN FOCAL POINT (POV): A large, prominent centered rounded rectangular schedule card designed for maximum text readability (exact card colors, border, date pill, and number badge colors MUST strictly follow the [CENTER FOCAL POINT] panel style instructions below). (4) BOTTOM EDGE: Bottom-left social media box balanced horizontally with a clean solid pure-white rounded panel in the bottom-right corner holding " + assets.berakhlak + ", finished with clean dynamic curved graphic waves along the bottom edge.",
+        '[TOP HEADER - WORDART TITLE]: Render Indonesian title "' + judul + '" using style: ' + template.en1 + '. Underneath on a ribbon banner, display subtitle: "' + unit + '". Keep the top-left and top-right corners uncluttered with small equal-sized badges for ' + assets.sda + " and " + assets.pu + ".",
         "[BACKGROUND ILLUSTRATION]: " + bgScene,
-        '[CENTER FOCAL POINT (POV) - BRIGHT SCHEDULE PANEL]: Make this centered schedule card the unmistakable visual focal point (POV). Panel style & colors: ' + template.en2 + '. Top pill date header displaying: "' + tanggal + '". Inside, neatly list all numbered locations with thin horizontal divider lines: ' + numberedInline + ".",
+        '[CENTER FOCAL POINT (POV) - BRIGHT SCHEDULE PANEL]: Make this centered schedule card the unmistakable visual focal point (POV). Panel style & colors: ' + template.en2 + ". " + density.panelRuleEN + ' Top pill date header displaying: "' + tanggal + '". Inside, neatly list all numbered locations: ' + numberedInline + ".",
         "[SOCIAL MEDIA BOX - BOTTOM LEFT]: " + medsosInstruction,
         "[TYPOGRAPHY & QUALITY GUARDRAILS]: Render all Indonesian text verbatim with 100% accurate spelling (especially village/district names), crisp high-contrast legibility, zero gibberish/garbled letters, zero random watermarks or extra unrequested logos."
       ].join("\n");
 
-      document.getElementById("outputPrompt").textContent = promptText;
+      const videoPromptText = DPUB_APP.buildVideoPromptEN({
+        title: judul + " — " + tanggal,
+        motion: "the Satgas DPUBMSDA crew and equipment in the upper background work smoothly in natural motion, canal water shimmers gently, and soft daylight clouds drift slowly across the sky"
+      });
 
       const captionText = [
         "🚧 " + judul.toUpperCase() + " | " + tanggal + " 🗓️",
@@ -367,7 +410,26 @@ Saluran Anak Afvour Ketapang Desa Wunut Kecamatan Porong</textarea>
         medsosCfg.hashtags
       ].join("\n");
 
-      DPUB_APP.updateCaptionStats(captionText);
+      const waBroadcastText = [
+        "🚧 *" + judul.toUpperCase() + "*",
+        "🏛️ *" + unit + "*",
+        "🗓️ *" + tanggal + "*",
+        "",
+        preset.en2,
+        "",
+        "📍 *Titik Lokasi Kegiatan Hari Ini:*",
+        numberedLines,
+        "",
+        "📲 *Kanal Informasi & Pengaduan DPUBMSDA Sidoarjo:*",
+        medsosCfg.waLines
+      ].join("\n");
+
+      DPUB_APP.updateAllOutputs({
+        prompt: promptText,
+        videoPrompt: videoPromptText,
+        caption: captionText,
+        waBroadcast: waBroadcastText
+      });
       DPUB_APP.saveDraft();
     }
 
@@ -381,6 +443,7 @@ Saluran Anak Afvour Ketapang Desa Wunut Kecamatan Porong</textarea>
         namaPic: document.getElementById("namaPic").value,
         statusTayang: document.getElementById("statusTayang").value,
         presetIlustrasi: document.getElementById("presetIlustrasi").value,
+        cameraVariation: document.getElementById("cameraVariation").value,
         detailIlustrasi: document.getElementById("detailIlustrasi").value,
         templatePoster: document.getElementById("templatePoster").value,
         gayaVisual: document.getElementById("gayaVisual").value,
@@ -400,6 +463,7 @@ Saluran Anak Afvour Ketapang Desa Wunut Kecamatan Porong</textarea>
       if (d.namaPic !== undefined) document.getElementById("namaPic").value = d.namaPic;
       if (d.statusTayang) document.getElementById("statusTayang").value = DPUB_APP.resolveSelectName("STATUS_TAYANG", d.statusTayang);
       if (d.presetIlustrasi !== undefined) document.getElementById("presetIlustrasi").value = DPUB_APP.resolveSelectName("PRESET_ILUSTRASI", d.presetIlustrasi);
+      if (d.cameraVariation !== undefined) document.getElementById("cameraVariation").value = DPUB_APP.resolveSelectName("CAMERA_VARIATIONS", d.cameraVariation);
       if (d.detailIlustrasi !== undefined) document.getElementById("detailIlustrasi").value = d.detailIlustrasi;
       if (d.templatePoster !== undefined) document.getElementById("templatePoster").value = DPUB_APP.resolveSelectName("TEMPLATE_POSTER", d.templatePoster);
       if (d.gayaVisual !== undefined) document.getElementById("gayaVisual").value = DPUB_APP.resolveSelectName("GAYA_VISUAL", d.gayaVisual);
@@ -409,7 +473,7 @@ Saluran Anak Afvour Ketapang Desa Wunut Kecamatan Porong</textarea>
     }
 
     function resetForm() {
-      try { localStorage.removeItem("dpubmsda_jadwal_draft_v4"); } catch (e) {}
+      try { localStorage.removeItem("dpubmsda_jadwal_draft_v5"); } catch (e) {}
       DPUB_APP.setTodayDate();
       document.getElementById("unitBidang").selectedIndex = 0;
       document.getElementById("judulUtama").value = "Jadwal Satgas Alat Berat";
@@ -421,6 +485,7 @@ Saluran Anak Afvour Ketapang Desa Wunut Kecamatan Porong</textarea>
       document.getElementById("namaPic").value = "Tim Sosmed";
       document.getElementById("statusTayang").value = DPUB_APP.resolveSelectName("STATUS_TAYANG", "Siap Posting");
       document.getElementById("presetIlustrasi").selectedIndex = 0;
+      document.getElementById("cameraVariation").selectedIndex = 0;
       document.getElementById("detailIlustrasi").value = "";
       document.getElementById("templatePoster").selectedIndex = 0;
       document.getElementById("gayaVisual").selectedIndex = 0;
@@ -434,11 +499,14 @@ Saluran Anak Afvour Ketapang Desa Wunut Kecamatan Porong</textarea>
     DPUB_APP.initPage({
       kategori: "Jadwal Harian",
       itemNoun: "titik",
-      draftKey: "dpubmsda_jadwal_draft_v4",
+      draftKey: "dpubmsda_jadwal_draft_v5",
       historyKey: "dpubmsda_jadwal_history_v1",
       judulChipsId: "judulChips",
       judulMasterKat: "JUDUL_CEPAT",
       defaults: {
+        templateGlobalKey: "TEMPLATE_JADWAL",
+        gayaGlobalKey: "GAYA_JADWAL",
+        rasioGlobalKey: "RASIO_JADWAL",
         statusTayang: "Siap Posting"
       },
       onGenerate: generateAll,
