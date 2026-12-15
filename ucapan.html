@@ -10,7 +10,7 @@
 <body>
 
   <nav class="topbar">
-    <a href="index.html" class="back-btn">‹ Menu</a>
+    <a href="index.html" class="back-btn">‹ Dashboard</a>
     <div class="topbar-title">Ucapan Hari Besar</div>
     <button type="button" class="reset-btn" onclick="resetForm()">Reset</button>
   </nav>
@@ -27,7 +27,7 @@
       </div>
 
       <div class="master-note">
-        💡 Pilihan nuansa momen dan akun medsos otomatis tersinkronisasi dengan tab <strong>MASTER_DATA</strong> di Google Sheets.
+        💡 Pilihan nuansa momen, nama aset Google Flow, dan akun medsos otomatis tersinkronisasi dengan tab <strong>MASTER_DATA</strong> di Google Sheets.
       </div>
 
       <div class="field">
@@ -60,7 +60,7 @@
       <div class="field">
         <label for="kutipanUcapan">Kutipan / Doa Singkat di Dalam Poster (1–2 Kalimat)</label>
         <textarea id="kutipanUcapan" class="textarea-sm" placeholder="Ketik pesan singkat yang akan dicetak bersih di dalam gambar..." oninput="generateAll()">Sigap membangun negeri, merawat infrastruktur jalan dan sumber daya air demi kesejahteraan masyarakat Kabupaten Sidoarjo.</textarea>
-        <span class="hint">Ditampilkan sebagai kutipan bersih tanpa poin-poin di poster, dan otomatis dirangkai ke Caption IG.</span>
+        <span class="hint">Ditampilkan sebagai kutipan bersih tanpa poin-poin di poster, dan otomatis dirangkai ke Caption IG &amp; Broadcast WA.</span>
       </div>
 
       <div class="field">
@@ -116,13 +116,13 @@
         <label for="opsiFotoKadis">Opsi Foto Kepala Dinas (2 Pilihan)</label>
         <select id="opsiFotoKadis" onchange="toggleKadisFields(); generateAll();">
           <option value="tanpa_foto">Tanpa Foto Kepala Dinas (Fokus Ilustrasi &amp; Tipografi)</option>
-          <option value="dengan_foto">Dengan Foto Kepala Dinas (Upload Referensi ke-4 di Google Flow)</option>
+          <option value="dengan_foto">Dengan Foto Kepala Dinas (Panggil Aset @Foto_Kadis)</option>
         </select>
       </div>
 
       <div id="kadisDetailBox" style="display:none; background:#eff6ff; border:1px solid #bfdbfe; border-radius:12px; padding:12px; margin-bottom:14px;">
         <div style="font-size:12px; color:#1e3a8a; margin-bottom:10px;">
-          📸 <strong>Mode 4 Referensi Gambar Aktif:</strong> Di Google Flow, unggah <strong>3 Logo (SDA, PU, BerAKHLAK)</strong> + <strong>1 Foto Kepala Dinas</strong> sebagai referensi ke-4.
+          📸 <strong>Bank Aset Kepala Dinas Aktif:</strong> Prompt otomatis memanggil aset <strong id="kadisAssetTag">@Foto_Kadis</strong> dari Bank Aset Google Flow Anda.
         </div>
         <div class="field">
           <label for="namaKadis">Nama &amp; Gelar Kepala Dinas</label>
@@ -134,7 +134,7 @@
         </div>
         <div class="field">
           <label for="bajuKadis">Prompt Ubah Baju / Pakaian Kepala Dinas (Opsional)</label>
-          <textarea id="bajuKadis" class="textarea-sm" placeholder="Kosongkan jika tetap memakai pakaian asli di foto, atau ketik pakaian baru (misal: mengenakan seragam PDH khaki ASN, baju koko putih dan peci hitam, atau rompi Satgas PU)..." oninput="generateAll()"></textarea>
+          <textarea id="bajuKadis" class="textarea-sm" placeholder="Kosongkan jika tetap memakai pakaian asli di foto, atau ketik pakaian baru..." oninput="generateAll()"></textarea>
           <div class="chip-wrap">
             <button type="button" class="chip" onclick="setBajuKadis('')">Asli Sesuai Foto</button>
             <button type="button" class="chip" onclick="setBajuKadis('mengenakan seragam dinas harian (PDH) ASN warna khaki lengkap dengan atribut resmi dan papan nama')">👔 PDH Khaki</button>
@@ -143,7 +143,6 @@
             <button type="button" class="chip" onclick="setBajuKadis('mengenakan kemeja batik Korpri warna biru resmi')">🇮🇩 Batik Korpri</button>
             <button type="button" class="chip" onclick="setBajuKadis('mengenakan setelan jas formal warna biru dongker gelap, kemeja putih, dan dasi')">🤵 Jas Resmi</button>
           </div>
-          <span class="hint">Wajah kepala dinas tetap dipertahankan 100% mirip foto referensi, hanya pakaiannya yang disesuaikan.</span>
         </div>
       </div>
 
@@ -154,8 +153,7 @@
 
       <div class="field">
         <label for="deskripsiLatar">Deskripsi Suasana / Ilustrasi Latar (Kolom Bebas)</label>
-        <textarea id="deskripsiLatar" class="textarea-sm" placeholder="Deskripsikan suasana, elemen visual, atau ornamen latar yang diinginkan sebelum pembuatan prompt (boleh dikosongkan untuk latar otomatis sesuai nuansa)..." oninput="generateAll()"></textarea>
-        <span class="hint">Contoh: "Siluet jembatan modern dan bendungan air dengan cahaya pagi keemasan serta ornamen garis dinamis".</span>
+        <textarea id="deskripsiLatar" class="textarea-sm" placeholder="Deskripsikan suasana, elemen visual, atau ornamen latar yang diinginkan sebelum pembuatan prompt..." oninput="generateAll()"></textarea>
       </div>
 
       <div class="field">
@@ -175,15 +173,10 @@
       </div>
 
       <div class="field">
-        <label>Identitas 3 Logo Wajib (Terkunci Otomatis — Metode A)</label>
+        <label>Bank Aset Google Flow (Terkunci Otomatis di Prompt)</label>
         <div class="logo-lock-box">
-          Unggah <strong>3 file logo referensi</strong> di Google Flow:
-          <div class="logo-grid">
-            <div class="logo-pill">↖️ Kiri Atas: <strong>Logo SDA</strong> (Ukuran Ringkas Sama)</div>
-            <div class="logo-pill">↗️ Kanan Atas: <strong>Logo PU</strong> (Ukuran Ringkas Sama)</div>
-            <div class="logo-pill">↙️ Kiri Bawah: <strong>Box Medsos</strong></div>
-            <div class="logo-pill">↘️ Kanan Bawah: <strong>Panel Putih + Logo BerAKHLAK</strong></div>
-          </div>
+          Prompt otomatis memanggil <strong>nama aset tersimpan</strong> di Google Flow Anda:
+          <div class="logo-grid" id="assetLockPreview"></div>
         </div>
       </div>
     </section>
@@ -193,31 +186,37 @@
       <div class="card-header">
         <div class="card-header-left">
           <div class="step-badge">3</div>
-          <div class="card-title">Prompt Gambar Google Flow (Siap Copy)</div>
+          <div class="card-title">Prompt Google Flow (Gambar &amp; Video Veo)</div>
         </div>
       </div>
       <div class="output-box" id="outputPrompt"></div>
+      <div id="outputVideoPrompt" style="display:none;"></div>
       <div class="btn-row">
         <button type="button" class="btn btn-primary" id="btnSaveCopy" onclick="DPUB_APP.saveAndCopyPrompt()">
           ☁️ Simpan ke Spreadsheet &amp; Salin Prompt
         </button>
       </div>
       <div class="btn-row-2">
-        <button type="button" class="btn btn-dark" onclick="DPUB_APP.copyText('outputPrompt', 'Prompt disalin (tanpa menyimpan ke arsip)')">
-          📋 Salin Tanpa Simpan
+        <button type="button" class="btn btn-video" onclick="DPUB_APP.copyText('outputVideoPrompt', 'Prompt Video Veo (6–8 detik) disalin!')">
+          🎬 Salin Prompt Video
         </button>
         <a href="https://labs.google/fx/tools/flow" target="_blank" rel="noopener" class="btn btn-flow">
           🚀 Buka Google Flow
         </a>
       </div>
+      <div class="btn-row">
+        <button type="button" class="btn btn-dark" onclick="DPUB_APP.copyText('outputPrompt', 'Prompt Gambar disalin (tanpa menyimpan ke arsip)')">
+          📋 Salin Tanpa Simpan
+        </button>
+      </div>
     </section>
 
-    <!-- ZONA 4: OUTPUT CAPTION INSTAGRAM -->
+    <!-- ZONA 4: OUTPUT CAPTION INSTAGRAM & BROADCAST WA -->
     <section class="card">
       <div class="card-header">
         <div class="card-header-left">
           <div class="step-badge">4</div>
-          <div class="card-title">Caption Instagram / Medsos</div>
+          <div class="card-title">Caption Instagram &amp; Broadcast WA</div>
         </div>
       </div>
 
@@ -228,10 +227,14 @@
 
       <div class="char-stat" id="charStat">✅ Aman (0/2.200 karakter)</div>
       <div class="caption-box" id="outputCaption"></div>
+      <div id="outputWaBroadcast" style="display:none;"></div>
 
-      <div class="btn-row">
+      <div class="btn-row-2">
         <button type="button" class="btn btn-success" onclick="DPUB_APP.copyText('outputCaption', 'Caption Instagram berhasil disalin!')">
           📋 Salin Caption IG
+        </button>
+        <button type="button" class="btn btn-wa-out" onclick="DPUB_APP.copyText('outputWaBroadcast', 'Teks Broadcast WhatsApp berhasil disalin!')">
+          📲 Salin Broadcast WA
         </button>
       </div>
     </section>
@@ -309,6 +312,8 @@
       const opsi = document.getElementById("opsiFotoKadis").value;
       const box = document.getElementById("kadisDetailBox");
       box.style.display = (opsi === "dengan_foto") ? "block" : "none";
+      const tagEl = document.getElementById("kadisAssetTag");
+      if (tagEl) tagEl.textContent = DPUB_APP.getFlowAssets().kadis;
     }
 
     function setBajuKadis(text) {
@@ -333,7 +338,7 @@
       const judul = document.getElementById("judulUtama").value.trim() || "Hari Bakti PU ke-81";
       const kutipan = document.getElementById("kutipanUcapan").value.trim();
       const penandatangan = document.getElementById("penandatangan").value;
-      const tanggal = document.getElementById("tanggalText").value.trim() || "Senin, 14 Desember 2026";
+      const tanggal = document.getElementById("tanggalText").value.trim() || "Selasa, 15 Desember 2026";
       const tampilTanggal = document.getElementById("tampilTanggal").value;
       const opsiKadis = document.getElementById("opsiFotoKadis").value;
       const namaKadis = document.getElementById("namaKadis").value.trim();
@@ -347,6 +352,7 @@
       const captionObj = DPUB_APP.findMasterItem("GAYA_CAPTION", document.getElementById("gayaCaption").value);
       const medsosInstruction = DPUB_APP.getMedsosInstructionEN(document.getElementById("formatMedsos").value);
       const medsosCfg = DPUB_APP.getMedsosConfig();
+      const assets = DPUB_APP.getFlowAssets();
 
       const fullHeadlineID = frasa + " " + judul;
       const sceneDescription = latar
@@ -356,16 +362,16 @@
       const isWithKadis = (opsiKadis === "dengan_foto");
 
       const outfitInstructionEN = bajuKadis
-        ? 'OUTFIT / WARDROBE CHANGE INSTRUCTION: Replace the clothing/outfit of the person in the 4th reference photo so they are wearing: "' + bajuKadis + '", tailored neatly and naturally in waist-up portrait pose, while keeping their exact face, facial features, skin tone, and identity 100% consistent with the 4th reference photo.'
-        : "Keep their dignified formal civic attire consistent with the 4th reference photo in a neat waist-up portrait pose.";
+        ? 'OUTFIT / WARDROBE CHANGE INSTRUCTION: Replace the clothing/outfit of ' + assets.kadis + ' so they are wearing: "' + bajuKadis + '", tailored neatly and naturally in waist-up portrait pose, while keeping their exact face, facial features, skin tone, and identity 100% consistent with ' + assets.kadis + "."
+        : "Keep their dignified formal civic attire consistent with " + assets.kadis + " in a neat waist-up portrait pose.";
 
       const brandingRuleEN = isWithKadis
-        ? "[BRANDING, 3 LOGOS & HEAD OF DEPARTMENT PHOTO RULE (4 REFERENCE IMAGES)]: Use all 4 uploaded reference images accurately and preserve their exact original shapes, colors, emblems, lettering, and facial likeness without distortion: (1) TOP-LEFT CORNER: Place the uploaded Logo SDA (Sumber Daya Air) at a compact, modest, and proportional badge size; (2) TOP-RIGHT CORNER: Place the uploaded Logo PU (Pekerjaan Umum) at the EXACT SAME compact height and visual scale as the top-left Logo SDA so both top logos look balanced and never oversized; (3) BOTTOM-RIGHT CORNER: Place the uploaded Logo BerAKHLAK inside a clean, solid pure-white rounded rectangular badge panel with subtle soft shadow, aligned horizontally with the bottom-left social media box; (4) RIGHT / LOWER-RIGHT PORTRAIT SUBJECT: Seamlessly integrate the 4th uploaded reference photo (Head of Department portrait) standing neatly on the right side above the white BerAKHLAK logo panel. " + outfitInstructionEN + ' Accompany the portrait with a clean official nameplate pill displaying "' + (namaKadis || "Kepala Dinas PUBMSDA") + '" and subtitle "' + jabatanKadis + '".'
+        ? "[BRANDING, 3 LOGOS & HEAD OF DEPARTMENT ASSET RULE (FLOW ASSET BANK)]: Reference all 4 saved assets (" + assets.sda + ", " + assets.pu + ", " + assets.berakhlak + ", and " + assets.kadis + ") accurately and preserve their exact original shapes, colors, emblems, lettering, and facial likeness without distortion: (1) TOP-LEFT CORNER: Place " + assets.sda + " at a compact, modest, and proportional badge size; (2) TOP-RIGHT CORNER: Place " + assets.pu + " at the EXACT SAME compact height and visual scale as " + assets.sda + " so both top logos look balanced and never oversized; (3) BOTTOM-RIGHT CORNER: Place " + assets.berakhlak + " inside a clean, solid pure-white rounded rectangular badge panel with subtle soft shadow, aligned horizontally with the bottom-left social media box; (4) RIGHT / LOWER-RIGHT PORTRAIT SUBJECT: Seamlessly integrate " + assets.kadis + " (Head of Department portrait) standing neatly on the right side above the white BerAKHLAK logo panel. " + outfitInstructionEN + ' Accompany the portrait with a clean official nameplate pill displaying "' + (namaKadis || "Kepala Dinas PUBMSDA") + '" and subtitle "' + jabatanKadis + '".'
         : DPUB_APP.getThreeLogosRuleEN();
 
       const layoutBlueprintEN = isWithKadis
-        ? "[LAYOUT BLUEPRINT (WITH HEAD OF DEPARTMENT PORTRAIT)]: Asymmetric balanced civic greeting poster with 4 clear zones: (1) TOP HEADER: Compact equal-sized top-left Logo SDA and top-right Logo PU framing the upper edge" + (tampilTanggal === "tampilkan" ? ', with a small clean date pill displaying "' + tanggal + '"' : "") + ". (2) BACKGROUND SCENE: " + sceneDescription + ". (3) LEFT-TO-CENTER TYPOGRAPHY & QUOTE ZONE + RIGHT PORTRAIT ZONE: Place the two-tier greeting headline and the clean rounded quote card (" + nuansa.en2 + ") on the left-to-center area with generous breathing room so zero text overlaps the portrait of the Head of Department positioned cleanly on the right side. (4) BOTTOM EDGE: Bottom-left social media box balanced horizontally with the clean solid pure-white rounded panel in the bottom-right corner holding the Logo BerAKHLAK, finished with dynamic curved graphic waves along the bottom edge."
-        : "[LAYOUT BLUEPRINT (CENTERED EDITORIAL GREETING)]: Centered celebratory civic greeting poster with 4 clear zones: (1) TOP HEADER: Compact equal-sized top-left Logo SDA and top-right Logo PU framing a clean upper margin" + (tampilTanggal === "tampilkan" ? ', with a small centered date pill displaying "' + tanggal + '"' : "") + ". (2) MAIN VISUAL SCENE: " + sceneDescription + ". (3) CENTER FOCAL POINT: Two-tier greeting headline paired with a clean high-contrast rounded quote card (" + nuansa.en2 + ") and generous artistic framing. (4) BOTTOM EDGE: Bottom-left social media box balanced horizontally with a clean solid pure-white rounded panel in the bottom-right corner holding the Logo BerAKHLAK, finished with dynamic curved graphic waves along the bottom edge.";
+        ? "[LAYOUT BLUEPRINT (WITH HEAD OF DEPARTMENT PORTRAIT)]: Asymmetric balanced civic greeting poster with 4 clear zones: (1) TOP HEADER: Compact equal-sized top-left " + assets.sda + " and top-right " + assets.pu + " framing the upper edge" + (tampilTanggal === "tampilkan" ? ', with a small clean date pill displaying "' + tanggal + '"' : "") + ". (2) BACKGROUND SCENE: " + sceneDescription + ". (3) LEFT-TO-CENTER TYPOGRAPHY & QUOTE ZONE + RIGHT PORTRAIT ZONE: Place the two-tier greeting headline and the clean rounded quote card (" + nuansa.en2 + ") on the left-to-center area with generous breathing room so zero text overlaps " + assets.kadis + " positioned cleanly on the right side. (4) BOTTOM EDGE: Bottom-left social media box balanced horizontally with the clean solid pure-white rounded panel in the bottom-right corner holding " + assets.berakhlak + ", finished with dynamic curved graphic waves along the bottom edge."
+        : "[LAYOUT BLUEPRINT (CENTERED EDITORIAL GREETING)]: Centered celebratory civic greeting poster with 4 clear zones: (1) TOP HEADER: Compact equal-sized top-left " + assets.sda + " and top-right " + assets.pu + " framing a clean upper margin" + (tampilTanggal === "tampilkan" ? ', with a small centered date pill displaying "' + tanggal + '"' : "") + ". (2) MAIN VISUAL SCENE: " + sceneDescription + ". (3) CENTER FOCAL POINT: Two-tier greeting headline paired with a clean high-contrast rounded quote card (" + nuansa.en2 + ") and generous artistic framing. (4) BOTTOM EDGE: Bottom-left social media box balanced horizontally with a clean solid pure-white rounded panel in the bottom-right corner holding " + assets.berakhlak + ", finished with dynamic curved graphic waves along the bottom edge.";
 
       const textContentParts = [];
       if (kutipan) {
@@ -382,13 +388,16 @@
         "[VISUAL STYLE & PALETTE]: " + gaya.en1 + ", ceremonial civic palette tailored to the occasion theme",
         brandingRuleEN,
         layoutBlueprintEN,
-        '[TWO-TIER GREETING HEADLINE]: Render smaller clean uppercase/bold opening phrase "' + frasa + '" directly above the large dominant main occasion title "' + judul + '" using typography style: ' + nuansa.en1 + ". Keep the top-left and top-right corners uncluttered with small equal-sized badges for the SDA and PU logos.",
+        '[TWO-TIER GREETING HEADLINE]: Render smaller clean uppercase/bold opening phrase "' + frasa + '" directly above the large dominant main occasion title "' + judul + '" using typography style: ' + nuansa.en1 + ". Keep the top-left and top-right corners uncluttered with small equal-sized badges for " + assets.sda + " and " + assets.pu + ".",
         "[TEXT CONTENT - INDONESIAN (RENDER VERBATIM)]: " + textContentParts.join(". ") + ".",
         "[SOCIAL MEDIA BOX - BOTTOM LEFT]: " + medsosInstruction,
         "[TYPOGRAPHY & QUALITY GUARDRAILS]: Render all Indonesian text verbatim with 100% accurate spelling, crisp high-contrast legibility, zero gibberish/garbled letters, zero random watermarks or extra unrequested logos."
       ].join("\n");
 
-      document.getElementById("outputPrompt").textContent = promptText;
+      const videoPromptText = DPUB_APP.buildVideoPromptEN({
+        title: fullHeadlineID,
+        motion: "warm golden light rays shimmer softly in the background, subtle festive light particles float gently, and if a portrait subject is present they maintain a natural poised stance"
+      });
 
       const captionParts = [
         "✨ " + fullHeadlineID.toUpperCase() + " | " + tanggal + " 🗓️",
@@ -410,128 +419,9 @@
         return !(line === "" && (idx === 0 || arr[idx - 1] === ""));
       });
 
-      DPUB_APP.updateCaptionStats(captionParts.join("\n"));
-      DPUB_APP.saveDraft();
-    }
-
-    function getFormState() {
-      return {
-        frasaPembuka: document.getElementById("frasaPembuka").value,
-        judulUtama: document.getElementById("judulUtama").value,
-        kutipanUcapan: document.getElementById("kutipanUcapan").value,
-        penandatangan: document.getElementById("penandatangan").value,
-        tanggalPicker: document.getElementById("tanggalPicker").value,
-        tanggalText: document.getElementById("tanggalText").value,
-        tampilTanggal: document.getElementById("tampilTanggal").value,
-        opsiFotoKadis: document.getElementById("opsiFotoKadis").value,
-        namaKadis: document.getElementById("namaKadis").value,
-        jabatanKadis: document.getElementById("jabatanKadis").value,
-        bajuKadis: document.getElementById("bajuKadis").value,
-        nuansaUcapan: document.getElementById("nuansaUcapan").value,
-        deskripsiLatar: document.getElementById("deskripsiLatar").value,
-        namaPic: document.getElementById("namaPic").value,
-        statusTayang: document.getElementById("statusTayang").value,
-        gayaVisual: document.getElementById("gayaVisual").value,
-        rasioPlatform: document.getElementById("rasioPlatform").value,
-        formatMedsos: document.getElementById("formatMedsos").value,
-        gayaCaption: document.getElementById("gayaCaption").value
-      };
-    }
-
-    function applyFormState(d) {
-      if (!d) return;
-      if (d.frasaPembuka) document.getElementById("frasaPembuka").value = d.frasaPembuka;
-      if (d.judulUtama !== undefined) document.getElementById("judulUtama").value = d.judulUtama;
-      if (d.kutipanUcapan !== undefined) document.getElementById("kutipanUcapan").value = d.kutipanUcapan;
-      if (d.penandatangan) document.getElementById("penandatangan").value = d.penandatangan;
-      if (d.tanggalPicker) document.getElementById("tanggalPicker").value = d.tanggalPicker;
-      if (d.tanggalText) document.getElementById("tanggalText").value = d.tanggalText;
-      if (d.tampilTanggal) document.getElementById("tampilTanggal").value = d.tampilTanggal;
-      if (d.opsiFotoKadis) document.getElementById("opsiFotoKadis").value = d.opsiFotoKadis;
-      if (d.namaKadis !== undefined) document.getElementById("namaKadis").value = d.namaKadis;
-      if (d.jabatanKadis !== undefined) document.getElementById("jabatanKadis").value = d.jabatanKadis;
-      if (d.bajuKadis !== undefined) document.getElementById("bajuKadis").value = d.bajuKadis;
-      if (d.nuansaUcapan !== undefined) document.getElementById("nuansaUcapan").value = DPUB_APP.resolveSelectName("NUANSA_UCAPAN", d.nuansaUcapan);
-      if (d.deskripsiLatar !== undefined) document.getElementById("deskripsiLatar").value = d.deskripsiLatar;
-      if (d.namaPic !== undefined) document.getElementById("namaPic").value = d.namaPic;
-      if (d.statusTayang) document.getElementById("statusTayang").value = DPUB_APP.resolveSelectName("STATUS_TAYANG", d.statusTayang);
-      if (d.gayaVisual !== undefined) document.getElementById("gayaVisual").value = DPUB_APP.resolveSelectName("GAYA_VISUAL", d.gayaVisual);
-      if (d.rasioPlatform !== undefined) document.getElementById("rasioPlatform").value = DPUB_APP.resolveSelectName("RASIO_PLATFORM", d.rasioPlatform);
-      if (d.formatMedsos !== undefined) document.getElementById("formatMedsos").value = DPUB_APP.resolveSelectName("FORMAT_MEDSOS", d.formatMedsos);
-      if (d.gayaCaption !== undefined) document.getElementById("gayaCaption").value = DPUB_APP.resolveSelectName("GAYA_CAPTION", d.gayaCaption);
-      toggleKadisFields();
-    }
-
-    function resetForm() {
-      try { localStorage.removeItem("dpubmsda_ucapan_draft_v3"); } catch (e) {}
-      DPUB_APP.setTodayDate();
-      document.getElementById("frasaPembuka").selectedIndex = 0;
-      document.getElementById("judulUtama").value = "Hari Bakti PU ke-81";
-      document.getElementById("kutipanUcapan").value = "Sigap membangun negeri, merawat infrastruktur jalan dan sumber daya air demi kesejahteraan masyarakat Kabupaten Sidoarjo.";
-      document.getElementById("penandatangan").selectedIndex = 0;
-      document.getElementById("tampilTanggal").value = "sembunyikan";
-      document.getElementById("opsiFotoKadis").value = "tanpa_foto";
-      document.getElementById("namaKadis").value = "";
-      document.getElementById("jabatanKadis").value = "Kepala Dinas PUBMSDA Kab. Sidoarjo";
-      document.getElementById("bajuKadis").value = "";
-      toggleKadisFields();
-      document.getElementById("nuansaUcapan").selectedIndex = 0;
-      document.getElementById("deskripsiLatar").value = "";
-      document.getElementById("namaPic").value = "Admin Sosmed";
-      document.getElementById("statusTayang").value = DPUB_APP.resolveSelectName("STATUS_TAYANG", "Siap Posting");
-      document.getElementById("gayaVisual").value = DPUB_APP.resolveSelectName("GAYA_VISUAL", "Cerah Modern & Tipografi Tegas");
-      document.getElementById("rasioPlatform").value = DPUB_APP.resolveSelectName("RASIO_PLATFORM", "4:5 (Feed Instagram / Facebook Portrait)");
-      document.getElementById("formatMedsos").selectedIndex = 0;
-      document.getElementById("gayaCaption").value = DPUB_APP.resolveSelectName("GAYA_CAPTION", "Formal & Resmi");
-      generateAll();
-      DPUB_APP.showToast("Formulir ucapan direset");
-    }
-
-    DPUB_APP.initPage({
-      kategori: "Ucapan",
-      itemNoun: "kutipan",
-      draftKey: "dpubmsda_ucapan_draft_v3",
-      historyKey: "dpubmsda_ucapan_history_v2",
-      defaults: {
-        nuansaUcapan: "Hari Bakti PU & Kedinasan (Biru Navy & Kuning DPUBMSDA)",
-        gayaVisual: "Cerah Modern & Tipografi Tegas",
-        rasioPlatform: "4:5 (Feed Instagram / Facebook Portrait)",
-        gayaCaption: "Formal & Resmi",
-        statusTayang: "Siap Posting"
-      },
-      onGenerate: generateAll,
-      getState: getFormState,
-      applyState: applyFormState,
-      applyFallbackRecord: function(item) {
-        document.getElementById("tanggalText").value = item.tanggal;
-        document.getElementById("judulUtama").value = item.judul;
-        if (item.isi) document.getElementById("kutipanUcapan").value = item.isi;
-        if (item.pic) document.getElementById("namaPic").value = item.pic;
-        if (item.statusTayang) document.getElementById("statusTayang").value = DPUB_APP.resolveSelectName("STATUS_TAYANG", item.statusTayang);
-      },
-      buildRecord: function() {
-        const state = getFormState();
-        const fullTitle = state.frasaPembuka + " " + (state.judulUtama || "Ucapan Hari Besar");
-        const ratioShort = state.rasioPlatform.split(" ")[0];
-        const kadisLabel = state.opsiFotoKadis === "dengan_foto" ? "Dengan Foto Kadis" : "Tanpa Foto Kadis";
-        return {
-          id: "UCP-" + Date.now(),
-          savedAt: new Date().toLocaleString("id-ID", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" }),
-          kategori: "Ucapan",
-          tanggal: state.tanggalText || "Tanpa Tanggal",
-          unit: kadisLabel,
-          judul: fullTitle,
-          isi: state.kutipanUcapan || state.penandatangan,
-          locCount: state.kutipanUcapan ? 1 : 0,
-          prompt: document.getElementById("outputPrompt").textContent,
-          caption: document.getElementById("outputCaption").textContent,
-          visual: state.nuansaUcapan.split(" (")[0] + " • " + ratioShort,
-          pic: state.namaPic.trim() || "Admin Sosmed",
-          statusTayang: state.statusTayang,
-          stateJson: JSON.stringify(state)
-        };
-      }
-    });
-  </script>
-</body>
-</html>
+      const waBroadcastText = [
+        "✨ *" + fullHeadlineID.toUpperCase() + "*",
+        "🗓️ _" + tanggal + "_",
+        "",
+        kutipan ? '"' + kutipan + '"' : "",
+        "",
