@@ -1,5 +1,6 @@
 window.DPUB_APP = (function() {
-  const MASTER_CACHE_KEY = "dpubmsda_master_cache_v6";
+  const MASTER_CACHE_KEY = "dpubmsda_master_cache_v7";
+  const RECORDS_CACHE_PREFIX = "dpubmsda_records_cache_v1_";
   const PIN_SESSION_KEY = "dpubmsda_team_pin_v1";
   const ARCHIVE_STEP = 10;
 
@@ -7,6 +8,54 @@ window.DPUB_APP = (function() {
   let visibleArchiveLimit = ARCHIVE_STEP;
   let lastSavedSignature = "";
   let currentConfig = null;
+  let editingRecordId = null;
+  let deferredInstallPrompt = null;
+
+  // Kamus Wilayah Kabupaten Sidoarjo (18 Kecamatan & Koreksi Typo Umum)
+  const SIDOARJO_KECAMATAN = [
+    "Sidoarjo", "Buduran", "Candi", "Porong", "Krembung", "Tulangan",
+    "Tanggulangin", "Jabon", "Krian", "Balongbendo", "Wonoayu", "Tarik",
+    "Prambon", "Taman", "Waru", "Gedangan", "Sedati", "Sukodono"
+  ];
+
+  const SIDOARJO_TYPO_MAP = [
+    [/\btanggulagin\b/gi, "Tanggulangin"],
+    [/\btangulangin\b/gi, "Tanggulangin"],
+    [/\bwonoay\b/gi, "Wonoayu"],
+    [/\bwono ayu\b/gi, "Wonoayu"],
+    [/\bbalong bendo\b/gi, "Balongbendo"],
+    [/\bsukodno\b/gi, "Sukodono"],
+    [/\bgedangn\b/gi, "Gedangan"],
+    [/\bbudurn\b/gi, "Buduran"],
+    [/\bprambn\b/gi, "Prambon"],
+    [/\bkrembug\b/gi, "Krembung"],
+    [/\btulangn\b/gi, "Tulangan"],
+    [/\bsemambug\b/gi, "Semambung"],
+    [/\bbageluk\b/gi, "Bahgepuk"],
+    [/\bafvoer\b/gi, "Afvour"],
+    [/\bkec\.\s*/gi, "Kecamatan "],
+    [/\bds\.\s*/gi, "Desa "],
+    [/\bkel\.\s*/gi, "Kelurahan "],
+    [/\bdsn\.\s*/gi, "Dusun "],
+    [/\bjl\.\s*/gi, "Jalan "]
+  ];
+
+  const DEFAULT_HOLIDAYS = [
+    { nama: "Hari Jadi Kabupaten Sidoarjo", mmdd: "01-31", preset: "Hari Jadi Sidoarjo" },
+    { nama: "Hari Air Sedunia", mmdd: "03-22", preset: "Hari Air Sedunia" },
+    { nama: "Hari Kartini", mmdd: "04-21", preset: "Hari Ibu Nasional" },
+    { nama: "Hari Pendidikan Nasional", mmdd: "05-02", preset: "HUT RI" },
+    { nama: "Hari Kebangkitan Nasional", mmdd: "05-20", preset: "HUT RI" },
+    { nama: "Hari Lahir Pancasila", mmdd: "06-01", preset: "HUT RI" },
+    { nama: "Hari Kemerdekaan Republik Indonesia (HUT RI)", mmdd: "08-17", preset: "HUT RI" },
+    { nama: "Hari Perhubungan Nasional", mmdd: "09-17", preset: "Hari Bakti PU" },
+    { nama: "Hari Kesaktian Pancasila", mmdd: "10-01", preset: "HUT RI" },
+    { nama: "Hari Sumpah Pemuda", mmdd: "10-28", preset: "HUT RI" },
+    { nama: "Hari Pahlawan Nasional", mmdd: "11-10", preset: "HUT RI" },
+    { nama: "Hari Bakti Pekerjaan Umum (PU)", mmdd: "12-03", preset: "Hari Bakti PU" },
+    { nama: "Hari Ibu Nasional", mmdd: "12-22", preset: "Hari Ibu Nasional" },
+    { nama: "Tahun Baru Masehi", mmdd: "01-01", preset: "Hari Jadi Sidoarjo" }
+  ];
 
   const DEFAULT_MASTER = {
     ASET_FLOW: [
@@ -22,26 +71,11 @@ window.DPUB_APP = (function() {
       { nama: "ROTASI_HARIAN", en1: "YA", en2: "Variasikan sudut kamera otomatis setiap hari (YA / TIDAK)" }
     ],
     CAMERA_VARIATIONS: [
-      {
-        nama: "Otomatis Rotasi Harian (Sesuai Tanggal)",
-        en1: "AUTO"
-      },
-      {
-        nama: "Heroik Sejajar Mata (Eye-Level Action)",
-        en1: "eye-level heroic medium-wide angle focusing closely on the Satgas officers actively working in the foreground with clear facial expressions and crisp uniform details"
-      },
-      {
-        nama: "Perspektif Agak Tinggi (Elevated Canal & Crew View)",
-        en1: "slightly elevated three-quarter wide perspective showcasing both the clean length of the canal/road infrastructure and the coordinated teamwork of the Satgas crew"
-      },
-      {
-        nama: "Cahaya Pagi Keemasan (Golden Morning Sunlight)",
-        en1: "bright early-morning golden sunlight rays casting warm crisp highlights across the fieldwork scene, fluffy white clouds in a vivid blue sky, fresh energetic atmosphere"
-      },
-      {
-        nama: "Fokus Alat & Progres Lapangan (Dynamic Equipment Angle)",
-        en1: "dynamic low-to-eye-level angle emphasizing the heavy machinery/maintenance tools in active operation beside the neat safety cones and Satgas personnel"
-      }
+      { nama: "Otomatis Rotasi Harian (Sesuai Tanggal)", en1: "AUTO" },
+      { nama: "Heroik Sejajar Mata (Eye-Level Action)", en1: "eye-level heroic medium-wide angle focusing closely on the Satgas officers actively working in the foreground with clear facial expressions and crisp uniform details" },
+      { nama: "Perspektif Agak Tinggi (Elevated Canal & Crew View)", en1: "slightly elevated three-quarter wide perspective showcasing both the clean length of the canal/road infrastructure and the coordinated teamwork of the Satgas crew" },
+      { nama: "Cahaya Pagi Keemasan (Golden Morning Sunlight)", en1: "bright early-morning golden sunlight rays casting warm crisp highlights across the fieldwork scene, fluffy white clouds in a vivid blue sky, fresh energetic atmosphere" },
+      { nama: "Fokus Alat & Progres Lapangan (Dynamic Equipment Angle)", en1: "dynamic low-to-eye-level angle emphasizing the heavy machinery/maintenance tools in active operation beside the neat safety cones and Satgas personnel" }
     ],
     UNIT_BIDANG: [
       { nama: "Bidang Ketersediaan Sumber Daya Air" },
@@ -291,6 +325,19 @@ window.DPUB_APP = (function() {
   };
 
   let MASTER = JSON.parse(JSON.stringify(DEFAULT_MASTER));
+
+  function normalizeSidoarjoText(str) {
+    let out = String(str || "").trim();
+    if (!out) return out;
+    SIDOARJO_TYPO_MAP.forEach(function(pair) {
+      out = out.replace(pair[0], pair[1]);
+    });
+    SIDOARJO_KECAMATAN.forEach(function(kec) {
+      const rx = new RegExp("\\b" + kec + "\\b", "gi");
+      out = out.replace(rx, kec);
+    });
+    return out.replace(/\s{2,}/g, " ").trim();
+  }
 
   function getApiUrl() {
     if (window.APP_CONFIG && window.APP_CONFIG.SPREADSHEET_API_URL) {
@@ -651,14 +698,114 @@ window.DPUB_APP = (function() {
     if (txt) txt.value = formatTanggalIndo(today);
   }
 
+  function advanceDateOneDay() {
+    const picker = document.getElementById("tanggalPicker");
+    const txt = document.getElementById("tanggalText");
+    let baseDate = new Date();
+    if (picker && picker.value) {
+      const p = picker.value.split("-").map(Number);
+      baseDate = new Date(p[0], p[1] - 1, p[2]);
+    } else if (txt && txt.value) {
+      const parsed = parseDateIndoSmart(txt.value);
+      if (parsed) baseDate = parsed.dateObj;
+    }
+    baseDate.setDate(baseDate.getDate() + 1);
+    const yyyy = baseDate.getFullYear();
+    const mm = String(baseDate.getMonth() + 1).padStart(2, "0");
+    const dd = String(baseDate.getDate()).padStart(2, "0");
+    if (picker) picker.value = yyyy + "-" + mm + "-" + dd;
+    if (txt) txt.value = formatTanggalIndo(baseDate);
+    clearEditMode();
+    if (currentConfig && currentConfig.onGenerate) currentConfig.onGenerate();
+    showToast("Tanggal dimajukan ke besok: " + formatTanggalIndo(baseDate));
+  }
+
   function parseLines(rawText) {
     return String(rawText || "")
       .split(/\r?\n/)
       .map(function(line) { return line.trim(); })
       .filter(function(line) { return line.length > 0; })
       .map(function(line) {
-        return line.replace(/^(\d+[\.\)\-:]\s*|[\-\•\*]\s*)/, "").trim();
+        const stripped = line.replace(/^(\d+[\.\)\-:]\s*|[\-\•\*]\s*)/, "").trim();
+        return normalizeSidoarjoText(stripped);
       });
+  }
+
+  function renderHolidayReminder() {
+    const box = document.getElementById("holidayAlert");
+    if (!box) return;
+
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const currentYear = today.getFullYear();
+
+    const customHolidays = getMasterList("KALENDER_HARI_BESAR").map(function(m) {
+      return { nama: m.nama, mmdd: m.en1, preset: m.en2 || "Hari Bakti PU" };
+    });
+    const combined = DEFAULT_HOLIDAYS.concat(customHolidays);
+
+    const upcoming = [];
+    combined.forEach(function(h) {
+      if (!h.mmdd) return;
+      const parts = String(h.mmdd).trim().split("-");
+      let target = null;
+      if (parts.length === 3) {
+        target = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+      } else if (parts.length === 2) {
+        target = new Date(currentYear, Number(parts[0]) - 1, Number(parts[1]));
+        if (target < today) {
+          target = new Date(currentYear + 1, Number(parts[0]) - 1, Number(parts[1]));
+        }
+      }
+      if (!target || isNaN(target.getTime())) return;
+      const diffDays = Math.round((target - today) / (1000 * 60 * 60 * 24));
+      if (diffDays >= 0 && diffDays <= 5) {
+        upcoming.push({
+          nama: h.nama,
+          preset: h.preset || "Hari Bakti PU",
+          diffDays: diffDays,
+          indoDate: formatTanggalIndo(target)
+        });
+      }
+    });
+
+    if (upcoming.length === 0) {
+      box.style.display = "none";
+      return;
+    }
+
+    upcoming.sort(function(a, b) { return a.diffDays - b.diffDays; });
+    const nearest = upcoming[0];
+    const hLabel = nearest.diffDays === 0 ? "HARI INI" : (nearest.diffDays === 1 ? "BESOK (H-1)" : ("H-" + nearest.diffDays));
+
+    box.style.display = "block";
+    box.innerHTML =
+      '<div>🗓️ <strong>Pengingat Hari Besar (' + hLabel + '):</strong> ' + escapeHtml(nearest.nama) + ' (' + escapeHtml(nearest.indoDate) + ')</div>' +
+      '<div class="holiday-alert-row">' +
+        '<span>Siapkan poster ucapan resmi lebih awal agar siap tayang tepat waktu.</span>' +
+        '<a class="holiday-cta" href="ucapan.html?preset=' + encodeURIComponent(nearest.preset) + '&judul=' + encodeURIComponent(nearest.nama) + '">✨ Buat Ucapan</a>' +
+      '</div>';
+  }
+
+  function setEditMode(item) {
+    editingRecordId = item ? String(item.id) : null;
+    const bar = document.getElementById("editModeBar");
+    if (!bar) return;
+    if (!editingRecordId) {
+      bar.style.display = "none";
+      return;
+    }
+    bar.style.display = "block";
+    const infoEl = document.getElementById("editModeTitle");
+    if (infoEl) {
+      infoEl.textContent = (item.judul || "Data Arsip") + " (" + (item.tanggal || "-") + ")";
+    }
+  }
+
+  function clearEditMode() {
+    editingRecordId = null;
+    const bar = document.getElementById("editModeBar");
+    if (bar) bar.style.display = "none";
   }
 
   function saveDraft() {
@@ -691,6 +838,28 @@ window.DPUB_APP = (function() {
     } catch (e) {}
   }
 
+  function getRecordsCacheKey() {
+    const kat = (currentConfig && currentConfig.kategori) ? currentConfig.kategori : "ALL";
+    return RECORDS_CACHE_PREFIX + kat;
+  }
+
+  function loadRecordsCache() {
+    try {
+      const raw = localStorage.getItem(getRecordsCacheKey());
+      if (!raw) return null;
+      const parsed = JSON.parse(raw);
+      return Array.isArray(parsed) ? parsed : null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function saveRecordsCache(list) {
+    try {
+      localStorage.setItem(getRecordsCacheKey(), JSON.stringify(list.slice(0, 60)));
+    } catch (e) {}
+  }
+
   function applyMasterRows(masterRows) {
     if (!Array.isArray(masterRows) || masterRows.length === 0) return;
     const grouped = {};
@@ -705,6 +874,7 @@ window.DPUB_APP = (function() {
     });
     try { localStorage.setItem(MASTER_CACHE_KEY, JSON.stringify(MASTER)); } catch (e) {}
     rebuildSharedControls();
+    renderHolidayReminder();
   }
 
   function getLocalHistory() {
@@ -721,16 +891,7 @@ window.DPUB_APP = (function() {
     return [rec.kategori, rec.tanggal, rec.unit, rec.judul, rec.isi, rec.prompt, rec.pic, rec.statusTayang].join("||");
   }
 
-  async function saveRecord(notify) {
-    if (!currentConfig || !currentConfig.buildRecord) return;
-    const record = currentConfig.buildRecord();
-    const sig = computeSignature(record);
-
-    if (sig === lastSavedSignature) {
-      if (notify) showToast("Data ini sudah tersimpan di Spreadsheet!");
-      return "duplicate";
-    }
-
+  async function saveCustomRecordObject(record, notify) {
     const localList = getLocalHistory();
     localList.unshift(record);
     if (localList.length > 40) localList.pop();
@@ -738,15 +899,11 @@ window.DPUB_APP = (function() {
 
     const apiUrl = getApiUrl();
     if (!apiUrl) {
-      lastSavedSignature = sig;
       cachedRecords = localList;
       renderArchive(cachedRecords);
       if (notify) showToast("Tersimpan di memori HP");
       return "local";
     }
-
-    const btn1 = document.getElementById("btnSaveCopy");
-    if (btn1) btn1.disabled = true;
 
     try {
       const res = await fetch(apiUrl, {
@@ -758,20 +915,69 @@ window.DPUB_APP = (function() {
       if (json.status === "error" && String(json.message).includes("PIN")) {
         try { localStorage.removeItem(PIN_SESSION_KEY); } catch (e) {}
         ensurePinAccess(true);
-        showToast("PIN salah, silakan ulangi simpan.");
         return "pin_error";
       }
-      lastSavedSignature = sig;
       if (notify) showToast("Tersimpan ke Google Sheets Tim!");
-      await fetchCloudData();
       return "cloud";
     } catch (err) {
-      cachedRecords = localList;
-      renderArchive(cachedRecords);
       if (notify) showToast("Tersimpan lokal (cek koneksi internet)");
       return "error";
+    }
+  }
+
+  async function saveRecord(notify) {
+    if (!currentConfig || !currentConfig.buildRecord) return;
+    const record = currentConfig.buildRecord();
+    const sig = computeSignature(record);
+
+    if (sig === lastSavedSignature) {
+      if (notify) showToast("Data ini sudah tersimpan di Spreadsheet!");
+      return "duplicate";
+    }
+
+    const btn1 = document.getElementById("btnSaveCopy");
+    if (btn1) btn1.disabled = true;
+
+    try {
+      const status = await saveCustomRecordObject(record, notify);
+      if (status === "cloud" || status === "local") {
+        lastSavedSignature = sig;
+        if (status === "cloud") await fetchCloudData();
+      }
+      return status;
     } finally {
       if (btn1) btn1.disabled = false;
+    }
+  }
+
+  async function updateExistingRecord() {
+    if (!editingRecordId || !currentConfig || !currentConfig.buildRecord) return;
+    const record = currentConfig.buildRecord();
+    record.id = editingRecordId;
+
+    const apiUrl = getApiUrl();
+    if (!apiUrl) {
+      showToast("Mode lokal: tidak terhubung ke Google Sheets");
+      return;
+    }
+
+    try {
+      const res = await fetch(apiUrl, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ action: "updateRecord", pin: getTeamPin(), data: record })
+      });
+      const json = await res.json();
+      if (json.status === "ok") {
+        lastSavedSignature = computeSignature(record);
+        clearEditMode();
+        showToast("Baris arsip di Google Sheets berhasil diperbarui!");
+        await fetchCloudData();
+      } else {
+        showToast("Gagal memperbarui data: " + (json.message || ""));
+      }
+    } catch (e) {
+      showToast("Gagal terhubung ke server saat memperbarui data.");
     }
   }
 
@@ -799,7 +1005,7 @@ window.DPUB_APP = (function() {
       return;
     }
 
-    if (statusEl) statusEl.textContent = "⏳ Sinkronisasi Master Data & Arsip...";
+    if (statusEl) statusEl.textContent = "⏳ Menyinkronkan dengan Google Sheets...";
     try {
       const katParam = currentConfig.kategori || "ALL";
       const res = await fetch(apiUrl + "?kategori=" + encodeURIComponent(katParam));
@@ -811,6 +1017,7 @@ window.DPUB_APP = (function() {
           if (currentConfig.onGenerate) currentConfig.onGenerate();
         }
         cachedRecords = Array.isArray(json.data) ? json.data : [];
+        saveRecordsCache(cachedRecords);
         if (statusEl) statusEl.textContent = "🟢 Terhubung (Master Data & Arsip Aktif)";
         if (currentConfig.onRecordsLoaded) {
           currentConfig.onRecordsLoaded(cachedRecords);
@@ -821,8 +1028,10 @@ window.DPUB_APP = (function() {
         throw new Error("Respons tidak valid");
       }
     } catch (err) {
-      if (statusEl) statusEl.textContent = "⚠️ Gagal memuat Spreadsheet (menampilkan arsip HP)";
-      cachedRecords = getLocalHistory();
+      if (statusEl) statusEl.textContent = "⚠️ Offline / Gagal muat (menampilkan cache HP)";
+      if (!cachedRecords || cachedRecords.length === 0) {
+        cachedRecords = getLocalHistory();
+      }
       if (currentConfig.onRecordsLoaded) {
         currentConfig.onRecordsLoaded(cachedRecords);
       } else {
@@ -838,6 +1047,7 @@ window.DPUB_APP = (function() {
     const currIdx = statuses.indexOf(item.statusTayang);
     const nextStatus = statuses[(currIdx + 1) % statuses.length];
     item.statusTayang = nextStatus;
+    saveRecordsCache(cachedRecords);
 
     if (currentConfig && currentConfig.onRecordsLoaded) {
       currentConfig.onRecordsLoaded(cachedRecords);
@@ -880,6 +1090,7 @@ window.DPUB_APP = (function() {
     if (item.linkTayang && !String(item.statusTayang).toLowerCase().includes("publikasi")) {
       item.statusTayang = resolveSelectName("STATUS_TAYANG", "Sudah dipublikasikan");
     }
+    saveRecordsCache(cachedRecords);
 
     if (currentConfig && currentConfig.onRecordsLoaded) {
       currentConfig.onRecordsLoaded(cachedRecords);
@@ -930,9 +1141,10 @@ window.DPUB_APP = (function() {
       } else if (currentConfig.applyFallbackRecord) {
         currentConfig.applyFallbackRecord(item);
       }
+      setEditMode(item);
       if (currentConfig.onGenerate) currentConfig.onGenerate();
       window.scrollTo({ top: 0, behavior: "smooth" });
-      showToast("Data dimuat ke formulir!");
+      showToast("Data dimuat! Anda bisa Perbarui Baris Lama atau Duplikat Besok.");
     } catch (e) {
       showToast("Gagal memuat data.");
     }
@@ -959,7 +1171,9 @@ window.DPUB_APP = (function() {
     if (!confirmed) return;
 
     cachedRecords = cachedRecords.filter(function(x) { return String(x.id) !== String(id); });
+    saveRecordsCache(cachedRecords);
     saveLocalHistory(getLocalHistory().filter(function(x) { return String(x.id) !== String(id); }));
+    if (editingRecordId === String(id)) clearEditMode();
 
     if (currentConfig && currentConfig.onRecordsLoaded) {
       currentConfig.onRecordsLoaded(cachedRecords);
@@ -1151,21 +1365,60 @@ window.DPUB_APP = (function() {
     setTimeout(function() { toast.classList.remove("show"); }, 2400);
   }
 
+  function setupPwa() {
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("./sw.js").catch(function() {});
+    }
+    window.addEventListener("beforeinstallprompt", function(e) {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      const pwaBanner = document.getElementById("pwaBanner");
+      if (pwaBanner) pwaBanner.style.display = "flex";
+    });
+  }
+
+  async function installPwaApp() {
+    if (!deferredInstallPrompt) return;
+    deferredInstallPrompt.prompt();
+    const choice = await deferredInstallPrompt.userChoice;
+    deferredInstallPrompt = null;
+    const pwaBanner = document.getElementById("pwaBanner");
+    if (pwaBanner) pwaBanner.style.display = "none";
+    if (choice && choice.outcome === "accepted") {
+      showToast("Aplikasi terpasang di layar utama HP!");
+    }
+  }
+
   function initPage(config) {
     currentConfig = config;
+    setupPwa();
     loadMasterCache();
     rebuildSharedControls();
+    renderHolidayReminder();
+
     const loaded = loadDraft();
     if (!loaded) {
       setTodayDate();
       if (config.onInitDefault) config.onInitDefault();
     }
     if (config.onGenerate) config.onGenerate();
+
+    const cachedList = loadRecordsCache();
+    if (cachedList && cachedList.length > 0) {
+      cachedRecords = cachedList;
+      if (currentConfig.onRecordsLoaded) {
+        currentConfig.onRecordsLoaded(cachedRecords);
+      } else {
+        renderArchive(cachedRecords);
+      }
+    }
+
     fetchCloudData();
   }
 
   return {
     initPage: initPage,
+    normalizeSidoarjoText: normalizeSidoarjoText,
     getMasterList: getMasterList,
     findMasterItem: findMasterItem,
     resolveSelectName: resolveSelectName,
@@ -1183,9 +1436,13 @@ window.DPUB_APP = (function() {
     parseDateIndoSmart: parseDateIndoSmart,
     syncDateFromPicker: syncDateFromPicker,
     setTodayDate: setTodayDate,
+    advanceDateOneDay: advanceDateOneDay,
     parseLines: parseLines,
     saveDraft: saveDraft,
+    saveCustomRecordObject: saveCustomRecordObject,
     saveRecord: saveRecord,
+    updateExistingRecord: updateExistingRecord,
+    clearEditMode: clearEditMode,
     saveAndCopyPrompt: saveAndCopyPrompt,
     fetchCloudData: fetchCloudData,
     cycleRecordStatus: cycleRecordStatus,
@@ -1199,6 +1456,7 @@ window.DPUB_APP = (function() {
     collapseArchive: collapseArchive,
     copyText: copyText,
     copyRawString: copyRawString,
+    installPwaApp: installPwaApp,
     showToast: showToast
   };
 })();
