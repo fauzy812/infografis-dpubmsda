@@ -3,23 +3,25 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
-  <title>Generator Infografis Harian — DPUBMSDA Sidoarjo</title>
+  <title>Studio Infografis & Dashboard Tim — DPUBMSDA Sidoarjo</title>
   <link rel="stylesheet" href="style.css" />
+  <script src="config.js"></script>
 </head>
 <body>
 
   <header class="header">
     <div class="badge-instansi">DPUBMSDA Kabupaten Sidoarjo</div>
-    <h1>Generator Prompt Infografis &amp; Caption Medsos</h1>
-    <p>Alat bantu internal tim media sosial untuk merakit prompt Google Flow presisi tata letak langsung dari smartphone.</p>
+    <h1>Studio Konten Infografis &amp; Dashboard Tim</h1>
+    <p>Generator prompt Google Flow (Gambar &amp; Video), caption medsos, dan kontrol antrean produksi langsung dari smartphone.</p>
   </header>
 
   <main class="home-container">
     <div class="info-box">
-      <strong>Pengingat Upload Logo di Google Flow (Metode A):</strong><br>
-      Saat menempel prompt ke Google Flow, selalu unggah <strong>3 file logo referensi</strong>: <strong>Logo SDA</strong> (kiri atas), <strong>Logo PU</strong> (kanan atas), dan <strong>Logo BerAKHLAK</strong> (panel putih kanan bawah).
+      <strong>Bank Aset Google Flow Aktif:</strong><br>
+      Prompt otomatis memanggil aset tersimpan Anda: <strong>@Logo_SDA</strong> (kiri atas), <strong>@Logo_PU</strong> (kanan atas), <strong>@Logo_BerAKHLAK</strong> (panel putih kanan bawah), dan <strong>@Foto_Kadis</strong> (opsional).
     </div>
 
+    <!-- MENU 3 GENERATOR UTAMA -->
     <div class="menu-grid">
       <a href="jadwal.html" class="menu-card">
         <div class="menu-icon icon-jadwal">🚧</div>
@@ -28,7 +30,7 @@
             Jadwal Kegiatan Harian
             <span class="tag-ready">AKTIF</span>
           </div>
-          <div class="menu-desc">Poster jadwal satgas lapangan, UPTD, alat berat, drainase, irigasi, dan pemeliharaan jalan.</div>
+          <div class="menu-desc">Poster jadwal satgas lapangan, UPTD, alat berat, deteksi kepadatan lokasi &amp; rotasi sudut kamera harian.</div>
         </div>
         <div class="arrow">›</div>
       </a>
@@ -40,7 +42,7 @@
             Ucapan Hari Besar
             <span class="tag-ready">AKTIF</span>
           </div>
-          <div class="menu-desc">Poster ucapan peringatan hari besar nasional, keagamaan, dan hari bakti kedinasan.</div>
+          <div class="menu-desc">Poster ucapan peringatan hari besar, 5 nuansa momen, opsi foto Kepala Dinas + ubah pakaian.</div>
         </div>
         <div class="arrow">›</div>
       </a>
@@ -52,19 +54,76 @@
             Konten Edukasi &amp; Informatif
             <span class="tag-ready">AKTIF</span>
           </div>
-          <div class="menu-desc">Infografis alur layanan publik, capaian kinerja, imbauan cuaca, dan informasi dinas.</div>
+          <div class="menu-desc">7 jenis layout infografis (Alur Langkah, KPI, Checklist, Pengumuman, Perbandingan, FAQ, Peta Zona).</div>
         </div>
         <div class="arrow">›</div>
       </a>
     </div>
 
-    <section class="sop-card">
-      <h2>Alur Cepat Pakai di Smartphone</h2>
-      <ul class="sop-list">
-        <li><span class="sop-num">1</span><span>Pilih jenis infografis di atas, lalu isi jadwal/materi dan pilih dropdown visual.</span></li>
-        <li><span class="sop-num">2</span><span>Ketuk <strong>Simpan &amp; Salin Prompt</strong>, buka Google Flow, unggah 3 logo referensi (SDA, PU, BerAKHLAK), lalu tempel prompt.</span></li>
-        <li><span class="sop-num">3</span><span>Kembali ke halaman ini dan ketuk <strong>Salin Caption IG</strong> untuk postingan media sosial.</span></li>
-      </ul>
+    <!-- DASHBOARD MONITORING PRODUKSI TIM -->
+    <section class="card">
+      <div class="card-header">
+        <div class="card-header-left">
+          <div class="step-badge">📊</div>
+          <div class="card-title">Dashboard Monitoring Tim</div>
+        </div>
+        <span class="history-count" id="historyCount">0 Data</span>
+      </div>
+
+      <div class="sync-bar">
+        <span id="syncStatusText">⏳ Memuat rekap produksi tim...</span>
+        <button type="button" class="sync-refresh" onclick="DPUB_APP.fetchCloudData()">🔄 Refresh</button>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi-card kpi-draft">
+          <div class="kpi-num" id="kpiDraft">0</div>
+          <div class="kpi-lbl">📝 Ide / Draft</div>
+        </div>
+        <div class="kpi-card kpi-proses">
+          <div class="kpi-num" id="kpiProses">0</div>
+          <div class="kpi-lbl">🎨 Proses Desain</div>
+        </div>
+        <div class="kpi-card kpi-siap">
+          <div class="kpi-num" id="kpiSiap">0</div>
+          <div class="kpi-lbl">✅ Siap Posting</div>
+        </div>
+        <div class="kpi-card kpi-tayang">
+          <div class="kpi-num" id="kpiTayang">0</div>
+          <div class="kpi-lbl">🚀 Sudah Dipublikasikan</div>
+        </div>
+      </div>
+
+      <div class="filter-grid">
+        <select id="filterWaktu" onchange="applyDashboardFilter()">
+          <option value="ALL">📅 Semua Tanggal</option>
+          <option value="TODAY">📅 Khusus Hari Ini</option>
+        </select>
+        <select id="filterKategori" onchange="applyDashboardFilter()">
+          <option value="ALL">🗂️ Semua Kategori</option>
+          <option value="Jadwal Harian">🚧 Jadwal Harian</option>
+          <option value="Ucapan">✨ Ucapan</option>
+          <option value="Informatif">💡 Informatif</option>
+        </select>
+        <select id="filterStatus" onchange="applyDashboardFilter()">
+          <option value="ALL">🏷️ Semua Status</option>
+          <option value="Ide / Draft">Ide / Draft</option>
+          <option value="Proses Desain">Proses Desain</option>
+          <option value="Siap Posting">Siap Posting</option>
+          <option value="Sudah dipublikasikan">Sudah dipublikasikan</option>
+        </select>
+        <select id="filterPic" onchange="applyDashboardFilter()">
+          <option value="ALL">👤 Semua PIC</option>
+        </select>
+      </div>
+
+      <div class="btn-row" style="margin-bottom:14px;">
+        <button type="button" class="btn btn-wa-out" onclick="copyWaProgressReport()">
+          📋 Salin Laporan Progres ke WhatsApp
+        </button>
+      </div>
+
+      <div id="historyContainer"></div>
     </section>
 
     <footer class="footer">
@@ -72,5 +131,142 @@
     </footer>
   </main>
 
+  <div class="toast" id="toast">Tersalin!</div>
+
+  <script src="app.js"></script>
+  <script>
+    let allDashboardRecords = [];
+    let filteredDashboardRecords = [];
+
+    function getTodayIndoShort() {
+      const today = new Date();
+      const bulan = [
+        "Januari", "Februari", "Maret", "April", "Mei", "Juni",
+        "Juli", "Agustus", "September", "Oktober", "November", "Desember"
+      ];
+      return today.getDate() + " " + bulan[today.getMonth()] + " " + today.getFullYear();
+    }
+
+    function getTodaySavedPrefix() {
+      const today = new Date();
+      const dd = String(today.getDate()).padStart(2, "0");
+      const mm = String(today.getMonth() + 1).padStart(2, "0");
+      const yyyy = today.getFullYear();
+      return dd + "/" + mm + "/" + yyyy;
+    }
+
+    function updatePicFilterOptions(records) {
+      const picEl = document.getElementById("filterPic");
+      if (!picEl) return;
+      const prev = picEl.value;
+      const picSet = new Set();
+      DPUB_APP.getMasterList("DAFTAR_PIC").forEach(function(p) { if (p.nama) picSet.add(p.nama); });
+      records.forEach(function(r) { if (r.pic) picSet.add(r.pic); });
+
+      picEl.innerHTML = '<option value="ALL">👤 Semua PIC</option>';
+      Array.from(picSet).forEach(function(name) {
+        const opt = document.createElement("option");
+        opt.value = name;
+        opt.textContent = "👤 " + name;
+        picEl.appendChild(opt);
+      });
+      if (prev && Array.from(picEl.options).some(function(o) { return o.value === prev; })) {
+        picEl.value = prev;
+      }
+    }
+
+    function updateKpiCounters(records) {
+      let draft = 0, proses = 0, siap = 0, tayang = 0;
+      records.forEach(function(r) {
+        const st = String(r.statusTayang || "").toLowerCase();
+        if (st.includes("draft") || st.includes("ide")) draft++;
+        else if (st.includes("proses")) proses++;
+        else if (st.includes("publikasi") || st.includes("tayang")) tayang++;
+        else siap++;
+      });
+      document.getElementById("kpiDraft").textContent = String(draft);
+      document.getElementById("kpiProses").textContent = String(proses);
+      document.getElementById("kpiSiap").textContent = String(siap);
+      document.getElementById("kpiTayang").textContent = String(tayang);
+    }
+
+    function applyDashboardFilter() {
+      const fWaktu = document.getElementById("filterWaktu").value;
+      const fKat = document.getElementById("filterKategori").value;
+      const fStat = document.getElementById("filterStatus").value;
+      const fPic = document.getElementById("filterPic").value;
+
+      const todayIndo = getTodayIndoShort().toLowerCase();
+      const todaySaved = getTodaySavedPrefix();
+
+      const timeScoped = allDashboardRecords.filter(function(r) {
+        if (fWaktu === "TODAY") {
+          const tglMatch = String(r.tanggal || "").toLowerCase().includes(todayIndo);
+          const savedMatch = String(r.savedAt || "").startsWith(todaySaved);
+          return tglMatch || savedMatch;
+        }
+        return true;
+      });
+
+      updateKpiCounters(timeScoped);
+
+      filteredDashboardRecords = timeScoped.filter(function(r) {
+        if (fKat !== "ALL" && String(r.kategori) !== fKat) return false;
+        if (fStat !== "ALL" && String(r.statusTayang) !== fStat) return false;
+        if (fPic !== "ALL" && String(r.pic || "Tim Sosmed") !== fPic) return false;
+        return true;
+      });
+
+      DPUB_APP.renderArchive(filteredDashboardRecords, { isDashboard: true });
+    }
+
+    function copyWaProgressReport() {
+      const fWaktu = document.getElementById("filterWaktu").value;
+      const labelWaktu = fWaktu === "TODAY" ? ("Hari Ini (" + getTodayIndoShort() + ")") : "Rekap Antrean Terkini";
+      const list = filteredDashboardRecords;
+
+      if (!list || list.length === 0) {
+        DPUB_APP.showToast("Tidak ada data pada filter saat ini untuk dilaporkan.");
+        return;
+      }
+
+      let draft = 0, proses = 0, siap = 0, tayang = 0;
+      list.forEach(function(r) {
+        const st = String(r.statusTayang || "").toLowerCase();
+        if (st.includes("draft") || st.includes("ide")) draft++;
+        else if (st.includes("proses")) proses++;
+        else if (st.includes("publikasi") || st.includes("tayang")) tayang++;
+        else siap++;
+      });
+
+      const lines = [
+        "*LAPORAN PROGRES KONTEN MEDSOS DPUBMSDA SIDOARJO*",
+        "📅 Periode: " + labelWaktu,
+        "📊 Total: *" + list.length + " Konten* (Tayang: " + tayang + " | Siap Posting: " + siap + " | Proses: " + proses + " | Draft: " + draft + ")",
+        ""
+      ];
+
+      list.slice(0, 25).forEach(function(item, idx) {
+        lines.push((idx + 1) + ". *[" + item.kategori + "]* " + item.judul);
+        lines.push("   • Unit: " + item.unit + " | PIC: " + (item.pic || "Tim Sosmed"));
+        lines.push("   • Status: *" + (item.statusTayang || "Siap Posting") + "*");
+        if (item.linkTayang) lines.push("   • Link IG: " + item.linkTayang);
+        else if (item.linkDesain) lines.push("   • File Desain: " + item.linkDesain);
+      });
+
+      DPUB_APP.copyRawString(lines.join("\n"), "Laporan progres tim disalin untuk WhatsApp!");
+    }
+
+    DPUB_APP.initPage({
+      kategori: "ALL",
+      itemNoun: "poin",
+      historyKey: "dpubmsda_jadwal_history_v1",
+      onRecordsLoaded: function(records) {
+        allDashboardRecords = Array.isArray(records) ? records : [];
+        updatePicFilterOptions(allDashboardRecords);
+        applyDashboardFilter();
+      }
+    });
+  </script>
 </body>
 </html>
