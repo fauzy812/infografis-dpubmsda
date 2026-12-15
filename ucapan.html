@@ -3,7 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <meta name="theme-color" content="#0b2c6b" />
   <title>Generator Ucapan Hari Besar — DPUBMSDA Sidoarjo</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="icon.svg" />
   <link rel="stylesheet" href="style.css" />
   <script src="config.js"></script>
 </head>
@@ -16,6 +19,16 @@
   </nav>
 
   <main class="container">
+
+    <!-- EDIT MODE BAR -->
+    <div class="edit-mode-bar" id="editModeBar">
+      <div>✏️ <strong>Mode Edit Arsip:</strong> <span id="editModeTitle"></span></div>
+      <div class="edit-mode-actions">
+        <button type="button" class="btn btn-primary" style="padding:8px 10px;font-size:12px;" onclick="DPUB_APP.updateExistingRecord()">💾 Perbarui Data Ini</button>
+        <button type="button" class="btn btn-tomorrow" onclick="DPUB_APP.advanceDateOneDay()">📅 Duplikat Besok</button>
+        <button type="button" class="btn btn-wa-clear" style="padding:8px 10px;font-size:12px;" onclick="DPUB_APP.clearEditMode()">✖</button>
+      </div>
+    </div>
 
     <!-- ZONA 1: DATA UCAPAN HARI BESAR -->
     <section class="card">
@@ -195,7 +208,7 @@
       <div id="outputVideoPrompt" style="display:none;"></div>
       <div class="btn-row">
         <button type="button" class="btn btn-primary" id="btnSaveCopy" onclick="DPUB_APP.saveAndCopyPrompt()">
-          ☁️ Simpan ke Spreadsheet &amp; Salin Prompt
+          ☁️ Simpan Baru ke Spreadsheet &amp; Salin Prompt
         </button>
       </div>
       <div class="btn-row-2">
@@ -331,6 +344,7 @@
       document.getElementById("kutipanUcapan").value = p.kutipan;
       document.getElementById("deskripsiLatar").value = p.latar;
       document.getElementById("nuansaUcapan").value = DPUB_APP.resolveSelectName("NUANSA_UCAPAN", p.nuansa);
+      DPUB_APP.clearEditMode();
       generateAll();
       DPUB_APP.showToast("Preset " + key + " diterapkan!");
     }
@@ -494,6 +508,7 @@
 
     function resetForm() {
       try { localStorage.removeItem("dpubmsda_ucapan_draft_v4"); } catch (e) {}
+      DPUB_APP.clearEditMode();
       DPUB_APP.setTodayDate();
       document.getElementById("frasaPembuka").selectedIndex = 0;
       document.getElementById("judulUtama").value = "Hari Bakti PU ke-81";
@@ -562,6 +577,22 @@
         };
       }
     });
+
+    (function applyUrlPresetIfAny() {
+      const params = new URLSearchParams(window.location.search);
+      const presetKey = params.get("preset");
+      const customJudul = params.get("judul");
+      if (presetKey && MOMENT_PRESETS[presetKey]) {
+        applyMomentPreset(presetKey);
+        if (customJudul) {
+          document.getElementById("judulUtama").value = customJudul;
+          generateAll();
+        }
+      } else if (customJudul) {
+        document.getElementById("judulUtama").value = customJudul;
+        generateAll();
+      }
+    })();
   </script>
 </body>
 </html>
