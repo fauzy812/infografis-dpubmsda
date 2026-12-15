@@ -3,7 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <meta name="theme-color" content="#0b2c6b" />
   <title>Studio Infografis & Dashboard Tim — DPUBMSDA Sidoarjo</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="icon.svg" />
+  <link rel="apple-touch-icon" href="icon.svg" />
   <link rel="stylesheet" href="style.css" />
   <script src="config.js"></script>
 </head>
@@ -16,6 +20,15 @@
   </header>
 
   <main class="home-container">
+    <!-- PWA INSTALL BANNER -->
+    <div class="pwa-banner" id="pwaBanner">
+      <span>📲 <strong>Pasang Studio DPUBMSDA</strong> ke layar utama HP agar akses instan seperti aplikasi!</span>
+      <button type="button" class="pwa-install-btn" onclick="DPUB_APP.installPwaApp()">Pasang</button>
+    </div>
+
+    <!-- H-5 HOLIDAY REMINDER -->
+    <div class="holiday-alert" id="holidayAlert"></div>
+
     <div class="info-box">
       <strong>Bank Aset Google Flow Aktif:</strong><br>
       Prompt otomatis memanggil aset tersimpan Anda: <strong>@Logo_SDA</strong> (kiri atas), <strong>@Logo_PU</strong> (kanan atas), <strong>@Logo_BerAKHLAK</strong> (panel putih kanan bawah), dan <strong>@Foto_Kadis</strong> (opsional).
@@ -30,7 +43,7 @@
             Jadwal Kegiatan Harian
             <span class="tag-ready">AKTIF</span>
           </div>
-          <div class="menu-desc">Poster jadwal satgas lapangan, UPTD, alat berat, deteksi kepadatan lokasi &amp; rotasi sudut kamera harian.</div>
+          <div class="menu-desc">Multi-UPTD WA batch parser, auto-koreksi ejaan Sidoarjo, duplikat besok &amp; rotasi sudut kamera harian.</div>
         </div>
         <div class="arrow">›</div>
       </a>
@@ -92,6 +105,10 @@
           <div class="kpi-num" id="kpiTayang">0</div>
           <div class="kpi-lbl">🚀 Sudah Dipublikasikan</div>
         </div>
+      </div>
+
+      <div class="field" style="margin-bottom:8px;">
+        <input type="text" id="filterSearch" placeholder="🔍 Cari judul, lokasi desa/kecamatan, atau unit..." oninput="applyDashboardFilter()" style="padding:10px 12px;font-size:13px;" />
       </div>
 
       <div class="filter-grid">
@@ -191,6 +208,7 @@
     }
 
     function applyDashboardFilter() {
+      const fSearch = (document.getElementById("filterSearch").value || "").trim().toLowerCase();
       const fWaktu = document.getElementById("filterWaktu").value;
       const fKat = document.getElementById("filterKategori").value;
       const fStat = document.getElementById("filterStatus").value;
@@ -214,6 +232,10 @@
         if (fKat !== "ALL" && String(r.kategori) !== fKat) return false;
         if (fStat !== "ALL" && String(r.statusTayang) !== fStat) return false;
         if (fPic !== "ALL" && String(r.pic || "Tim Sosmed") !== fPic) return false;
+        if (fSearch) {
+          const hay = [r.judul, r.unit, r.isi, r.tanggal, r.pic].join(" ").toLowerCase();
+          if (!hay.includes(fSearch)) return false;
+        }
         return true;
       });
 
