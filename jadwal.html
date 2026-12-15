@@ -3,7 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <meta name="theme-color" content="#0b2c6b" />
   <title>Generator Jadwal Harian — DPUBMSDA Sidoarjo</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="icon.svg" />
   <link rel="stylesheet" href="style.css" />
   <script src="config.js"></script>
 </head>
@@ -17,20 +20,31 @@
 
   <main class="container">
 
-    <!-- TEMPEL CEPAT WHATSAPP -->
+    <!-- EDIT MODE BAR -->
+    <div class="edit-mode-bar" id="editModeBar">
+      <div>✏️ <strong>Mode Edit Arsip:</strong> <span id="editModeTitle"></span></div>
+      <div class="edit-mode-actions">
+        <button type="button" class="btn btn-primary" style="padding:8px 10px;font-size:12px;" onclick="DPUB_APP.updateExistingRecord()">💾 Perbarui Data Ini</button>
+        <button type="button" class="btn btn-tomorrow" onclick="DPUB_APP.advanceDateOneDay()">📅 Duplikat Besok</button>
+        <button type="button" class="btn btn-wa-clear" style="padding:8px 10px;font-size:12px;" onclick="DPUB_APP.clearEditMode()">✖</button>
+      </div>
+    </div>
+
+    <!-- TEMPEL CEPAT WHATSAPP (1 UNIT MAUPUN MULTI-UPTD BATCH) -->
     <section class="card card-wa">
       <div class="card-header">
         <div class="card-header-left">
           <div class="step-badge step-badge-wa">⚡</div>
-          <div class="card-title card-title-wa">Tempel Cepat dari Chat WhatsApp</div>
+          <div class="card-title card-title-wa">Tempel Cepat Chat WA (1 Unit / Multi-UPTD)</div>
         </div>
       </div>
       <div class="field">
-        <textarea id="waRawText" class="wa-input" placeholder="Tempel pesan laporan jadwal dari grup WA di sini... Sistem otomatis mengisi Tanggal, Bidang, Judul, dan Daftar Lokasi."></textarea>
+        <textarea id="waRawText" class="wa-input" placeholder="Tempel pesan laporan jadwal dari grup WA (bisa 1 bidang atau gabungan UPTD Sumput, Porong, Prambon, Trosobo sekaligus)... Sistem otomatis memecah per unit & memperbaiki ejaan wilayah Sidoarjo."></textarea>
         <div class="btn-row-2">
-          <button type="button" class="btn btn-wa" onclick="parseWhatsAppText()">⚡ Ekstrak ke Form</button>
-          <button type="button" class="btn btn-wa-clear" onclick="document.getElementById('waRawText').value=''">Bersihkan</button>
+          <button type="button" class="btn btn-wa" onclick="parseWhatsAppText()">⚡ Ekstrak &amp; Koreksi</button>
+          <button type="button" class="btn btn-wa-clear" onclick="clearWhatsAppBox()">Bersihkan</button>
         </div>
+        <div id="waBatchContainer"></div>
       </div>
     </section>
 
@@ -55,11 +69,16 @@
       <div class="field">
         <label for="tanggalText">Hari &amp; Tanggal Kegiatan (Header Panel)</label>
         <div class="date-input-group">
-          <input type="text" id="tanggalText" placeholder="Contoh: Selasa, 15 Desember 2026" oninput="generateAll()" />
+          <input type="text" id="tanggalText" placeholder="Contoh: Rabu, 16 Desember 2026" oninput="generateAll()" />
           <div class="date-btn-wrap" title="Pilih lewat kalender">
             📅
             <input type="date" id="tanggalPicker" onchange="DPUB_APP.syncDateFromPicker()" />
           </div>
+        </div>
+        <div class="btn-row" style="margin-top:8px;">
+          <button type="button" class="btn btn-tomorrow" onclick="DPUB_APP.advanceDateOneDay()">
+            📅 Duplikat Jadwal Ini untuk Besok (+1 Hari)
+          </button>
         </div>
       </div>
 
@@ -158,7 +177,7 @@ Saluran Anak Afvour Ketapang Desa Wunut Kecamatan Porong</textarea>
       <div id="outputVideoPrompt" style="display:none;"></div>
       <div class="btn-row">
         <button type="button" class="btn btn-primary" id="btnSaveCopy" onclick="DPUB_APP.saveAndCopyPrompt()">
-          ☁️ Simpan ke Spreadsheet &amp; Salin Prompt
+          ☁️ Simpan Baru ke Spreadsheet &amp; Salin Prompt
         </button>
       </div>
       <div class="btn-row-2">
@@ -228,6 +247,8 @@ Saluran Anak Afvour Ketapang Desa Wunut Kecamatan Porong</textarea>
 
   <script src="app.js"></script>
   <script>
+    let parsedBatchList = [];
+
     function toSmartTitleCase(str) {
       const upperKeep = ["UPTD", "SDA", "PU", "DPUBMSDA", "Pasu"];
       return str.split(/\s+/).map(function(word) {
@@ -236,6 +257,226 @@ Saluran Anak Afvour Ketapang Desa Wunut Kecamatan Porong</textarea>
         if (matched) return word.replace(clean, matched);
         return word.charAt(0).toUpperCase() + word.slice(1).toLowerCase();
       }).join(" ");
+    }
+
+    function clearWhatsAppBox() {
+      document.getElementById("waRawText").value = "";
+      parsedBatchList = [];
+      document.getElementById("waBatchContainer").innerHTML = "";
+    }
+
+    function detectPresetNameByText(text) {
+      const presets = DPUB_APP.getMasterList("PRESET_ILUSTRASI");
+      const checkText = String(text || "").toLowerCase();
+      let targetIdx = 0;
+      if (checkText.includes("alat berat") || checkText.includes("excavator")) targetIdx = 0;
+      else if (checkText.includes("afvour") || checkText.includes("uptd") || checkText.includes("pasu kota")) targetIdx = 1;
+      else if (checkText.includes("drainase")) targetIdx = 2;
+      else if (checkText.includes("irigasi")) targetIdx = 3;
+      else if (checkText.includes("jalan") || checkText.includes("overlay")) targetIdx = 4;
+      else if (checkText.includes("jembatan")) targetIdx = 5;
+      else if (checkText.includes("pompa") || checkText.includes("rumpom")) targetIdx = 6;
+      return presets[targetIdx] ? presets[targetIdx].nama : (presets[0] ? presets[0].nama : "");
+    }
+
+    function suggestTitleForUnit(unitName, rawContext) {
+      const uLower = String(unitName || "").toLowerCase();
+      const cLower = String(rawContext || "").toLowerCase();
+      if (uLower.includes("uptd sumput")) return "Jadwal Tenaga Afvour UPTD Sumput";
+      if (uLower.includes("uptd porong")) return "Jadwal Tenaga Afvour UPTD Porong";
+      if (uLower.includes("uptd prambon")) return "Jadwal Tenaga Afvour UPTD Prambon";
+      if (uLower.includes("uptd trosobo")) return "Jadwal Tenaga Afvour UPTD Trosobo";
+      if (cLower.includes("pasu kota") || cLower.includes("wilayah kota")) return "Jadwal Satgas Afvour Wilayah Kota (Pasu Kota)";
+      if (uLower.includes("jalan")) return "Jadwal Satgas Jalan";
+      if (uLower.includes("drainase")) return "Jadwal Satgas Pembersihan Saluran Drainase";
+      if (cLower.includes("irigasi")) return "Jadwal Satgas Pembersihan Saluran Irigasi";
+      return "Jadwal Satgas Alat Berat";
+    }
+
+    function parseWhatsAppText() {
+      const raw = document.getElementById("waRawText").value.trim();
+      if (!raw) {
+        DPUB_APP.showToast("Tempel dulu teks chat WhatsApp di kotak hijau!");
+        return;
+      }
+
+      const lines = raw.split(/\r?\n/).map(function(l) { return l.trim(); }).filter(Boolean);
+      const units = DPUB_APP.getMasterList("UNIT_BIDANG");
+      let globalDate = null;
+      let globalJudul = "";
+
+      const sections = [];
+      let currentSec = null;
+
+      lines.forEach(function(line) {
+        const cleanLine = line.replace(/\*/g, "").trim();
+
+        const parsedDt = DPUB_APP.parseDateIndoSmart(cleanLine);
+        if (parsedDt && !globalDate) {
+          globalDate = parsedDt;
+          return;
+        }
+
+        let matchedUnitObj = units.find(function(u) {
+          const uLow = u.nama.toLowerCase();
+          const cLow = cleanLine.toLowerCase();
+          return (cLow === uLow || cLow.startsWith(uLow) || cLow.includes(uLow + ":") || cLow.includes("bidang : " + uLow) || cLow.includes("unit : " + uLow));
+        });
+
+        const isPasuKotaHeader = /\bpasu\s+kota\b/i.test(cleanLine) && cleanLine.length < 65 && !/^\d+[\.\)]/.test(cleanLine);
+        if (!matchedUnitObj && isPasuKotaHeader) {
+          matchedUnitObj = { nama: "Bidang Ketahanan Drainase", customJudul: "Jadwal Satgas Afvour Wilayah Kota (Pasu Kota)" };
+        }
+
+        if (matchedUnitObj) {
+          if (currentSec && currentSec.locations.length > 0) {
+            sections.push(currentSec);
+          }
+          currentSec = {
+            unit: matchedUnitObj.nama,
+            judul: matchedUnitObj.customJudul || suggestTitleForUnit(matchedUnitObj.nama, cleanLine),
+            locations: []
+          };
+          return;
+        }
+
+        if (!globalJudul) {
+          const judulPrefix = cleanLine.match(/^(?:judul|kegiatan|agenda)\s*[:\-]\s*(.+)/i);
+          if (judulPrefix) {
+            globalJudul = toSmartTitleCase(judulPrefix[1].trim());
+            if (currentSec) currentSec.judul = globalJudul;
+            return;
+          }
+          if (/^jadwal\b/i.test(cleanLine) && !/^\d+[\.\)]/.test(cleanLine)) {
+            globalJudul = toSmartTitleCase(cleanLine);
+            if (currentSec) currentSec.judul = globalJudul;
+            return;
+          }
+        }
+
+        if (/^(assalamualaikum|waalaikumsalam|salam|izin\s+melaporkan|berikut\s+|terima\s+kasih|hormat\s+kami|#|http)/i.test(cleanLine)) return;
+        if (/^(hari|tanggal|hari\/tanggal|bidang|unit|uptd|lokasi|titik\s+lokasi)\s*[:\-]?\s*$/i.test(cleanLine)) return;
+
+        const isNumberedOrBulleted = /^(\d+[\.\)\-:]\s+|[\-\•\*]\s+)/.test(cleanLine);
+        const hasLocationKeyword = /(saluran|afvour|afvoer|kali\s+|sungai|desa\s+|ds\.|kecamatan|kec\.|kelurahan|kel\.|dusun|dsn\.|jalan\s+|jl\.|ruas\s+|overlay|pemeliharaan|rumpom|kantor\s+uptd)/i.test(cleanLine);
+
+        if (isNumberedOrBulleted || (hasLocationKeyword && !/^jadwal\b/i.test(cleanLine))) {
+          const locRaw = cleanLine.replace(/^(\d+[\.\)\-:]\s*|[\-\•\*]\s*)/, "").trim();
+          const locFixed = DPUB_APP.normalizeSidoarjoText(locRaw);
+          if (locFixed.length > 3) {
+            if (!currentSec) {
+              const fallbackUnit = units[0] ? units[0].nama : "Bidang Ketersediaan Sumber Daya Air";
+              currentSec = {
+                unit: fallbackUnit,
+                judul: globalJudul || suggestTitleForUnit(fallbackUnit, raw),
+                locations: []
+              };
+            }
+            currentSec.locations.push(locFixed);
+          }
+        }
+      });
+
+      if (currentSec && currentSec.locations.length > 0) {
+        sections.push(currentSec);
+      }
+
+      if (globalDate) {
+        document.getElementById("tanggalText").value = globalDate.indoText;
+        document.getElementById("tanggalPicker").value = globalDate.isoDate;
+      }
+
+      if (sections.length === 0) {
+        DPUB_APP.showToast("Tidak ditemukan daftar titik lokasi pada teks WA.");
+        return;
+      }
+
+      loadBatchSectionToForm(sections[0], globalJudul);
+
+      if (sections.length > 1) {
+        parsedBatchList = sections.map(function(sec, idx) {
+          return {
+            index: idx,
+            unit: sec.unit,
+            judul: sec.judul,
+            locations: sec.locations,
+            tanggal: globalDate ? globalDate.indoText : document.getElementById("tanggalText").value.trim()
+          };
+        });
+        renderBatchCards();
+        DPUB_APP.showToast("Terdeteksi " + sections.length + " unit/UPTD sekaligus! Ejaan wilayah otomatis dirapikan.");
+      } else {
+        parsedBatchList = [];
+        document.getElementById("waBatchContainer").innerHTML = "";
+        DPUB_APP.showToast("Berhasil ekstrak " + sections[0].locations.length + " lokasi & koreksi ejaan Sidoarjo!");
+      }
+    }
+
+    function loadBatchSectionToForm(sec, overrideJudul) {
+      document.getElementById("unitBidang").value = DPUB_APP.resolveSelectName("UNIT_BIDANG", sec.unit);
+      document.getElementById("judulUtama").value = overrideJudul || sec.judul;
+      document.getElementById("daftarLokasi").value = sec.locations.join("\n");
+      document.getElementById("presetIlustrasi").value = detectPresetNameByText(sec.judul + " " + sec.locations.join(" "));
+      DPUB_APP.clearEditMode();
+      generateAll();
+    }
+
+    function selectBatchItem(idx) {
+      const item = parsedBatchList[idx];
+      if (!item) return;
+      loadBatchSectionToForm(item, "");
+      DPUB_APP.showToast("Dimuat ke form: " + item.unit);
+    }
+
+    function copyBatchPrompt(idx) {
+      const item = parsedBatchList[idx];
+      if (!item) return;
+      loadBatchSectionToForm(item, "");
+      DPUB_APP.copyText("outputPrompt", "Prompt " + item.unit + " disalin!");
+    }
+
+    async function saveAllBatchToCloud() {
+      if (!parsedBatchList || parsedBatchList.length === 0) return;
+      const btn = document.getElementById("btnSaveAllBatch");
+      if (btn) btn.disabled = true;
+      let savedCount = 0;
+      for (let i = 0; i < parsedBatchList.length; i++) {
+        loadBatchSectionToForm(parsedBatchList[i], "");
+        const res = await DPUB_APP.saveRecord(false);
+        if (res === "cloud" || res === "local") savedCount++;
+      }
+      if (btn) btn.disabled = false;
+      DPUB_APP.showToast("Berhasil menyimpan " + savedCount + " jadwal unit ke Spreadsheet!");
+    }
+
+    function renderBatchCards() {
+      const container = document.getElementById("waBatchContainer");
+      if (!container || parsedBatchList.length <= 1) {
+        if (container) container.innerHTML = "";
+        return;
+      }
+      const cardsHtml = parsedBatchList.map(function(b, idx) {
+        return (
+          '<div class="batch-card">' +
+            '<div class="batch-card-head">' + (idx + 1) + '. ' + b.unit + ' (' + b.locations.length + ' titik)</div>' +
+            '<div class="batch-card-sub">' + b.judul + '</div>' +
+            '<div class="batch-card-btns">' +
+              '<button type="button" class="h-btn h-btn-load" onclick="selectBatchItem(' + idx + ')">✏️ Muat Form</button>' +
+              '<button type="button" class="h-btn" onclick="copyBatchPrompt(' + idx + ')">📋 Salin Prompt</button>' +
+              '<button type="button" class="h-btn h-btn-link" onclick="selectBatchItem(' + idx + '); DPUB_APP.saveAndCopyPrompt();">☁️ Simpan</button>' +
+            '</div>' +
+          '</div>'
+        );
+      }).join("");
+
+      container.innerHTML =
+        '<div class="batch-box">' +
+          '<div class="batch-title">' +
+            '<span>📦 Batch Multi-UPTD (' + parsedBatchList.length + ' Unit Terdeteksi)</span>' +
+          '</div>' +
+          cardsHtml +
+          '<button type="button" id="btnSaveAllBatch" class="btn btn-wa" style="margin-top:4px;" onclick="saveAllBatchToCloud()">☁️ Simpan Semua (' + parsedBatchList.length + ' Unit) ke Spreadsheet</button>' +
+        '</div>';
     }
 
     function shuffleFreshLook() {
@@ -256,96 +497,9 @@ Saluran Anak Afvour Ketapang Desa Wunut Kecamatan Porong</textarea>
       DPUB_APP.showToast("Kombinasi gaya & sudut pandang segar diterapkan!");
     }
 
-    function parseWhatsAppText() {
-      const raw = document.getElementById("waRawText").value.trim();
-      if (!raw) {
-        DPUB_APP.showToast("Tempel dulu teks chat WhatsApp di kotak hijau!");
-        return;
-      }
-
-      const lines = raw.split(/\r?\n/).map(function(l) { return l.trim(); }).filter(Boolean);
-      const units = DPUB_APP.getMasterList("UNIT_BIDANG");
-      let foundDate = null;
-      let foundJudul = "";
-      let foundUnit = "";
-      const extractedLocations = [];
-
-      lines.forEach(function(line) {
-        const cleanLine = line.replace(/\*/g, "").trim();
-
-        if (!foundDate) {
-          const parsedDt = DPUB_APP.parseDateIndoSmart(cleanLine);
-          if (parsedDt) {
-            foundDate = parsedDt;
-            return;
-          }
-        }
-
-        if (!foundUnit) {
-          const matchedUnit = units.find(function(u) {
-            return cleanLine.toLowerCase().includes(u.nama.toLowerCase());
-          });
-          if (matchedUnit) foundUnit = matchedUnit.nama;
-        }
-
-        if (!foundJudul) {
-          const judulPrefix = cleanLine.match(/^(?:judul|kegiatan|agenda)\s*[:\-]\s*(.+)/i);
-          if (judulPrefix) {
-            foundJudul = judulPrefix[1].trim();
-            return;
-          }
-          if (/^jadwal\b/i.test(cleanLine) && !/^\d+[\.\)]/.test(cleanLine)) {
-            foundJudul = toSmartTitleCase(cleanLine);
-            return;
-          }
-        }
-
-        if (/^(assalamualaikum|waalaikumsalam|salam|izin\s+melaporkan|berikut\s+|terima\s+kasih|hormat\s+kami|#|http)/i.test(cleanLine)) return;
-        if (/^(hari|tanggal|hari\/tanggal|bidang|unit|uptd|lokasi|titik\s+lokasi)\s*[:\-]?\s*$/i.test(cleanLine)) return;
-
-        const isNumberedOrBulleted = /^(\d+[\.\)\-:]\s+|[\-\•\*]\s+)/.test(cleanLine);
-        const hasLocationKeyword = /(saluran|afvour|afvoer|kali\s+|sungai|desa\s+|ds\.|kecamatan|kec\.|kelurahan|kel\.|dusun|dsn\.|jalan\s+|jl\.|ruas\s+|overlay|pemeliharaan|rumpom|kantor\s+uptd)/i.test(cleanLine);
-
-        if (isNumberedOrBulleted || (hasLocationKeyword && !/^jadwal\b/i.test(cleanLine))) {
-          const locClean = cleanLine.replace(/^(\d+[\.\)\-:]\s*|[\-\•\*]\s*)/, "").trim();
-          if (locClean.length > 3) extractedLocations.push(locClean);
-        }
-      });
-
-      const combinedLower = raw.toLowerCase();
-      if (!foundUnit) {
-        if (combinedLower.includes("pasu kota") || combinedLower.includes("drainase")) foundUnit = "Bidang Ketahanan Drainase";
-        else if (combinedLower.includes("alat berat") || combinedLower.includes("excavator") || combinedLower.includes("irigasi")) foundUnit = "Bidang Ketersediaan Sumber Daya Air";
-        else if (combinedLower.includes("jalan") || combinedLower.includes("overlay") || combinedLower.includes("jembatan")) foundUnit = "Bidang Jalan dan Jembatan";
-      }
-
-      if (foundDate) {
-        document.getElementById("tanggalText").value = foundDate.indoText;
-        document.getElementById("tanggalPicker").value = foundDate.isoDate;
-      }
-      if (foundUnit) document.getElementById("unitBidang").value = foundUnit;
-      if (foundJudul) document.getElementById("judulUtama").value = foundJudul;
-      if (extractedLocations.length > 0) document.getElementById("daftarLokasi").value = extractedLocations.join("\n");
-
-      const presets = DPUB_APP.getMasterList("PRESET_ILUSTRASI");
-      const checkText = ((foundJudul || "") + " " + raw).toLowerCase();
-      let targetIdx = 0;
-      if (checkText.includes("alat berat") || checkText.includes("excavator")) targetIdx = 0;
-      else if (checkText.includes("afvour") || checkText.includes("uptd") || checkText.includes("pasu kota")) targetIdx = 1;
-      else if (checkText.includes("drainase")) targetIdx = 2;
-      else if (checkText.includes("irigasi")) targetIdx = 3;
-      else if (checkText.includes("jalan") || checkText.includes("overlay")) targetIdx = 4;
-      else if (checkText.includes("jembatan")) targetIdx = 5;
-      else if (checkText.includes("pompa") || checkText.includes("rumpom")) targetIdx = 6;
-      if (presets[targetIdx]) document.getElementById("presetIlustrasi").value = presets[targetIdx].nama;
-
-      generateAll();
-      DPUB_APP.showToast("Berhasil ekstrak " + extractedLocations.length + " titik lokasi dari WA!");
-    }
-
     function generateAll() {
       const unit = document.getElementById("unitBidang").value;
-      const tanggal = document.getElementById("tanggalText").value.trim() || "Selasa, 15 Desember 2026";
+      const tanggal = document.getElementById("tanggalText").value.trim() || "Rabu, 16 Desember 2026";
       const judul = document.getElementById("judulUtama").value.trim() || "Jadwal Satgas Alat Berat";
       const detail = document.getElementById("detailIlustrasi").value.trim();
 
@@ -473,7 +627,8 @@ Saluran Anak Afvour Ketapang Desa Wunut Kecamatan Porong</textarea>
     }
 
     function resetForm() {
-      try { localStorage.removeItem("dpubmsda_jadwal_draft_v5"); } catch (e) {}
+      try { localStorage.removeItem("dpubmsda_jadwal_draft_v6"); } catch (e) {}
+      DPUB_APP.clearEditMode();
       DPUB_APP.setTodayDate();
       document.getElementById("unitBidang").selectedIndex = 0;
       document.getElementById("judulUtama").value = "Jadwal Satgas Alat Berat";
@@ -499,7 +654,7 @@ Saluran Anak Afvour Ketapang Desa Wunut Kecamatan Porong</textarea>
     DPUB_APP.initPage({
       kategori: "Jadwal Harian",
       itemNoun: "titik",
-      draftKey: "dpubmsda_jadwal_draft_v5",
+      draftKey: "dpubmsda_jadwal_draft_v6",
       historyKey: "dpubmsda_jadwal_history_v1",
       judulChipsId: "judulChips",
       judulMasterKat: "JUDUL_CEPAT",
