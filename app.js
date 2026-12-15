@@ -685,6 +685,17 @@ window.DPUB_APP = (function() {
   }
 
   async function deleteHistoryItem(id) {
+    const item = cachedRecords.find(function(x) { return String(x.id) === String(id); });
+    const detailInfo = item
+      ? ("\n\n• Judul: " + (item.judul || "-") + "\n• Tanggal: " + (item.tanggal || "-"))
+      : "";
+    const confirmed = window.confirm(
+      "Yakin ingin menghapus data arsip ini dari Google Sheets?" +
+      detailInfo +
+      "\n\nData yang dihapus tidak dapat dikembalikan."
+    );
+    if (!confirmed) return;
+
     cachedRecords = cachedRecords.filter(function(x) { return String(x.id) !== String(id); });
     saveLocalHistory(getLocalHistory().filter(function(x) { return String(x.id) !== String(id); }));
     renderArchive(cachedRecords);
@@ -793,7 +804,7 @@ window.DPUB_APP = (function() {
             '<button type="button" class="h-btn h-btn-load" onclick="DPUB_APP.loadHistoryItem(\'' + safeId + '\')">✏️ Muat</button>' +
             '<button type="button" class="h-btn" onclick="DPUB_APP.copyHistoryField(\'' + safeId + '\', \'prompt\')">📋 Prompt</button>' +
             '<button type="button" class="h-btn" onclick="DPUB_APP.copyHistoryField(\'' + safeId + '\', \'caption\')">💬 Caption</button>' +
-            '<button type="button" class="h-btn h-btn-del" onclick="DPUB_APP.deleteHistoryItem(\'' + safeId + '\')">🗑️</button>' +
+            '<button type="button" class="h-btn h-btn-del" style="margin-left:4px;" onclick="DPUB_APP.deleteHistoryItem(\'' + safeId + '\')">🗑️</button>' +
           '</div>' +
         '</div>'
       );
