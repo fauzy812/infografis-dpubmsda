@@ -143,6 +143,7 @@
             <button type="button" class="chip" onclick="setBajuKadis('mengenakan kemeja batik Korpri warna biru resmi')">🇮🇩 Batik Korpri</button>
             <button type="button" class="chip" onclick="setBajuKadis('mengenakan setelan jas formal warna biru dongker gelap, kemeja putih, dan dasi')">🤵 Jas Resmi</button>
           </div>
+          <span class="hint">Wajah kepala dinas tetap dipertahankan 100% mirip aset referensi, hanya pakaiannya yang disesuaikan.</span>
         </div>
       </div>
 
@@ -154,6 +155,7 @@
       <div class="field">
         <label for="deskripsiLatar">Deskripsi Suasana / Ilustrasi Latar (Kolom Bebas)</label>
         <textarea id="deskripsiLatar" class="textarea-sm" placeholder="Deskripsikan suasana, elemen visual, atau ornamen latar yang diinginkan sebelum pembuatan prompt..." oninput="generateAll()"></textarea>
+        <span class="hint">Contoh: "Siluet jembatan modern dan bendungan air dengan cahaya pagi keemasan serta ornamen garis dinamis".</span>
       </div>
 
       <div class="field">
@@ -425,3 +427,141 @@
         "",
         kutipan ? '"' + kutipan + '"' : "",
         "",
+        "Hormat kami,",
+        "*" + penandatangan + "*",
+        (isWithKadis && namaKadis ? "(" + namaKadis + " — " + jabatanKadis + ")" : ""),
+        "",
+        "📲 *Kanal Informasi DPUBMSDA Sidoarjo:*",
+        medsosCfg.waLines
+      ].filter(Boolean).join("\n");
+
+      DPUB_APP.updateAllOutputs({
+        prompt: promptText,
+        videoPrompt: videoPromptText,
+        caption: captionParts.join("\n"),
+        waBroadcast: waBroadcastText
+      });
+      DPUB_APP.saveDraft();
+    }
+
+    function getFormState() {
+      return {
+        frasaPembuka: document.getElementById("frasaPembuka").value,
+        judulUtama: document.getElementById("judulUtama").value,
+        kutipanUcapan: document.getElementById("kutipanUcapan").value,
+        penandatangan: document.getElementById("penandatangan").value,
+        tanggalPicker: document.getElementById("tanggalPicker").value,
+        tanggalText: document.getElementById("tanggalText").value,
+        tampilTanggal: document.getElementById("tampilTanggal").value,
+        opsiFotoKadis: document.getElementById("opsiFotoKadis").value,
+        namaKadis: document.getElementById("namaKadis").value,
+        jabatanKadis: document.getElementById("jabatanKadis").value,
+        bajuKadis: document.getElementById("bajuKadis").value,
+        nuansaUcapan: document.getElementById("nuansaUcapan").value,
+        deskripsiLatar: document.getElementById("deskripsiLatar").value,
+        namaPic: document.getElementById("namaPic").value,
+        statusTayang: document.getElementById("statusTayang").value,
+        gayaVisual: document.getElementById("gayaVisual").value,
+        rasioPlatform: document.getElementById("rasioPlatform").value,
+        formatMedsos: document.getElementById("formatMedsos").value,
+        gayaCaption: document.getElementById("gayaCaption").value
+      };
+    }
+
+    function applyFormState(d) {
+      if (!d) return;
+      if (d.frasaPembuka) document.getElementById("frasaPembuka").value = d.frasaPembuka;
+      if (d.judulUtama !== undefined) document.getElementById("judulUtama").value = d.judulUtama;
+      if (d.kutipanUcapan !== undefined) document.getElementById("kutipanUcapan").value = d.kutipanUcapan;
+      if (d.penandatangan) document.getElementById("penandatangan").value = d.penandatangan;
+      if (d.tanggalPicker) document.getElementById("tanggalPicker").value = d.tanggalPicker;
+      if (d.tanggalText) document.getElementById("tanggalText").value = d.tanggalText;
+      if (d.tampilTanggal) document.getElementById("tampilTanggal").value = d.tampilTanggal;
+      if (d.opsiFotoKadis) document.getElementById("opsiFotoKadis").value = d.opsiFotoKadis;
+      if (d.namaKadis !== undefined) document.getElementById("namaKadis").value = d.namaKadis;
+      if (d.jabatanKadis !== undefined) document.getElementById("jabatanKadis").value = d.jabatanKadis;
+      if (d.bajuKadis !== undefined) document.getElementById("bajuKadis").value = d.bajuKadis;
+      if (d.nuansaUcapan !== undefined) document.getElementById("nuansaUcapan").value = DPUB_APP.resolveSelectName("NUANSA_UCAPAN", d.nuansaUcapan);
+      if (d.deskripsiLatar !== undefined) document.getElementById("deskripsiLatar").value = d.deskripsiLatar;
+      if (d.namaPic !== undefined) document.getElementById("namaPic").value = d.namaPic;
+      if (d.statusTayang) document.getElementById("statusTayang").value = DPUB_APP.resolveSelectName("STATUS_TAYANG", d.statusTayang);
+      if (d.gayaVisual !== undefined) document.getElementById("gayaVisual").value = DPUB_APP.resolveSelectName("GAYA_VISUAL", d.gayaVisual);
+      if (d.rasioPlatform !== undefined) document.getElementById("rasioPlatform").value = DPUB_APP.resolveSelectName("RASIO_PLATFORM", d.rasioPlatform);
+      if (d.formatMedsos !== undefined) document.getElementById("formatMedsos").value = DPUB_APP.resolveSelectName("FORMAT_MEDSOS", d.formatMedsos);
+      if (d.gayaCaption !== undefined) document.getElementById("gayaCaption").value = DPUB_APP.resolveSelectName("GAYA_CAPTION", d.gayaCaption);
+      toggleKadisFields();
+    }
+
+    function resetForm() {
+      try { localStorage.removeItem("dpubmsda_ucapan_draft_v4"); } catch (e) {}
+      DPUB_APP.setTodayDate();
+      document.getElementById("frasaPembuka").selectedIndex = 0;
+      document.getElementById("judulUtama").value = "Hari Bakti PU ke-81";
+      document.getElementById("kutipanUcapan").value = "Sigap membangun negeri, merawat infrastruktur jalan dan sumber daya air demi kesejahteraan masyarakat Kabupaten Sidoarjo.";
+      document.getElementById("penandatangan").selectedIndex = 0;
+      document.getElementById("tampilTanggal").value = "sembunyikan";
+      document.getElementById("opsiFotoKadis").value = "tanpa_foto";
+      document.getElementById("namaKadis").value = "";
+      document.getElementById("jabatanKadis").value = "Kepala Dinas PUBMSDA Kab. Sidoarjo";
+      document.getElementById("bajuKadis").value = "";
+      toggleKadisFields();
+      document.getElementById("nuansaUcapan").selectedIndex = 0;
+      document.getElementById("deskripsiLatar").value = "";
+      document.getElementById("namaPic").value = "Admin Sosmed";
+      document.getElementById("statusTayang").value = DPUB_APP.resolveSelectName("STATUS_TAYANG", "Siap Posting");
+      document.getElementById("gayaVisual").value = DPUB_APP.resolveSelectName("GAYA_VISUAL", "Cerah Modern & Tipografi Tegas");
+      document.getElementById("rasioPlatform").value = DPUB_APP.resolveSelectName("RASIO_PLATFORM", "4:5 (Feed Instagram / Facebook Portrait)");
+      document.getElementById("formatMedsos").selectedIndex = 0;
+      document.getElementById("gayaCaption").value = DPUB_APP.resolveSelectName("GAYA_CAPTION", "Formal & Resmi");
+      generateAll();
+      DPUB_APP.showToast("Formulir ucapan direset");
+    }
+
+    DPUB_APP.initPage({
+      kategori: "Ucapan",
+      itemNoun: "kutipan",
+      draftKey: "dpubmsda_ucapan_draft_v4",
+      historyKey: "dpubmsda_ucapan_history_v2",
+      defaults: {
+        nuansaUcapan: "Hari Bakti PU & Kedinasan (Biru Navy & Kuning DPUBMSDA)",
+        gayaVisual: "Cerah Modern & Tipografi Tegas",
+        rasioPlatform: "4:5 (Feed Instagram / Facebook Portrait)",
+        gayaCaption: "Formal & Resmi",
+        statusTayang: "Siap Posting"
+      },
+      onGenerate: generateAll,
+      getState: getFormState,
+      applyState: applyFormState,
+      applyFallbackRecord: function(item) {
+        document.getElementById("tanggalText").value = item.tanggal;
+        document.getElementById("judulUtama").value = item.judul;
+        if (item.isi) document.getElementById("kutipanUcapan").value = item.isi;
+        if (item.pic) document.getElementById("namaPic").value = item.pic;
+        if (item.statusTayang) document.getElementById("statusTayang").value = DPUB_APP.resolveSelectName("STATUS_TAYANG", item.statusTayang);
+      },
+      buildRecord: function() {
+        const state = getFormState();
+        const fullTitle = state.frasaPembuka + " " + (state.judulUtama || "Ucapan Hari Besar");
+        const ratioShort = state.rasioPlatform.split(" ")[0];
+        const kadisLabel = state.opsiFotoKadis === "dengan_foto" ? "Dengan Foto Kadis" : "Tanpa Foto Kadis";
+        return {
+          id: "UCP-" + Date.now(),
+          savedAt: new Date().toLocaleString("id-ID", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" }),
+          kategori: "Ucapan",
+          tanggal: state.tanggalText || "Tanpa Tanggal",
+          unit: kadisLabel,
+          judul: fullTitle,
+          isi: state.kutipanUcapan || state.penandatangan,
+          locCount: state.kutipanUcapan ? 1 : 0,
+          prompt: document.getElementById("outputPrompt").textContent,
+          caption: document.getElementById("outputCaption").textContent,
+          visual: state.nuansaUcapan.split(" (")[0] + " • " + ratioShort,
+          pic: state.namaPic.trim() || "Admin Sosmed",
+          statusTayang: state.statusTayang,
+          stateJson: JSON.stringify(state)
+        };
+      }
+    });
+  </script>
+</body>
+</html>
