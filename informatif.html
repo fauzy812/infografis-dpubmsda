@@ -3,7 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <meta name="theme-color" content="#0b2c6b" />
   <title>Generator Konten Informatif — DPUBMSDA Sidoarjo</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="icon.svg" />
   <link rel="stylesheet" href="style.css" />
   <script src="config.js"></script>
 </head>
@@ -16,6 +19,16 @@
   </nav>
 
   <main class="container">
+
+    <!-- EDIT MODE BAR -->
+    <div class="edit-mode-bar" id="editModeBar">
+      <div>✏️ <strong>Mode Edit Arsip:</strong> <span id="editModeTitle"></span></div>
+      <div class="edit-mode-actions">
+        <button type="button" class="btn btn-primary" style="padding:8px 10px;font-size:12px;" onclick="DPUB_APP.updateExistingRecord()">💾 Perbarui Data Ini</button>
+        <button type="button" class="btn btn-tomorrow" onclick="DPUB_APP.advanceDateOneDay()">📅 Duplikat Besok</button>
+        <button type="button" class="btn btn-wa-clear" style="padding:8px 10px;font-size:12px;" onclick="DPUB_APP.clearEditMode()">✖</button>
+      </div>
+    </div>
 
     <!-- ZONA 1: DATA KONTEN INFORMATIF -->
     <section class="card">
@@ -196,7 +209,7 @@ Pantau status permohonan secara real-time lewat nomor tiket</textarea>
       <div id="outputVideoPrompt" style="display:none;"></div>
       <div class="btn-row">
         <button type="button" class="btn btn-primary" id="btnSaveCopy" onclick="DPUB_APP.saveAndCopyPrompt()">
-          ☁️ Simpan ke Spreadsheet &amp; Salin Prompt
+          ☁️ Simpan Baru ke Spreadsheet &amp; Salin Prompt
         </button>
       </div>
       <div class="btn-row-2">
@@ -357,6 +370,7 @@ Pantau status permohonan secara real-time lewat nomor tiket</textarea>
       document.getElementById("daftarPoin").value = p.poin;
       document.getElementById("layoutInformatif").value = DPUB_APP.resolveSelectName("LAYOUT_INFORMATIF", p.layout);
       document.getElementById("deskripsiLatar").value = p.latar;
+      DPUB_APP.clearEditMode();
       generateAll();
       DPUB_APP.showToast("Preset " + key + " diterapkan!");
     }
@@ -530,6 +544,7 @@ Pantau status permohonan secara real-time lewat nomor tiket</textarea>
 
     function resetForm() {
       try { localStorage.removeItem("dpubmsda_informatif_draft_v3"); } catch (e) {}
+      DPUB_APP.clearEditMode();
       DPUB_APP.setTodayDate();
       document.getElementById("unitBidang").value = DPUB_APP.resolveSelectName("UNIT_BIDANG", "Sekretariat");
       document.getElementById("badgeKategori").value = "INFO & EDUKASI PUBLIK";
