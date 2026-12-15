@@ -1,15 +1,48 @@
 window.DPUB_APP = (function() {
   const MASTER_CACHE_KEY = "dpubmsda_master_cache_v6";
+  const PIN_SESSION_KEY = "dpubmsda_team_pin_v1";
   const ARCHIVE_STEP = 10;
 
   let cachedRecords = [];
   let visibleArchiveLimit = ARCHIVE_STEP;
   let lastSavedSignature = "";
   let currentConfig = null;
-  let serverPinRequired = false;
-  let sessionPinCache = "";
 
   const DEFAULT_MASTER = {
+    ASET_FLOW: [
+      { nama: "Logo_SDA", en1: "@Logo_SDA", en2: "Logo Sumber Daya Air (Kiri Atas)" },
+      { nama: "Logo_PU", en1: "@Logo_PU", en2: "Logo Pekerjaan Umum (Kanan Atas)" },
+      { nama: "Logo_BerAKHLAK", en1: "@Logo_BerAKHLAK", en2: "Logo BerAKHLAK (Panel Putih Kanan Bawah)" },
+      { nama: "Foto_Kadis", en1: "@Foto_Kadis", en2: "Foto Kepala Dinas (Referensi ke-4)" }
+    ],
+    DEFAULT_SETTING: [
+      { nama: "TEMPLATE_JADWAL", en1: "Royal Classic DPUBMSDA (Flagship)", en2: "Template bawaan Jadwal Harian" },
+      { nama: "GAYA_JADWAL", en1: "Anime / Studio Ghibli Cerah (Sesuai Contoh)", en2: "Gaya visual bawaan Jadwal Harian" },
+      { nama: "RASIO_JADWAL", en1: "9:16 (Story IG / Reels / TikTok / Status WA)", en2: "Rasio bawaan Jadwal Harian" },
+      { nama: "ROTASI_HARIAN", en1: "YA", en2: "Variasikan sudut kamera otomatis setiap hari (YA / TIDAK)" }
+    ],
+    CAMERA_VARIATIONS: [
+      {
+        nama: "Otomatis Rotasi Harian (Sesuai Tanggal)",
+        en1: "AUTO"
+      },
+      {
+        nama: "Heroik Sejajar Mata (Eye-Level Action)",
+        en1: "eye-level heroic medium-wide angle focusing closely on the Satgas officers actively working in the foreground with clear facial expressions and crisp uniform details"
+      },
+      {
+        nama: "Perspektif Agak Tinggi (Elevated Canal & Crew View)",
+        en1: "slightly elevated three-quarter wide perspective showcasing both the clean length of the canal/road infrastructure and the coordinated teamwork of the Satgas crew"
+      },
+      {
+        nama: "Cahaya Pagi Keemasan (Golden Morning Sunlight)",
+        en1: "bright early-morning golden sunlight rays casting warm crisp highlights across the fieldwork scene, fluffy white clouds in a vivid blue sky, fresh energetic atmosphere"
+      },
+      {
+        nama: "Fokus Alat & Progres Lapangan (Dynamic Equipment Angle)",
+        en1: "dynamic low-to-eye-level angle emphasizing the heavy machinery/maintenance tools in active operation beside the neat safety cones and Satgas personnel"
+      }
+    ],
     UNIT_BIDANG: [
       { nama: "Bidang Ketersediaan Sumber Daya Air" },
       { nama: "Bidang Ketahanan Drainase" },
@@ -34,69 +67,43 @@ window.DPUB_APP = (function() {
     PRESET_ILUSTRASI: [
       {
         nama: "Satgas Alat Berat (Excavator & Dump Truck)",
-        en1: "Field officer directing a large yellow hydraulic excavator dredging sediment, aquatic weeds, and trash from a canal into the bed of a yellow dump truck beside a clean waterway and green trees",
+        en1: 'Field officer wearing a bright yellow long-sleeve reflective uniform with bold text "Satgas DPUBMSDA" on the back and a yellow safety helmet, directing a large yellow hydraulic excavator dredging sediment, aquatic weeds, and trash from a canal into the bed of a yellow dump truck under a bright blue sky with fluffy clouds and green trees',
         en2: "Hari ini tim menurunkan alat berat (excavator) untuk melakukan pengerukan sedimen, tumbuhan air, dan sampah saluran agar kapasitas tampung air tetap optimal dan aliran lancar."
       },
       {
         nama: "Satgas Tenaga Afvour UPTD & Pasu Kota (Sabit, Cakar & Mesin Potong Rumput)",
-        en1: "Team of civic river maintenance workers actively clearing overgrown grass, weeds, and debris along a riverbank and afvour canal using sickles (sabit), rakes (cakar), and brush cutters (mesin potong rumput)",
+        en1: 'Team of civic river maintenance workers wearing bright yellow long-sleeve work shirts with bold text "Satgas DPUBMSDA" on the back and yellow safety hats, actively clearing overgrown grass, weeds, and debris along a riverbank and afvour canal using sickles (sabit), rakes (cakar), and brush cutters (mesin potong rumput) in bright daylight',
         en2: "Hari ini tim lapangan melaksanakan pembersihan aliran sungai dan afvour dari rumput liar, tanaman air, serta sampah guna menjaga kelancaran aliran air di wilayah Kabupaten Sidoarjo."
       },
       {
         nama: "Satgas Drainase (Pembersihan Saluran & Karung Sampah)",
-        en1: "Team of drainage maintenance officers cleaning trash and sediment from urban drainage canals using sickles (sabit) and rakes (cakar) and loading the collected waste into neat sacks (karung)",
+        en1: 'Team of drainage maintenance officers wearing bright yellow reflective work shirts with bold text "Satgas DPUBMSDA" on the back and yellow safety helmets, cleaning trash and sediment from urban drainage canals using sickles (sabit) and rakes (cakar) and loading the collected waste into sacks (karung) under bright daylight',
         en2: "Hari ini petugas melaksanakan pembersihan dan pengangkatan sampah serta sedimen pada saluran drainase untuk menjaga kelancaran aliran air dan mencegah genangan."
       },
       {
         nama: "Satgas Irigasi / SDA (Pembersihan Saluran Irigasi & Karung)",
-        en1: "Team of irrigation canal maintenance workers clearing aquatic weeds and debris from agricultural irrigation channels using sickles (sabit) and rakes (cakar) and placing the waste into sacks (karung) surrounded by lush green fields",
+        en1: 'Team of irrigation canal maintenance workers wearing bright yellow reflective work shirts with bold text "Satgas DPUBMSDA" on the back and yellow safety helmets, clearing aquatic weeds and debris from agricultural irrigation channels using sickles (sabit) and rakes (cakar) and placing the waste into sacks (karung) surrounded by lush green fields under bright sunny sky',
         en2: "Hari ini tim melaksanakan pembersihan gulma, rumput liar, dan sampah di jaringan saluran irigasi agar distribusi air ke lahan pertanian tetap terjaga lancar."
       },
       {
         nama: "Satgas Jalan (Penambalan Aspal & Stamper)",
-        en1: "Road repair crew patching damaged asphalt road pavement using a vibratory plate compactor (stamper) beside neat orange traffic cones along a tidy street",
+        en1: 'Road repair crew wearing yellow safety helmets and bright yellow reflective vests with bold text "Satgas DPUBMSDA" on the back, patching damaged asphalt road pavement using a vibratory plate compactor (stamper) beside neat orange traffic cones under bright clear daylight',
         en2: "Hari ini tim melaksanakan pemeliharaan dan perbaikan perkerasan jalan (penambalan lubang/overlay) demi menjaga keamanan, kenyamanan, dan kelancaran mobilitas pengguna jalan."
       },
       {
         nama: "Satgas Jembatan & Bangunan Pelengkap",
-        en1: "Civic bridge maintenance crew inspecting, cleaning, and repairing concrete bridge railings and abutments over a clean river",
+        en1: 'Civic bridge maintenance crew wearing bright yellow reflective uniforms with bold text "Satgas DPUBMSDA" on the back and yellow safety helmets, inspecting, cleaning, and repairing concrete bridge railings and abutments over a clean river under bright sunny clouds',
         en2: "Hari ini tim melaksanakan pemeriksaan dan pemeliharaan struktur jembatan serta bangunan pelengkap jalan demi keselamatan dan kenyamanan masyarakat."
       },
       {
         nama: "Satgas Rumah Pompa & Pengendalian Banjir",
-        en1: "Technical flood-control officers operating and maintaining modern drainage water pumps beside a tidy canal embankment",
+        en1: 'Technical flood-control officers wearing bright yellow reflective uniforms with bold text "Satgas DPUBMSDA" on the back and yellow safety helmets, operating and maintaining modern drainage water pumps beside a tidy canal embankment under bright clear daylight',
         en2: "Hari ini tim melaksanakan pemeliharaan dan kesiapsiagaan operasional rumah pompa pengendali banjir guna mengantisipasi peningkatan debit air."
       },
       {
         nama: "Custom (Isi Manual di Kolom Detail)",
-        en1: "Civic public works fieldwork scene featuring officers working energetically to maintain public infrastructure",
+        en1: 'Civic public works fieldwork scene featuring officers wearing bright yellow reflective uniforms with bold text "Satgas DPUBMSDA" on the back and yellow safety helmets working energetically in bright daylight',
         en2: "Hari ini tim lapangan kembali bergerak melaksanakan pemeliharaan infrastruktur demi kelancaran dan kenyamanan aktivitas masyarakat Kabupaten Sidoarjo."
-      }
-    ],
-    VARIASI_ADEGAN: [
-      {
-        nama: "Sudut Pandang 1: Wide Pagi Cerah (Golden Morning)",
-        en1: "wide establishing shot in crisp golden morning sunlight with soft long shadows, clear bright blue sky, and expansive view of the canal and surrounding Sidoarjo landscape"
-      },
-      {
-        nama: "Sudut Pandang 2: Heroic Eye-Level Satgas Beraksi",
-        en1: "dynamic eye-level medium-wide heroic shot focusing closely on the energetic teamwork of Satgas DPUBMSDA officers in action with crisp foreground depth"
-      },
-      {
-        nama: "Sudut Pandang 3: Elevated Drone / Bird's-Eye View",
-        en1: "elevated three-quarter aerial drone perspective overlooking the canal waterway, heavy machinery, and neat embankment in bright daylight"
-      },
-      {
-        nama: "Sudut Pandang 4: Siang Cerah Terik & Awan Putih",
-        en1: "bright high-noon clear daylight with vivid saturated colors, fluffy white cumulus clouds, and crisp high-contrast outdoor clarity"
-      },
-      {
-        nama: "Sudut Pandang 5: Sore Hangat Menjelang Senja",
-        en1: "warm late-afternoon golden-hour sunlight casting a welcoming amber glow across the fieldwork scene and clean waterway"
-      },
-      {
-        nama: "Sudut Pandang 6: Fokus Gotong Royong & Detail Peralatan",
-        en1: "balanced medium group composition highlighting coordinated teamwork and clear details of maintenance tools and safety gear in bright daylight"
       }
     ],
     TEMPLATE_POSTER: [
@@ -233,19 +240,6 @@ window.DPUB_APP = (function() {
         en1: "structured regional coverage infographic pairing a clean stylized vector map/zone diagram motif with numbered location/area callout cards"
       }
     ],
-    BANK_ASET_FLOW: [
-      { nama: "Logo SDA", en1: "Logo_SDA", en2: "Pojok kiri atas" },
-      { nama: "Logo PU", en1: "Logo_PU", en2: "Pojok kanan atas" },
-      { nama: "Logo BerAKHLAK", en1: "Logo_BerAKHLAK", en2: "Panel putih pojok kanan bawah" },
-      { nama: "Foto Kepala Dinas", en1: "Foto_Kadis", en2: "Tokoh kanan poster ucapan/informatif" }
-    ],
-    DEFAULT_SETTING: [
-      { nama: "DEFAULT_TEMPLATE_POSTER", en1: "Royal Classic DPUBMSDA (Flagship)" },
-      { nama: "DEFAULT_GAYA_VISUAL", en1: "Anime / Studio Ghibli Cerah (Sesuai Contoh)" },
-      { nama: "DEFAULT_RASIO_JADWAL", en1: "9:16 (Story IG / Reels / TikTok / Status WA)" },
-      { nama: "DEFAULT_FORMAT_MEDSOS", en1: "Box 4 Baris (Vertikal Kiri Bawah)" },
-      { nama: "DEFAULT_GAYA_CAPTION", en1: "Informatif & Lugas" }
-    ],
     GAYA_VISUAL: [
       { nama: "Anime / Studio Ghibli Cerah (Sesuai Contoh)", en1: "vibrant Japanese anime and Studio Ghibli inspired cel-shaded illustration, crisp clean ink linework, bright sunlit sky with fluffy clouds, lush vivid colors, energetic daylight atmosphere, ultra sharp 8K resolution" },
       { nama: "3D Pixar / Animasi Ramah", en1: "charming 3D stylized Pixar-like animation render, expressive friendly characters, soft warm daylight studio lighting, rich smooth textures, vibrant saturated colors, clean 8K render" },
@@ -310,25 +304,19 @@ window.DPUB_APP = (function() {
     if (window.APP_CONFIG && window.APP_CONFIG.TEAM_PIN) {
       return String(window.APP_CONFIG.TEAM_PIN).trim();
     }
-    if (sessionPinCache) return sessionPinCache;
-    try {
-      const saved = sessionStorage.getItem("dpubmsda_session_pin");
-      if (saved) return saved;
-    } catch (e) {}
-    return "";
+    try { return localStorage.getItem(PIN_SESSION_KEY) || ""; } catch (e) { return ""; }
   }
 
-  function ensurePinIfRequired() {
-    let pin = getTeamPin();
-    if (!pin && serverPinRequired) {
-      const entered = window.prompt("Masukkan PIN Akses Tim DPUBMSDA untuk menyimpan/mengubah data:");
-      if (entered) {
-        pin = entered.trim();
-        sessionPinCache = pin;
-        try { sessionStorage.setItem("dpubmsda_session_pin", pin); } catch (e) {}
-      }
+  function ensurePinAccess(pinRequiredFromServer) {
+    if (!pinRequiredFromServer) return true;
+    let savedPin = getTeamPin();
+    if (savedPin) return true;
+    const entered = window.prompt("Masukkan PIN Akses Tim DPUBMSDA untuk menyimpan/mengubah data:");
+    if (entered && entered.trim()) {
+      try { localStorage.setItem(PIN_SESSION_KEY, entered.trim()); } catch (e) {}
+      return true;
     }
-    return pin;
+    return false;
   }
 
   function getMasterList(kat) {
@@ -359,68 +347,61 @@ window.DPUB_APP = (function() {
   }
 
   function getFlowAssets() {
-    const sdaItem = findMasterItem("BANK_ASET_FLOW", "Logo SDA");
-    const puItem = findMasterItem("BANK_ASET_FLOW", "Logo PU");
-    const berItem = findMasterItem("BANK_ASET_FLOW", "Logo BerAKHLAK");
-    const kadisItem = findMasterItem("BANK_ASET_FLOW", "Foto Kepala Dinas");
-    return {
-      sda: (sdaItem && sdaItem.nama === "Logo SDA" && sdaItem.en1) ? sdaItem.en1 : "Logo_SDA",
-      pu: (puItem && puItem.nama === "Logo PU" && puItem.en1) ? puItem.en1 : "Logo_PU",
-      berakhlak: (berItem && berItem.nama === "Logo BerAKHLAK" && berItem.en1) ? berItem.en1 : "Logo_BerAKHLAK",
-      kadis: (kadisItem && kadisItem.nama === "Foto Kepala Dinas" && kadisItem.en1) ? kadisItem.en1 : "Foto_Kadis"
-    };
+    const sda = findMasterItem("ASET_FLOW", "Logo_SDA").en1 || "@Logo_SDA";
+    const pu = findMasterItem("ASET_FLOW", "Logo_PU").en1 || "@Logo_PU";
+    const berakhlak = findMasterItem("ASET_FLOW", "Logo_BerAKHLAK").en1 || "@Logo_BerAKHLAK";
+    const kadis = findMasterItem("ASET_FLOW", "Foto_Kadis").en1 || "@Foto_Kadis";
+    return { sda: sda, pu: pu, berakhlak: berakhlak, kadis: kadis };
   }
 
   function getThreeLogosRuleEN() {
     const a = getFlowAssets();
-    return '[BRANDING & 3 LOGOS RULE (GOOGLE FLOW ASSET BANK)]: Automatically call and place the 3 saved assets from Google Flow Asset Bank ("' + a.sda + '", "' + a.pu + '", and "' + a.berakhlak + '") preserving their exact original shapes, colors, emblems, and lettering without distortion: (1) TOP-LEFT CORNER: Place saved asset "' + a.sda + '" (Logo SDA) at a compact, modest, and proportional badge size; (2) TOP-RIGHT CORNER: Place saved asset "' + a.pu + '" (Logo PU) at the EXACT SAME compact height and visual scale as "' + a.sda + '" so both top logos look balanced, neat, and never oversized; (3) BOTTOM-RIGHT CORNER: Place saved asset "' + a.berakhlak + '" (Logo BerAKHLAK) inside a clean, solid pure-white rounded rectangular badge panel with subtle soft shadow, aligned horizontally with the bottom-left social media box. Maintain clean safe margins around all 3 logos so no text, banners, or illustrations overlap them.';
+    return "[BRANDING & 3 LOGOS RULE (FLOW ASSET BANK)]: Reference the saved brand assets (" + a.sda + ", " + a.pu + ", " + a.berakhlak + ") accurately and preserve their exact original shapes, colors, emblems, and lettering without distortion: (1) TOP-LEFT CORNER: Place " + a.sda + " (Logo Sumber Daya Air) at a compact, modest, and proportional badge size; (2) TOP-RIGHT CORNER: Place " + a.pu + " (Logo Pekerjaan Umum) at the EXACT SAME compact height and visual scale as " + a.sda + " so both top logos look balanced, neat, and never oversized; (3) BOTTOM-RIGHT CORNER: Place " + a.berakhlak + " (Logo BerAKHLAK) inside a clean, solid pure-white rounded rectangular badge panel with subtle soft shadow, aligned horizontally with the bottom-left social media box. Maintain clean safe margins around all 3 logos so no text, banners, or illustrations overlap them.";
   }
 
-  function getSatgasIdentityLockEN() {
-    return '[CHARACTER & UNIFORM IDENTITY LOCK]: All field officers MUST consistently wear the official bright yellow-and-royal-blue reflective long-sleeve uniform with bold text "Satgas DPUBMSDA" printed on the back and a yellow safety helmet, maintaining a cohesive, friendly, professional civic visual identity across daily editions.';
+  function getCharacterIdentityLockEN() {
+    return '[CHARACTER IDENTITY LOCK]: All field personnel MUST wear the standardized DPUBMSDA Sidoarjo uniform — bright yellow long-sleeve reflective work shirt/vest with royal-blue accents and crisp bold text "Satgas DPUBMSDA" printed clearly on the back, paired with a yellow safety helmet and neat work trousers.';
   }
 
-  function getDailyVariationEN(selectedValue, dateText) {
-    const list = getMasterList("VARIASI_ADEGAN");
-    if (!list.length) return "";
-    if (selectedValue && selectedValue !== "AUTO_DAILY") {
-      const found = findMasterItem("VARIASI_ADEGAN", selectedValue);
-      return found.en1;
+  function getCameraVariationEN(selectedName, tanggalText) {
+    const list = getMasterList("CAMERA_VARIATIONS");
+    const chosen = findMasterItem("CAMERA_VARIATIONS", selectedName);
+    if (chosen && chosen.en1 && chosen.en1 !== "AUTO") {
+      return chosen.en1;
     }
-    const parsed = parseDateIndoSmart(dateText || "");
-    const dayIdx = parsed ? parsed.dateObj.getDay() : (new Date().getDay());
-    const picked = list[dayIdx % list.length];
-    return picked.en1 + " (Daily visual variation #" + ((dayIdx % list.length) + 1) + " for fresh audience appeal while preserving consistent brand layout)";
+    const pool = list.filter(function(x) { return x.en1 && x.en1 !== "AUTO"; });
+    if (!pool.length) return "eye-level heroic medium-wide angle in bright daylight";
+    let hash = 0;
+    const seed = String(tanggalText || new Date().toDateString());
+    for (let i = 0; i < seed.length; i++) {
+      hash = ((hash << 5) - hash) + seed.charCodeAt(i);
+      hash |= 0;
+    }
+    const idx = Math.abs(hash) % pool.length;
+    return pool[idx].en1;
   }
 
-  function analyzeTextDensity(lines) {
-    const count = Array.isArray(lines) ? lines.length : 0;
-    const chars = Array.isArray(lines) ? lines.join(" ").length : 0;
-
-    if (count >= 9 || chars > 480) {
+  function analyzeScheduleDensity(locations) {
+    const count = locations.length;
+    const totalChars = locations.join(" ").length;
+    if (count >= 9 || totalChars > 420) {
       return {
-        level: "high",
-        count: count,
-        chars: chars,
-        label: "🟠 Sangat Padat (" + count + " item • " + chars + " kar.) — Otomatis Mode 2-Kolom (Disarankan bagi 2 slide)",
-        promptDirectiveEN: "HIGH-DENSITY TWO-COLUMN GRID LAYOUT: Because there are " + count + " items, arrange all numbered items neatly into a balanced 2-column grid (left column items 1–" + Math.ceil(count / 2) + ", right column items " + (Math.ceil(count / 2) + 1) + "–" + count + ") inside an expanded schedule/info panel with crisp compact typography and thin dividers so every single word remains 100% legible without shrinking too small or overflowing."
+        level: "alert",
+        badgeText: "⚠️ Padat (" + count + " lokasi / " + totalChars + " huruf): Otomatis memakai tata letak 2 Kolom Rapat. Disarankan pecah menjadi 2 slide Carousel IG agar tetap terbaca jelas di HP.",
+        panelRuleEN: "HIGH-DENSITY TWO-COLUMN SCHEDULE LAYOUT (" + count + " locations): Arrange the numbered items in a clean, balanced 2-column grid inside the central card (items 1–" + Math.ceil(count / 2) + " in the left column, remaining items in the right column) with compact vertical spacing and crisp bold dark-navy typography so every village and district name remains 100% legible without truncation."
       };
     }
-    if (count >= 6 || chars > 280) {
+    if (count >= 6 || totalChars > 260) {
       return {
-        level: "medium",
-        count: count,
-        chars: chars,
-        label: "🟡 Kepadatan Sedang (" + count + " item • " + chars + " kar.) — Otomatis Mode Kompak Rapat",
-        promptDirectiveEN: "MEDIUM-DENSITY COMPACT LAYOUT: Expand the central schedule/info panel vertically and use clean compact typography with tight, disciplined line spacing so all " + count + " items fit comfortably in a single column with zero text clipping or crowding."
+        level: "warn",
+        badgeText: "📐 Sedang (" + count + " lokasi): Otomatis beralih ke jarak baris rapat presisi (Compact Single-Column).",
+        panelRuleEN: "COMPACT SINGLE-COLUMN SCHEDULE LAYOUT (" + count + " locations): Stack all " + count + " numbered items cleanly in 1 vertical column with compact vertical padding, thin horizontal divider lines, and crisp bold dark-navy typography so all rows fit comfortably inside the card with generous margins."
       };
     }
     return {
-      level: "normal",
-      count: count,
-      chars: chars,
-      label: "🟢 Kepadatan Normal (" + count + " item • " + chars + " kar.) — Layout Standar Lega",
-      promptDirectiveEN: "STANDARD SPACIOUS LAYOUT: Use generous vertical breathing room and large, ultra-legible typography for all " + count + " items."
+      level: "ok",
+      badgeText: "✅ Ideal (" + count + " lokasi): Tata letak kartu standar lega & sangat mudah dibaca.",
+      panelRuleEN: "STANDARD SPACIOUS SCHEDULE LAYOUT (" + count + " locations): Display all " + count + " numbered items in 1 spacious vertical column with thin horizontal divider lines and bold dark-navy typography for effortless readability."
     };
   }
 
@@ -477,45 +458,41 @@ window.DPUB_APP = (function() {
       .replace(/Instagram:\s*@dpubmsda_sidoarjo,\s*TikTok:\s*@dpubmsda_sidoarjo,\s*Facebook:\s*dpubmsda\.sidoarjo,\s*WhatsApp:\s*0821-4134-0670/g, cfg.promptList);
   }
 
-  function switchOutputTab(tabId, btnEl) {
-    const panels = document.querySelectorAll(".out-panel");
-    panels.forEach(function(p) { p.style.display = "none"; });
-    const target = document.getElementById(tabId);
-    if (target) target.style.display = "block";
-
-    const tabs = document.querySelectorAll(".out-tab");
-    tabs.forEach(function(t) { t.classList.remove("active"); });
-    if (btnEl) btnEl.classList.add("active");
+  function buildVideoPromptEN(opts) {
+    const a = getFlowAssets();
+    const motionDesc = opts.motion || "gentle natural background motion while keeping all foreground graphic cards completely still";
+    return [
+      "[IMAGE-TO-VIDEO MOTION PROMPT — GOOGLE FLOW / VEO (6–8 SECONDS)]:",
+      "Animate the generated DPUBMSDA Sidoarjo poster (" + opts.title + ") with subtle, smooth, broadcast-grade 2.5D parallax and environmental motion: " + motionDesc + ".",
+      "[STRICT TEXT & BRANDING LOCK]: Keep the entire central typography card, all Indonesian text/numbers, " + a.sda + " (top-left), " + a.pu + " (top-right), the bottom-left social media box, and the bottom-right white badge panel with " + a.berakhlak + " 100% stationary, razor-sharp, and completely free of warping, morphing, or flickering.",
+      "[CAMERA & LIGHTING]: Smooth, barely perceptible slow-push camera drift (1–2% zoom) with natural sunlit shimmer, 24fps, crisp 1080p vertical social media reel quality."
+    ].join("\n");
   }
 
-  function updateAllOutputs(opts) {
-    if (opts.imagePrompt !== undefined) {
-      const pEl = document.getElementById("outputPrompt");
-      if (pEl) pEl.textContent = opts.imagePrompt;
-    }
-    if (opts.videoPrompt !== undefined) {
-      const vEl = document.getElementById("outputVideoPrompt");
-      if (vEl) vEl.textContent = opts.videoPrompt;
-    }
-    if (opts.broadcastWa !== undefined) {
-      const wEl = document.getElementById("outputBroadcastWa");
-      if (wEl) wEl.textContent = opts.broadcastWa;
-    }
-    if (opts.captionIg !== undefined) {
-      const cEl = document.getElementById("outputCaption");
-      if (cEl) cEl.textContent = opts.captionIg;
-      const statEl = document.getElementById("charStat");
-      if (statEl) {
-        const len = opts.captionIg.length;
-        if (len <= 2200) {
-          statEl.textContent = "✅ Aman (" + len.toLocaleString("id-ID") + "/2.200 karakter)";
-          statEl.style.background = "#dcfce7";
-          statEl.style.color = "#166534";
-        } else {
-          statEl.textContent = "⚠️ Melebihi batas IG (" + len.toLocaleString("id-ID") + "/2.200 karakter)";
-          statEl.style.background = "#fee2e2";
-          statEl.style.color = "#991b1b";
-        }
+  function updateAllOutputs(data) {
+    const pEl = document.getElementById("outputPrompt");
+    if (pEl && data.prompt) pEl.textContent = data.prompt;
+
+    const vEl = document.getElementById("outputVideoPrompt");
+    if (vEl && data.videoPrompt) vEl.textContent = data.videoPrompt;
+
+    const cEl = document.getElementById("outputCaption");
+    if (cEl && data.caption) cEl.textContent = data.caption;
+
+    const wEl = document.getElementById("outputWaBroadcast");
+    if (wEl && data.waBroadcast) wEl.textContent = data.waBroadcast;
+
+    const statEl = document.getElementById("charStat");
+    if (statEl && data.caption) {
+      const len = data.caption.length;
+      if (len <= 2200) {
+        statEl.textContent = "✅ Aman (" + len.toLocaleString("id-ID") + "/2.200 karakter)";
+        statEl.style.background = "#dcfce7";
+        statEl.style.color = "#166534";
+      } else {
+        statEl.textContent = "⚠️ Melebihi batas IG (" + len.toLocaleString("id-ID") + "/2.200 karakter)";
+        statEl.style.background = "#fee2e2";
+        statEl.style.color = "#991b1b";
       }
     }
   }
@@ -555,38 +532,19 @@ window.DPUB_APP = (function() {
   }
 
   function rebuildSharedControls() {
-    const defs = (currentConfig && currentConfig.defaults) ? currentConfig.defaults : {};
-    const defTemplate = getGlobalDefault("DEFAULT_TEMPLATE_POSTER", defs.templatePoster || "Royal Classic DPUBMSDA (Flagship)");
-    const defGaya = getGlobalDefault("DEFAULT_GAYA_VISUAL", defs.gayaVisual || "Anime / Studio Ghibli Cerah (Sesuai Contoh)");
-    const defRasio = defs.rasioPlatform || getGlobalDefault("DEFAULT_RASIO_JADWAL", "9:16 (Story IG / Reels / TikTok / Status WA)");
-    const defMedsos = getGlobalDefault("DEFAULT_FORMAT_MEDSOS", defs.formatMedsos || "Box 4 Baris (Vertikal Kiri Bawah)");
-    const defCaption = defs.gayaCaption || getGlobalDefault("DEFAULT_GAYA_CAPTION", "Informatif & Lugas");
-
+    if (!currentConfig) return;
+    const defs = currentConfig.defaults || {};
     populateSelectByName("unitBidang", "UNIT_BIDANG", defs.unitBidang);
     populateSelectByName("statusTayang", "STATUS_TAYANG", defs.statusTayang || "Siap Posting");
     populateSelectByName("presetIlustrasi", "PRESET_ILUSTRASI", defs.presetIlustrasi);
-    populateSelectByName("templatePoster", "TEMPLATE_POSTER", defTemplate);
+    populateSelectByName("templatePoster", "TEMPLATE_POSTER", getGlobalDefault(defs.templateGlobalKey || "", defs.templatePoster));
+    populateSelectByName("cameraVariation", "CAMERA_VARIATIONS", defs.cameraVariation);
     populateSelectByName("nuansaUcapan", "NUANSA_UCAPAN", defs.nuansaUcapan);
     populateSelectByName("layoutInformatif", "LAYOUT_INFORMATIF", defs.layoutInformatif);
-    populateSelectByName("gayaVisual", "GAYA_VISUAL", defGaya);
-    populateSelectByName("rasioPlatform", "RASIO_PLATFORM", defRasio);
-    populateSelectByName("formatMedsos", "FORMAT_MEDSOS", defMedsos);
-    populateSelectByName("gayaCaption", "GAYA_CAPTION", defCaption);
-
-    const varEl = document.getElementById("variasiAdegan");
-    if (varEl) {
-      const prevVar = varEl.value;
-      varEl.innerHTML = '<option value="AUTO_DAILY">🎲 Otomatis Variasi Harian (Sesuai Hari/Tanggal)</option>';
-      getMasterList("VARIASI_ADEGAN").forEach(function(item) {
-        const opt = document.createElement("option");
-        opt.value = item.nama;
-        opt.textContent = item.nama;
-        varEl.appendChild(opt);
-      });
-      if (prevVar && Array.from(varEl.options).some(function(o) { return o.value === prevVar; })) {
-        varEl.value = prevVar;
-      }
-    }
+    populateSelectByName("gayaVisual", "GAYA_VISUAL", getGlobalDefault(defs.gayaGlobalKey || "", defs.gayaVisual));
+    populateSelectByName("rasioPlatform", "RASIO_PLATFORM", getGlobalDefault(defs.rasioGlobalKey || "", defs.rasioPlatform));
+    populateSelectByName("formatMedsos", "FORMAT_MEDSOS", defs.formatMedsos);
+    populateSelectByName("gayaCaption", "GAYA_CAPTION", defs.gayaCaption);
 
     populateChips("picChips", "DAFTAR_PIC", function(val) {
       const picInput = document.getElementById("namaPic");
@@ -594,7 +552,7 @@ window.DPUB_APP = (function() {
       saveDraft();
     });
 
-    if (currentConfig && currentConfig.judulChipsId && currentConfig.judulMasterKat) {
+    if (currentConfig.judulChipsId && currentConfig.judulMasterKat) {
       populateChips(currentConfig.judulChipsId, currentConfig.judulMasterKat, function(val) {
         const jInput = document.getElementById("judulUtama");
         if (jInput) jInput.value = val;
@@ -608,14 +566,14 @@ window.DPUB_APP = (function() {
       previewEl.innerHTML = "<strong>Akun Aktif (MASTER_DATA):</strong> " + escapeHtml(cfg.promptList) + "<br><strong>Hashtag:</strong> " + escapeHtml(cfg.hashtags);
     }
 
-    const assetBox = document.getElementById("assetBankPreview");
-    if (assetBox) {
+    const assetEl = document.getElementById("assetLockPreview");
+    if (assetEl) {
       const a = getFlowAssets();
-      assetBox.innerHTML =
-        '<div class="logo-pill">↖️ Kiri Atas: <strong>Logo SDA</strong><br><span class="asset-code">' + escapeHtml(a.sda) + '</span></div>' +
-        '<div class="logo-pill">↗️ Kanan Atas: <strong>Logo PU</strong><br><span class="asset-code">' + escapeHtml(a.pu) + '</span></div>' +
-        '<div class="logo-pill">↙️ Kiri Bawah: <strong>Box Medsos</strong><br><span class="asset-code">Otomatis Teks</span></div>' +
-        '<div class="logo-pill">↘️ Kanan Bawah: <strong>Panel Putih</strong><br><span class="asset-code">' + escapeHtml(a.berakhlak) + '</span></div>';
+      assetEl.innerHTML =
+        '<div class="logo-pill">↖️ Kiri Atas: <strong>' + escapeHtml(a.sda) + '</strong></div>' +
+        '<div class="logo-pill">↗️ Kanan Atas: <strong>' + escapeHtml(a.pu) + '</strong></div>' +
+        '<div class="logo-pill">↙️ Kiri Bawah: <strong>Box Medsos</strong></div>' +
+        '<div class="logo-pill">↘️ Kanan Bawah: <strong>Panel Putih + ' + escapeHtml(a.berakhlak) + '</strong></div>';
     }
   }
 
@@ -643,7 +601,7 @@ window.DPUB_APP = (function() {
       november: 10, nov: 10, nop: 10,
       desember: 11, des: 11
     };
-    const m = String(text || "").match(/(?:(Senin|Selasa|Rabu|Kamis|Jumat|Jum'at|Sabtu|Minggu)\s*,?\s*)?(\d{1,2})\s+(Januari|Jan|Februari|Feb|Peb|Maret|Mar|April|Apr|Mei|Juni|Jun|Juli|Jul|Agustus|Ags|Agu|September|Sep|Sept|Oktober|Okt|November|Nov|Nop|Desember|Des)\.?\s+(\d{4})/i);
+    const m = text.match(/(?:(Senin|Selasa|Rabu|Kamis|Jumat|Jum.?at|Sabtu|Minggu)\s*,?\s*)?(\d{1,2})\s+(Januari|Jan|Februari|Feb|Peb|Maret|Mar|April|Apr|Mei|Juni|Jun|Juli|Jul|Agustus|Ags|Agu|September|Sep|Sept|Oktober|Okt|November|Nov|Nop|Desember|Des)\.?\s+(\d{4})/i);
     if (m) {
       const d = Number(m[2]);
       const bIdx = bulanMap[m[3].toLowerCase()];
@@ -655,7 +613,7 @@ window.DPUB_APP = (function() {
         isoDate: y + "-" + String(bIdx + 1).padStart(2, "0") + "-" + String(d).padStart(2, "0")
       };
     }
-    const ms = String(text || "").match(/\b(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})\b/);
+    const ms = text.match(/\b(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})\b/);
     if (ms) {
       const d = Number(ms[1]);
       const bIdx = Number(ms[2]) - 1;
@@ -745,4 +703,502 @@ window.DPUB_APP = (function() {
         MASTER[kat] = grouped[kat];
       }
     });
-    try { localStorage.setItem(MASTER_CACHE_KEY, JSON.stringify(MASTER));
+    try { localStorage.setItem(MASTER_CACHE_KEY, JSON.stringify(MASTER)); } catch (e) {}
+    rebuildSharedControls();
+  }
+
+  function getLocalHistory() {
+    if (!currentConfig || !currentConfig.historyKey) return [];
+    try { return JSON.parse(localStorage.getItem(currentConfig.historyKey)) || []; } catch (e) { return []; }
+  }
+
+  function saveLocalHistory(list) {
+    if (!currentConfig || !currentConfig.historyKey) return;
+    try { localStorage.setItem(currentConfig.historyKey, JSON.stringify(list)); } catch (e) {}
+  }
+
+  function computeSignature(rec) {
+    return [rec.kategori, rec.tanggal, rec.unit, rec.judul, rec.isi, rec.prompt, rec.pic, rec.statusTayang].join("||");
+  }
+
+  async function saveRecord(notify) {
+    if (!currentConfig || !currentConfig.buildRecord) return;
+    const record = currentConfig.buildRecord();
+    const sig = computeSignature(record);
+
+    if (sig === lastSavedSignature) {
+      if (notify) showToast("Data ini sudah tersimpan di Spreadsheet!");
+      return "duplicate";
+    }
+
+    const localList = getLocalHistory();
+    localList.unshift(record);
+    if (localList.length > 40) localList.pop();
+    saveLocalHistory(localList);
+
+    const apiUrl = getApiUrl();
+    if (!apiUrl) {
+      lastSavedSignature = sig;
+      cachedRecords = localList;
+      renderArchive(cachedRecords);
+      if (notify) showToast("Tersimpan di memori HP");
+      return "local";
+    }
+
+    const btn1 = document.getElementById("btnSaveCopy");
+    if (btn1) btn1.disabled = true;
+
+    try {
+      const res = await fetch(apiUrl, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ action: "save", pin: getTeamPin(), data: record })
+      });
+      const json = await res.json();
+      if (json.status === "error" && String(json.message).includes("PIN")) {
+        try { localStorage.removeItem(PIN_SESSION_KEY); } catch (e) {}
+        ensurePinAccess(true);
+        showToast("PIN salah, silakan ulangi simpan.");
+        return "pin_error";
+      }
+      lastSavedSignature = sig;
+      if (notify) showToast("Tersimpan ke Google Sheets Tim!");
+      await fetchCloudData();
+      return "cloud";
+    } catch (err) {
+      cachedRecords = localList;
+      renderArchive(cachedRecords);
+      if (notify) showToast("Tersimpan lokal (cek koneksi internet)");
+      return "error";
+    } finally {
+      if (btn1) btn1.disabled = false;
+    }
+  }
+
+  async function saveAndCopyPrompt() {
+    const promptEl = document.getElementById("outputPrompt");
+    if (!promptEl) return;
+    copyRawString(promptEl.textContent, "Prompt disalin & mengecek Spreadsheet...");
+    const status = await saveRecord(false);
+    if (status === "duplicate") {
+      showToast("Prompt disalin (sudah tersimpan sebelumnya)");
+    } else if (status === "cloud") {
+      showToast("Tersimpan ke Spreadsheet & Prompt disalin!");
+    }
+  }
+
+  async function fetchCloudData() {
+    if (!currentConfig) return;
+    const apiUrl = getApiUrl();
+    const statusEl = document.getElementById("syncStatusText");
+
+    if (!apiUrl) {
+      if (statusEl) statusEl.textContent = "🟡 Mode Lokal HP (URL Spreadsheet belum diatur)";
+      cachedRecords = getLocalHistory();
+      renderArchive(cachedRecords);
+      return;
+    }
+
+    if (statusEl) statusEl.textContent = "⏳ Sinkronisasi Master Data & Arsip...";
+    try {
+      const katParam = currentConfig.kategori || "ALL";
+      const res = await fetch(apiUrl + "?kategori=" + encodeURIComponent(katParam));
+      const json = await res.json();
+      if (json.status === "ok") {
+        if (json.pinRequired) ensurePinAccess(true);
+        if (Array.isArray(json.master) && json.master.length > 0) {
+          applyMasterRows(json.master);
+          if (currentConfig.onGenerate) currentConfig.onGenerate();
+        }
+        cachedRecords = Array.isArray(json.data) ? json.data : [];
+        if (statusEl) statusEl.textContent = "🟢 Terhubung (Master Data & Arsip Aktif)";
+        if (currentConfig.onRecordsLoaded) {
+          currentConfig.onRecordsLoaded(cachedRecords);
+        } else {
+          renderArchive(cachedRecords);
+        }
+      } else {
+        throw new Error("Respons tidak valid");
+      }
+    } catch (err) {
+      if (statusEl) statusEl.textContent = "⚠️ Gagal memuat Spreadsheet (menampilkan arsip HP)";
+      cachedRecords = getLocalHistory();
+      if (currentConfig.onRecordsLoaded) {
+        currentConfig.onRecordsLoaded(cachedRecords);
+      } else {
+        renderArchive(cachedRecords);
+      }
+    }
+  }
+
+  async function cycleRecordStatus(id) {
+    const item = cachedRecords.find(function(x) { return String(x.id) === String(id); });
+    if (!item) return;
+    const statuses = getMasterList("STATUS_TAYANG").map(function(s) { return s.nama; });
+    const currIdx = statuses.indexOf(item.statusTayang);
+    const nextStatus = statuses[(currIdx + 1) % statuses.length];
+    item.statusTayang = nextStatus;
+
+    if (currentConfig && currentConfig.onRecordsLoaded) {
+      currentConfig.onRecordsLoaded(cachedRecords);
+    } else {
+      renderArchive(cachedRecords);
+    }
+
+    const apiUrl = getApiUrl();
+    if (apiUrl) {
+      try {
+        await fetch(apiUrl, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ action: "updateStatus", pin: getTeamPin(), id: String(id), statusTayang: nextStatus })
+        });
+        showToast("Status diubah ke: " + nextStatus);
+      } catch (e) {
+        showToast("Gagal memperbarui status ke server");
+      }
+    }
+  }
+
+  async function editRecordLinks(id) {
+    const item = cachedRecords.find(function(x) { return String(x.id) === String(id); });
+    if (!item) return;
+    const newDesign = window.prompt(
+      "Tempel Link Hasil Gambar / Google Drive (kosongkan jika belum ada):",
+      item.linkDesain || ""
+    );
+    if (newDesign === null) return;
+
+    const newPost = window.prompt(
+      "Tempel Link Postingan Instagram / TikTok (kosongkan jika belum tayang):",
+      item.linkTayang || ""
+    );
+    if (newPost === null) return;
+
+    item.linkDesain = newDesign.trim();
+    item.linkTayang = newPost.trim();
+    if (item.linkTayang && !String(item.statusTayang).toLowerCase().includes("publikasi")) {
+      item.statusTayang = resolveSelectName("STATUS_TAYANG", "Sudah dipublikasikan");
+    }
+
+    if (currentConfig && currentConfig.onRecordsLoaded) {
+      currentConfig.onRecordsLoaded(cachedRecords);
+    } else {
+      renderArchive(cachedRecords);
+    }
+
+    const apiUrl = getApiUrl();
+    if (apiUrl) {
+      try {
+        await fetch(apiUrl, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            action: "updateLinks",
+            pin: getTeamPin(),
+            id: String(id),
+            linkDesain: item.linkDesain,
+            linkTayang: item.linkTayang
+          })
+        });
+        if (item.linkTayang) {
+          await fetch(apiUrl, {
+            method: "POST",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify({
+              action: "updateStatus",
+              pin: getTeamPin(),
+              id: String(id),
+              statusTayang: item.statusTayang
+            })
+          });
+        }
+        showToast("Tautan desain & tayang disimpan!");
+      } catch (e) {
+        showToast("Gagal menyimpan tautan ke server");
+      }
+    }
+  }
+
+  function loadHistoryItem(id) {
+    const item = cachedRecords.find(function(x) { return String(x.id) === String(id); });
+    if (!item || !currentConfig) return;
+    try {
+      const parsedState = item.state || (item.stateJson ? JSON.parse(item.stateJson) : null);
+      if (parsedState && currentConfig.applyState) {
+        currentConfig.applyState(parsedState);
+      } else if (currentConfig.applyFallbackRecord) {
+        currentConfig.applyFallbackRecord(item);
+      }
+      if (currentConfig.onGenerate) currentConfig.onGenerate();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      showToast("Data dimuat ke formulir!");
+    } catch (e) {
+      showToast("Gagal memuat data.");
+    }
+  }
+
+  function copyHistoryField(id, field) {
+    const item = cachedRecords.find(function(x) { return String(x.id) === String(id); });
+    if (!item) return;
+    const text = field === "prompt" ? item.prompt : item.caption;
+    const msg = field === "prompt" ? "Prompt dari arsip disalin!" : "Caption dari arsip disalin!";
+    copyRawString(text, msg);
+  }
+
+  async function deleteHistoryItem(id) {
+    const item = cachedRecords.find(function(x) { return String(x.id) === String(id); });
+    const detailInfo = item
+      ? ("\n\n• Judul: " + (item.judul || "-") + "\n• Tanggal: " + (item.tanggal || "-"))
+      : "";
+    const confirmed = window.confirm(
+      "Yakin ingin menghapus data arsip ini dari Google Sheets?" +
+      detailInfo +
+      "\n\nData yang dihapus tidak dapat dikembalikan."
+    );
+    if (!confirmed) return;
+
+    cachedRecords = cachedRecords.filter(function(x) { return String(x.id) !== String(id); });
+    saveLocalHistory(getLocalHistory().filter(function(x) { return String(x.id) !== String(id); }));
+
+    if (currentConfig && currentConfig.onRecordsLoaded) {
+      currentConfig.onRecordsLoaded(cachedRecords);
+    } else {
+      renderArchive(cachedRecords);
+    }
+
+    const apiUrl = getApiUrl();
+    if (apiUrl) {
+      try {
+        await fetch(apiUrl, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ action: "delete", pin: getTeamPin(), id: String(id) })
+        });
+        showToast("Data dihapus dari Google Sheets");
+      } catch (e) {
+        showToast("Dihapus dari tampilan lokal");
+      }
+    } else {
+      showToast("Item riwayat dihapus");
+    }
+  }
+
+  function loadMoreArchive() {
+    visibleArchiveLimit += ARCHIVE_STEP;
+    if (currentConfig && currentConfig.onRecordsLoaded) {
+      currentConfig.onRecordsLoaded(cachedRecords);
+    } else {
+      renderArchive(cachedRecords);
+    }
+  }
+
+  function showAllArchive() {
+    visibleArchiveLimit = cachedRecords.length || ARCHIVE_STEP;
+    if (currentConfig && currentConfig.onRecordsLoaded) {
+      currentConfig.onRecordsLoaded(cachedRecords);
+    } else {
+      renderArchive(cachedRecords);
+    }
+  }
+
+  function collapseArchive() {
+    visibleArchiveLimit = ARCHIVE_STEP;
+    if (currentConfig && currentConfig.onRecordsLoaded) {
+      currentConfig.onRecordsLoaded(cachedRecords);
+    } else {
+      renderArchive(cachedRecords);
+    }
+  }
+
+  function escapeHtml(str) {
+    return String(str || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function renderArchive(list, opts) {
+    const options = opts || {};
+    const totalCount = Array.isArray(list) ? list.length : 0;
+    const visibleList = totalCount > 0 ? list.slice(0, visibleArchiveLimit) : [];
+    const countEl = document.getElementById("historyCount");
+    const container = document.getElementById("historyContainer");
+    if (!container) return;
+
+    if (countEl) {
+      countEl.textContent = totalCount > visibleList.length
+        ? "1–" + visibleList.length + " dari " + totalCount
+        : totalCount + " Data";
+    }
+
+    if (visibleList.length === 0) {
+      container.innerHTML = '<div class="history-empty">Belum ada data pada filter / kategori ini.</div>';
+      return;
+    }
+
+    const controls = [];
+    if (totalCount > visibleList.length) {
+      const remaining = totalCount - visibleList.length;
+      const nextBatch = Math.min(ARCHIVE_STEP, remaining);
+      const nextStart = visibleList.length + 1;
+      const nextEnd = visibleList.length + nextBatch;
+      controls.push(
+        '<div class="btn-row-2" style="margin-top:0;">' +
+          '<button type="button" class="btn btn-more" onclick="DPUB_APP.loadMoreArchive()">📂 Data ke-' + nextStart + '–' + nextEnd + ' (+' + nextBatch + ')</button>' +
+          '<button type="button" class="btn btn-more-all" onclick="DPUB_APP.showAllArchive()">📋 Semua (' + totalCount + ')</button>' +
+        '</div>'
+      );
+    }
+
+    if (visibleList.length > ARCHIVE_STEP) {
+      controls.push(
+        '<button type="button" class="btn btn-more-all" onclick="DPUB_APP.collapseArchive()">⬆️ Ringkas ke 10 Data Terbaru</button>'
+      );
+    }
+
+    if (totalCount > ARCHIVE_STEP) {
+      controls.push(
+        '<div class="archive-foot">Menampilkan <strong>' + visibleList.length + '</strong> dari <strong>' + totalCount + '</strong> arsip tersimpan.</div>'
+      );
+    }
+
+    const controlsHtml = controls.length > 0 ? '<div class="archive-controls">' + controls.join("") + '</div>' : "";
+    const unitNoun = (currentConfig && currentConfig.itemNoun) ? currentConfig.itemNoun : "poin";
+    const isDashboard = Boolean(options.isDashboard);
+
+    container.innerHTML = '<div class="history-list">' + visibleList.map(function(item) {
+      const lineCount = item.locCount || (item.isi ? item.isi.split(/\r?\n/).filter(Boolean).length : 0);
+      const statusText = item.statusTayang || "Siap Posting";
+      const isDone = statusText.toLowerCase().includes("publikasi") || statusText.toLowerCase().includes("tayang");
+      const safeId = escapeHtml(item.id);
+
+      let catTag = "";
+      if (isDashboard && item.kategori) {
+        const cls = item.kategori === "Ucapan" ? "cat-ucapan" : (item.kategori === "Informatif" ? "cat-info" : "");
+        catTag = '<span class="cat-badge ' + cls + '">' + escapeHtml(item.kategori) + '</span>';
+      }
+
+      const linksHtml = (item.linkDesain || item.linkTayang)
+        ? '<div class="link-badges">' +
+            (item.linkDesain ? '<a class="link-tag" href="' + escapeHtml(item.linkDesain) + '" target="_blank" rel="noopener">🎨 File Desain</a>' : '') +
+            (item.linkTayang ? '<a class="link-tag ig" href="' + escapeHtml(item.linkTayang) + '" target="_blank" rel="noopener">📱 Postingan Tayang</a>' : '') +
+          '</div>'
+        : "";
+
+      const firstBtn = isDashboard
+        ? '<button type="button" class="h-btn h-btn-link" onclick="DPUB_APP.editRecordLinks(\'' + safeId + '\')">🔗 Link</button>'
+        : '<button type="button" class="h-btn h-btn-load" onclick="DPUB_APP.loadHistoryItem(\'' + safeId + '\')">✏️ Muat</button>';
+
+      return (
+        '<div class="history-item">' +
+          '<div class="history-top-row">' +
+            '<div class="history-meta">' + catTag + escapeHtml(item.tanggal) + ' • ' + escapeHtml(item.unit) + '</div>' +
+            '<button type="button" class="status-pill ' + (isDone ? 'done' : '') + '" style="border:none;cursor:pointer;" onclick="DPUB_APP.cycleRecordStatus(\'' + safeId + '\')" title="Ketuk untuk ganti status">' + escapeHtml(statusText) + '</button>' +
+          '</div>' +
+          '<div class="history-title">' + escapeHtml(item.judul) + '</div>' +
+          '<div class="history-sub">' + lineCount + ' ' + unitNoun + ' • PIC: <strong>' + escapeHtml(item.pic || 'Tim Sosmed') + '</strong> • ' + escapeHtml(item.savedAt) + '</div>' +
+          linksHtml +
+          '<div class="history-actions">' +
+            firstBtn +
+            '<button type="button" class="h-btn" onclick="DPUB_APP.copyHistoryField(\'' + safeId + '\', \'prompt\')">📋 Prompt</button>' +
+            '<button type="button" class="h-btn" onclick="DPUB_APP.copyHistoryField(\'' + safeId + '\', \'caption\')">💬 Caption</button>' +
+            '<button type="button" class="h-btn h-btn-del" style="margin-left:4px;" onclick="DPUB_APP.deleteHistoryItem(\'' + safeId + '\')">🗑️</button>' +
+          '</div>' +
+        '</div>'
+      );
+    }).join("") + '</div>' + controlsHtml;
+  }
+
+  function copyText(elementId, successMsg) {
+    const el = document.getElementById(elementId);
+    if (el) copyRawString(el.textContent, successMsg);
+  }
+
+  function copyRawString(text, successMsg) {
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(text)
+        .then(function() { showToast(successMsg); })
+        .catch(function() { fallbackCopy(text, successMsg); });
+    } else {
+      fallbackCopy(text, successMsg);
+    }
+  }
+
+  function fallbackCopy(text, successMsg) {
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    ta.style.position = "fixed";
+    ta.style.left = "-9999px";
+    document.body.appendChild(ta);
+    ta.focus();
+    ta.select();
+    try {
+      document.execCommand("copy");
+      showToast(successMsg);
+    } catch (err) {
+      showToast("Gagal menyalin otomatis, silakan salin manual.");
+    }
+    document.body.removeChild(ta);
+  }
+
+  function showToast(msg) {
+    const toast = document.getElementById("toast");
+    if (!toast) return;
+    toast.textContent = "✅ " + msg;
+    toast.classList.add("show");
+    setTimeout(function() { toast.classList.remove("show"); }, 2400);
+  }
+
+  function initPage(config) {
+    currentConfig = config;
+    loadMasterCache();
+    rebuildSharedControls();
+    const loaded = loadDraft();
+    if (!loaded) {
+      setTodayDate();
+      if (config.onInitDefault) config.onInitDefault();
+    }
+    if (config.onGenerate) config.onGenerate();
+    fetchCloudData();
+  }
+
+  return {
+    initPage: initPage,
+    getMasterList: getMasterList,
+    findMasterItem: findMasterItem,
+    resolveSelectName: resolveSelectName,
+    getGlobalDefault: getGlobalDefault,
+    getFlowAssets: getFlowAssets,
+    getThreeLogosRuleEN: getThreeLogosRuleEN,
+    getCharacterIdentityLockEN: getCharacterIdentityLockEN,
+    getCameraVariationEN: getCameraVariationEN,
+    analyzeScheduleDensity: analyzeScheduleDensity,
+    getMedsosConfig: getMedsosConfig,
+    getMedsosInstructionEN: getMedsosInstructionEN,
+    buildVideoPromptEN: buildVideoPromptEN,
+    updateAllOutputs: updateAllOutputs,
+    formatTanggalIndo: formatTanggalIndo,
+    parseDateIndoSmart: parseDateIndoSmart,
+    syncDateFromPicker: syncDateFromPicker,
+    setTodayDate: setTodayDate,
+    parseLines: parseLines,
+    saveDraft: saveDraft,
+    saveRecord: saveRecord,
+    saveAndCopyPrompt: saveAndCopyPrompt,
+    fetchCloudData: fetchCloudData,
+    cycleRecordStatus: cycleRecordStatus,
+    editRecordLinks: editRecordLinks,
+    loadHistoryItem: loadHistoryItem,
+    copyHistoryField: copyHistoryField,
+    deleteHistoryItem: deleteHistoryItem,
+    renderArchive: renderArchive,
+    loadMoreArchive: loadMoreArchive,
+    showAllArchive: showAllArchive,
+    collapseArchive: collapseArchive,
+    copyText: copyText,
+    copyRawString: copyRawString,
+    showToast: showToast
+  };
+})();
