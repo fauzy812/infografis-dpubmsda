@@ -89,7 +89,10 @@
       </div>
 
       <div class="field">
-        <label for="daftarLokasi">Daftar Lokasi Kegiatan (1 baris = 1 titik lokasi)</label>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;">
+          <label for="daftarLokasi" style="margin-bottom:0;">Daftar Lokasi Kegiatan (1 baris = 1 titik lokasi)</label>
+          <button type="button" class="btn btn-wa-clear" style="width:auto;padding:5px 10px;font-size:11.5px;border-radius:8px;" onclick="clearDaftarLokasi()">🧹 Bersihkan</button>
+        </div>
         <textarea id="daftarLokasi" placeholder="Ketik atau tempel daftar lokasi di sini..." oninput="generateAll()">Saluran Kedunguling Desa Kedungpeluk Kecamatan Candi
 Saluran Anak Afvour Bahgepuk Desa Gagangpanjang Kecamatan Tanggulangin
 Saluran Anak Afvour Ketapang Desa Wunut Kecamatan Porong</textarea>
@@ -265,6 +268,16 @@ Saluran Anak Afvour Ketapang Desa Wunut Kecamatan Porong</textarea>
       document.getElementById("waBatchContainer").innerHTML = "";
     }
 
+    function clearDaftarLokasi() {
+      const el = document.getElementById("daftarLokasi");
+      if (el) {
+        el.value = "";
+        el.focus();
+      }
+      generateAll();
+      DPUB_APP.showToast("Daftar lokasi dibersihkan");
+    }
+
     function detectPresetNameByText(text) {
       const presets = DPUB_APP.getMasterList("PRESET_ILUSTRASI");
       const checkText = String(text || "").toLowerCase();
@@ -277,6 +290,37 @@ Saluran Anak Afvour Ketapang Desa Wunut Kecamatan Porong</textarea>
       else if (checkText.includes("jembatan")) targetIdx = 5;
       else if (checkText.includes("pompa") || checkText.includes("rumpom")) targetIdx = 6;
       return presets[targetIdx] ? presets[targetIdx].nama : (presets[0] ? presets[0].nama : "");
+    }
+
+    function detectUnitNameByTitle(titleText) {
+      const units = DPUB_APP.getMasterList("UNIT_BIDANG");
+      const tLow = String(titleText || "").toLowerCase();
+      const directMatch = units.find(function(u) {
+        return tLow.includes(u.nama.toLowerCase());
+      });
+      if (directMatch) return directMatch.nama;
+      if (tLow.includes("pasu kota") || tLow.includes("wilayah kota") || tLow.includes("drainase")) {
+        return DPUB_APP.resolveSelectName("UNIT_BIDANG", "Bidang Ketahanan Drainase");
+      }
+      if (tLow.includes("jalan") || tLow.includes("jembatan") || tLow.includes("overlay")) {
+        return DPUB_APP.resolveSelectName("UNIT_BIDANG", "Bidang Jalan dan Jembatan");
+      }
+      if (tLow.includes("alat berat") || tLow.includes("irigasi") || tLow.includes("sda")) {
+        return DPUB_APP.resolveSelectName("UNIT_BIDANG", "Bidang Ketersediaan Sumber Daya Air");
+      }
+      return "";
+    }
+
+    function handleJudulChipSelected(selectedTitle) {
+      const matchedPreset = detectPresetNameByText(selectedTitle);
+      if (matchedPreset) {
+        document.getElementById("presetIlustrasi").value = matchedPreset;
+      }
+      const matchedUnit = detectUnitNameByTitle(selectedTitle);
+      if (matchedUnit) {
+        document.getElementById("unitBidang").value = matchedUnit;
+      }
+      DPUB_APP.showToast("Preset ilustrasi & unit disesuaikan dengan judul!");
     }
 
     function suggestTitleForUnit(unitName, rawContext) {
@@ -317,13 +361,19 @@ Saluran Anak Afvour Ketapang Desa Wunut Kecamatan Porong</textarea>
           return;
         }
 
-        let matchedUnitObj = units.find(function(u) {
+        const isNumberedLine = /^(\d+[\.\)\-:]\s+|[\-\•\*]\s+)/.test(cleanLine);
+        const hasAdminAreaWord = /\b(desa|ds\.|kecamatan|kec\.|kelurahan|kel\.|jalan|jl\.)\b/i.test(cleanLine);
+        let matchedUnitObj = isNumberedLine ? null : units.find(function(u) {
           const uLow = u.nama.toLowerCase();
           const cLow = cleanLine.toLowerCase();
-          return (cLow === uLow || cLow.startsWith(uLow) || cLow.includes(uLow + ":") || cLow.includes("bidang : " + uLow) || cLow.includes("unit : " + uLow));
+          return (
+            cLow === uLow ||
+            cLow.startsWith(uLow) ||
+            (cLow.includes(uLow) && cleanLine.length < 75 && !hasAdminAreaWord)
+          );
         });
 
-        const isPasuKotaHeader = /\bpasu\s+kota\b/i.test(cleanLine) && cleanLine.length < 65 && !/^\d+[\.\)]/.test(cleanLine);
+        const isPasuKotaHeader = /\bpasu\s+kota\b/i.test(cleanLine) && cleanLine.length < 75 && !isNumberedLine;
         if (!matchedUnitObj && isPasuKotaHeader) {
           matchedUnitObj = { nama: "Bidang Ketahanan Drainase", customJudul: "Jadwal Satgas Afvour Wilayah Kota (Pasu Kota)" };
         }
@@ -347,7 +397,7 @@ Saluran Anak Afvour Ketapang Desa Wunut Kecamatan Porong</textarea>
             if (currentSec) currentSec.judul = globalJudul;
             return;
           }
-          if (/^jadwal\b/i.test(cleanLine) && !/^\d+[\.\)]/.test(cleanLine)) {
+          if (/^jadwal\b/i.test(cleanLine) && !isNumberedLine) {
             globalJudul = toSmartTitleCase(cleanLine);
             if (currentSec) currentSec.judul = globalJudul;
             return;
@@ -357,10 +407,9 @@ Saluran Anak Afvour Ketapang Desa Wunut Kecamatan Porong</textarea>
         if (/^(assalamualaikum|waalaikumsalam|salam|izin\s+melaporkan|berikut\s+|terima\s+kasih|hormat\s+kami|#|http)/i.test(cleanLine)) return;
         if (/^(hari|tanggal|hari\/tanggal|bidang|unit|uptd|lokasi|titik\s+lokasi)\s*[:\-]?\s*$/i.test(cleanLine)) return;
 
-        const isNumberedOrBulleted = /^(\d+[\.\)\-:]\s+|[\-\•\*]\s+)/.test(cleanLine);
         const hasLocationKeyword = /(saluran|afvour|afvoer|kali\s+|sungai|desa\s+|ds\.|kecamatan|kec\.|kelurahan|kel\.|dusun|dsn\.|jalan\s+|jl\.|ruas\s+|overlay|pemeliharaan|rumpom|kantor\s+uptd)/i.test(cleanLine);
 
-        if (isNumberedOrBulleted || (hasLocationKeyword && !/^jadwal\b/i.test(cleanLine))) {
+        if (isNumberedLine || (hasLocationKeyword && !/^jadwal\b/i.test(cleanLine))) {
           const locRaw = cleanLine.replace(/^(\d+[\.\)\-:]\s*|[\-\•\*]\s*)/, "").trim();
           const locFixed = DPUB_APP.normalizeSidoarjoText(locRaw);
           if (locFixed.length > 3) {
@@ -481,20 +530,22 @@ Saluran Anak Afvour Ketapang Desa Wunut Kecamatan Porong</textarea>
 
     function shuffleFreshLook() {
       const templates = DPUB_APP.getMasterList("TEMPLATE_POSTER");
-      const styles = DPUB_APP.getMasterList("GAYA_VISUAL");
       const cams = DPUB_APP.getMasterList("CAMERA_VARIATIONS").filter(function(c) { return c.en1 !== "AUTO"; });
 
       if (templates.length > 0) {
-        document.getElementById("templatePoster").value = templates[Math.floor(Math.random() * templates.length)].nama;
-      }
-      if (styles.length > 0) {
-        document.getElementById("gayaVisual").value = styles[Math.floor(Math.random() * styles.length)].nama;
+        const prevTpl = document.getElementById("templatePoster").value;
+        const otherTpls = templates.filter(function(t) { return t.nama !== prevTpl; });
+        const poolTpl = otherTpls.length > 0 ? otherTpls : templates;
+        document.getElementById("templatePoster").value = poolTpl[Math.floor(Math.random() * poolTpl.length)].nama;
       }
       if (cams.length > 0) {
-        document.getElementById("cameraVariation").value = cams[Math.floor(Math.random() * cams.length)].nama;
+        const prevCam = document.getElementById("cameraVariation").value;
+        const otherCams = cams.filter(function(c) { return c.nama !== prevCam; });
+        const poolCam = otherCams.length > 0 ? otherCams : cams;
+        document.getElementById("cameraVariation").value = poolCam[Math.floor(Math.random() * poolCam.length)].nama;
       }
       generateAll();
-      DPUB_APP.showToast("Kombinasi gaya & sudut pandang segar diterapkan!");
+      DPUB_APP.showToast("Variasi sudut pandang & template poster diacak!");
     }
 
     function generateAll() {
@@ -516,7 +567,7 @@ Saluran Anak Afvour Ketapang Desa Wunut Kecamatan Porong</textarea>
       const locations = DPUB_APP.parseLines(document.getElementById("daftarLokasi").value);
       const finalLocations = locations.length > 0 ? locations : ["Saluran Kedunguling Desa Kedungpeluk Kecamatan Candi"];
 
-      const density = DPUB_APP.analyzeScheduleDensity(finalLocations);
+      const density = DPUB_APP.analyzeScheduleDensity(locations);
       const badgeEl = document.getElementById("densityBadge");
       if (badgeEl) {
         badgeEl.textContent = density.badgeText;
@@ -664,6 +715,7 @@ Saluran Anak Afvour Ketapang Desa Wunut Kecamatan Porong</textarea>
         rasioGlobalKey: "RASIO_JADWAL",
         statusTayang: "Siap Posting"
       },
+      onJudulSelect: handleJudulChipSelected,
       onGenerate: generateAll,
       getState: getFormState,
       applyState: applyFormState,
