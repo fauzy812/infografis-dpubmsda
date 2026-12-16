@@ -431,6 +431,13 @@ window.DPUB_APP = (function() {
   function analyzeScheduleDensity(locations) {
     const count = locations.length;
     const totalChars = locations.join(" ").length;
+    if (count === 0) {
+      return {
+        level: "warn",
+        badgeText: "📝 Kosong (0 lokasi): Ketik atau tempel daftar titik lokasi kegiatan.",
+        panelRuleEN: "STANDARD SPACIOUS SCHEDULE LAYOUT (1 location): Display the numbered item in 1 spacious vertical column with thin horizontal divider lines and bold dark-navy typography for effortless readability."
+      };
+    }
     if (count >= 9 || totalChars > 420) {
       return {
         level: "alert",
@@ -603,6 +610,9 @@ window.DPUB_APP = (function() {
       populateChips(currentConfig.judulChipsId, currentConfig.judulMasterKat, function(val) {
         const jInput = document.getElementById("judulUtama");
         if (jInput) jInput.value = val;
+        if (currentConfig.onJudulSelect) {
+          currentConfig.onJudulSelect(val);
+        }
         if (currentConfig.onGenerate) currentConfig.onGenerate();
       });
     }
