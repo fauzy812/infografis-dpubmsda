@@ -341,7 +341,7 @@ window.DPUB_APP = (function() {
   function getApiUrl() {
     if (window.APP_CONFIG && window.APP_CONFIG.SPREADSHEET_API_URL) {
       const u = String(window.APP_CONFIG.SPREADSHEET_API_URL).trim();
-      if (u.startsWith("[https://script.google.com/](https://script.google.com/)")) return u;
+      if (u.startsWith("https://script.google.com/")) return u;
     }
     return "";
   }
