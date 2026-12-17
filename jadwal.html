@@ -20,7 +20,6 @@
 
   <main class="container">
 
-    <!-- EDIT MODE BAR -->
     <div class="edit-mode-bar" id="editModeBar">
       <div>✏️ <strong>Mode Edit Arsip:</strong> <span id="editModeTitle"></span></div>
       <div class="edit-mode-actions">
@@ -30,7 +29,6 @@
       </div>
     </div>
 
-    <!-- TEMPEL CEPAT WHATSAPP (1 UNIT MAUPUN MULTI-UPTD BATCH) -->
     <section class="card card-wa">
       <div class="card-header">
         <div class="card-header-left">
@@ -48,7 +46,6 @@
       </div>
     </section>
 
-    <!-- ZONA 1: DATA JADWAL HARIAN -->
     <section class="card">
       <div class="card-header">
         <div class="card-header-left">
@@ -69,7 +66,7 @@
       <div class="field">
         <label for="tanggalText">Hari &amp; Tanggal Kegiatan (Header Panel)</label>
         <div class="date-input-group">
-          <input type="text" id="tanggalText" placeholder="Contoh: Rabu, 16 Desember 2026" oninput="generateAll()" />
+          <input type="text" id="tanggalText" placeholder="Contoh: Kamis, 17 Desember 2026" oninput="generateAll()" />
           <div class="date-btn-wrap" title="Pilih lewat kalender">
             📅
             <input type="date" id="tanggalPicker" onchange="DPUB_APP.syncDateFromPicker()" />
@@ -112,7 +109,6 @@ Saluran Anak Afvour Ketapang Desa Wunut Kecamatan Porong</textarea>
       </div>
     </section>
 
-    <!-- ZONA 2: PENGATURAN VISUAL & VARIASI HARIAN -->
     <section class="card">
       <div class="card-header">
         <div class="card-header-left">
@@ -168,7 +164,6 @@ Saluran Anak Afvour Ketapang Desa Wunut Kecamatan Porong</textarea>
       </div>
     </section>
 
-    <!-- ZONA 3: OUTPUT PROMPT GOOGLE FLOW (GAMBAR & VIDEO) -->
     <section class="card">
       <div class="card-header">
         <div class="card-header-left">
@@ -198,7 +193,6 @@ Saluran Anak Afvour Ketapang Desa Wunut Kecamatan Porong</textarea>
       </div>
     </section>
 
-    <!-- ZONA 4: OUTPUT CAPTION INSTAGRAM & BROADCAST WA -->
     <section class="card">
       <div class="card-header">
         <div class="card-header-left">
@@ -226,7 +220,6 @@ Saluran Anak Afvour Ketapang Desa Wunut Kecamatan Porong</textarea>
       </div>
     </section>
 
-    <!-- ZONA 5: ARSIP SPREADSHEET TIM -->
     <section class="card">
       <div class="card-header">
         <div class="card-header-left">
@@ -550,7 +543,7 @@ Saluran Anak Afvour Ketapang Desa Wunut Kecamatan Porong</textarea>
 
     function generateAll() {
       const unit = document.getElementById("unitBidang").value;
-      const tanggal = document.getElementById("tanggalText").value.trim() || "Rabu, 16 Desember 2026";
+      const tanggal = document.getElementById("tanggalText").value.trim() || "Kamis, 17 Desember 2026";
       const judul = document.getElementById("judulUtama").value.trim() || "Jadwal Satgas Alat Berat";
       const detail = document.getElementById("detailIlustrasi").value.trim();
 
@@ -576,20 +569,16 @@ Saluran Anak Afvour Ketapang Desa Wunut Kecamatan Porong</textarea>
 
       const numberedInline = finalLocations.map(function(loc, i) { return (i + 1) + ") " + loc; }).join("; ");
       const numberedLines = finalLocations.map(function(loc, i) { return (i + 1) + ". " + loc; }).join("\n");
-      const bgScene = preset.en1 + ". Camera & lighting direction: " + cameraEN + (detail ? ". Additional scene detail: " + detail : "");
+      const bgScene = preset.en1 + ". Camera & lighting: " + cameraEN + (detail ? ". Extra detail: " + detail : "");
 
       const promptText = [
-        "[ROLE]: Act as an Expert Civic Infographic & Operational Poster Illustrator specializing in vibrant, high-readability daily fieldwork schedule posters with dynamic WordArt headers and clean central information panels.",
-        "[FORMAT & ASPECT RATIO]: " + rasio.en1,
-        "[VISUAL STYLE & PALETTE]: " + gaya.en1 + ", color palette: bright vibrant blue, clean white, and energetic yellow accents",
+        "[ROLE]: Civic schedule poster illustrator.",
+        "[FORMAT]: " + rasio.en1,
+        "[ART STYLE]: " + gaya.en1,
         DPUB_APP.getThreeLogosRuleEN(),
         DPUB_APP.getCharacterIdentityLockEN(),
-        "[LAYOUT BLUEPRINT]: Strict vertical poster layout with 4 clear zones: (1) TOP HEADER: Compact equal-sized top-left " + assets.sda + " and top-right " + assets.pu + " framing a large eye-catching 2-line 3D WordArt title in the upper center with dynamic burst accents on left/right, paired with a bold colored ribbon banner directly underneath for the division subtitle. (2) UPPER-MIDDLE BACKGROUND: Full-bleed lively fieldwork action illustration filling the scene naturally behind the panels. (3) CENTER-BOTTOM MAIN FOCAL POINT (POV): A large, prominent centered rounded rectangular schedule card designed for maximum text readability (exact card colors, border, date pill, and number badge colors MUST strictly follow the [CENTER FOCAL POINT] panel style instructions below). (4) BOTTOM EDGE: Bottom-left social media box balanced horizontally with a clean solid pure-white rounded panel in the bottom-right corner holding " + assets.berakhlak + ", finished with clean dynamic curved graphic waves along the bottom edge.",
-        '[TOP HEADER - WORDART TITLE]: Render Indonesian title "' + judul + '" using style: ' + template.en1 + '. Underneath on a ribbon banner, display subtitle: "' + unit + '". Keep the top-left and top-right corners uncluttered with small equal-sized badges for ' + assets.sda + " and " + assets.pu + ".",
-        "[BACKGROUND ILLUSTRATION]: " + bgScene,
-        '[CENTER FOCAL POINT (POV) - BRIGHT SCHEDULE PANEL]: Make this centered schedule card the unmistakable visual focal point (POV). Panel style & colors: ' + template.en2 + ". " + density.panelRuleEN + ' Top pill date header displaying: "' + tanggal + '". Inside, neatly list all numbered locations: ' + numberedInline + ".",
-        "[SOCIAL MEDIA BOX - BOTTOM LEFT]: " + medsosInstruction,
-        "[TYPOGRAPHY & QUALITY GUARDRAILS]: Render all Indonesian text verbatim with 100% accurate spelling (especially village/district names), crisp high-contrast legibility, zero gibberish/garbled letters, zero random watermarks or extra unrequested logos."
+        "[ZONES (~100% HEIGHT)]: (1) TOP (~20%): " + assets.sda + " top-left & " + assets.pu + " top-right with 2-line title \"" + judul + "\" (" + template.en1 + ") and ribbon subtitle \"" + unit + "\". (2) SCENE (~32%): " + bgScene + ". (3) SCHEDULE CARD (~40%): Centered focal panel (" + template.en2 + "; " + density.panelRuleEN + ') with date pill "' + tanggal + '" and items: ' + numberedInline + ". (4) FOOTER (~8%): " + medsosInstruction + " Bottom-right white box with " + assets.berakhlak + " on the same baseline.",
+        "[TEXT & QUALITY LOCK]: Exact Indonesian spelling verbatim (villages/districts), crisp contrast, zero gibberish, zero extra logos or watermarks."
       ].join("\n");
 
       const videoPromptText = DPUB_APP.buildVideoPromptEN({
