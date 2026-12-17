@@ -20,7 +20,6 @@
 
   <main class="container">
 
-    <!-- EDIT MODE BAR -->
     <div class="edit-mode-bar" id="editModeBar">
       <div>✏️ <strong>Mode Edit Arsip:</strong> <span id="editModeTitle"></span></div>
       <div class="edit-mode-actions">
@@ -30,7 +29,6 @@
       </div>
     </div>
 
-    <!-- ZONA 1: DATA KONTEN INFORMATIF -->
     <section class="card">
       <div class="card-header">
         <div class="card-header-left">
@@ -85,7 +83,7 @@ Pantau status permohonan secara real-time lewat nomor tiket</textarea>
       <div class="field">
         <label for="tanggalText">Hari &amp; Tanggal Tayang</label>
         <div class="date-input-group">
-          <input type="text" id="tanggalText" placeholder="Contoh: Selasa, 15 Desember 2026" oninput="generateAll()" />
+          <input type="text" id="tanggalText" placeholder="Contoh: Kamis, 17 Desember 2026" oninput="generateAll()" />
           <div class="date-btn-wrap" title="Pilih lewat kalender">
             📅
             <input type="date" id="tanggalPicker" onchange="DPUB_APP.syncDateFromPicker()" />
@@ -114,7 +112,6 @@ Pantau status permohonan secara real-time lewat nomor tiket</textarea>
       </div>
     </section>
 
-    <!-- ZONA 2: FOTO KEPALA DINAS, LAYOUT INFOGRAFIS & GAYA VISUAL -->
     <section class="card">
       <div class="card-header">
         <div class="card-header-left">
@@ -137,7 +134,7 @@ Pantau status permohonan secara real-time lewat nomor tiket</textarea>
         </div>
         <div class="field">
           <label for="namaKadis">Nama &amp; Gelar Kepala Dinas</label>
-          <input type="text" id="namaKadis" placeholder="Contoh: Dwi Eko Saptono, S.T., M.M." oninput="generateAll()" />
+          <input type="text" id="namaKadis" placeholder="Contoh: M. Makhmud, S.H., M.M." oninput="generateAll()" />
         </div>
         <div class="field">
           <label for="jabatanKadis">Jabatan di Pita Nama</label>
@@ -197,7 +194,6 @@ Pantau status permohonan secara real-time lewat nomor tiket</textarea>
       </div>
     </section>
 
-    <!-- ZONA 3: OUTPUT PROMPT GOOGLE FLOW -->
     <section class="card">
       <div class="card-header">
         <div class="card-header-left">
@@ -227,7 +223,6 @@ Pantau status permohonan secara real-time lewat nomor tiket</textarea>
       </div>
     </section>
 
-    <!-- ZONA 4: OUTPUT CAPTION INSTAGRAM & BROADCAST WA -->
     <section class="card">
       <div class="card-header">
         <div class="card-header-left">
@@ -255,7 +250,6 @@ Pantau status permohonan secara real-time lewat nomor tiket</textarea>
       </div>
     </section>
 
-    <!-- ZONA 5: ARSIP SPREADSHEET TIM -->
     <section class="card">
       <div class="card-header">
         <div class="card-header-left">
@@ -380,7 +374,7 @@ Pantau status permohonan secara real-time lewat nomor tiket</textarea>
       const badge = document.getElementById("badgeKategori").value.trim() || "INFO & EDUKASI PUBLIK";
       const judul = document.getElementById("judulUtama").value.trim() || "3 Langkah Mudah Mengajukan Layanan Online";
       const subJudul = document.getElementById("subJudul").value.trim();
-      const tanggal = document.getElementById("tanggalText").value.trim() || "Selasa, 15 Desember 2026";
+      const tanggal = document.getElementById("tanggalText").value.trim() || "Kamis, 17 Desember 2026";
       const tampilTanggal = document.getElementById("tampilTanggal").value;
       const opsiKadis = document.getElementById("opsiFotoKadis").value;
       const namaKadis = document.getElementById("namaKadis").value.trim();
@@ -406,45 +400,29 @@ Pantau status permohonan secara real-time lewat nomor tiket</textarea>
       const numberedLines = finalPoints.map(function(pt, i) { return (i + 1) + ". " + pt; }).join("\n");
 
       const visualSupport = latar
-        ? "Supporting background & editorial illustration: " + latar
-        : "Supporting clean civic spot illustrations matching each point over a bright uncluttered background";
+        ? latar
+        : "Clean civic spot illustrations matching each point over an uncluttered background";
 
       const isWithKadis = (opsiKadis === "dengan_foto");
 
-      const outfitInstructionEN = bajuKadis
-        ? 'OUTFIT / WARDROBE CHANGE INSTRUCTION: Replace the clothing/outfit of ' + assets.kadis + ' so they are wearing: "' + bajuKadis + '", tailored neatly and naturally in waist-up portrait pose, while keeping their exact face, facial features, skin tone, and identity 100% consistent with ' + assets.kadis + "."
-        : "Keep their dignified formal civic attire consistent with " + assets.kadis + " in a neat waist-up portrait pose.";
+      const outfitEN = bajuKadis
+        ? 'Replace outfit of ' + assets.kadis + ' with: "' + bajuKadis + '"; keep face 100% consistent with ' + assets.kadis + "."
+        : "Keep original attire consistent with " + assets.kadis + ".";
 
-      const brandingRuleEN = isWithKadis
-        ? "[BRANDING, 3 LOGOS & HEAD OF DEPARTMENT ASSET RULE (FLOW ASSET BANK)]: Reference all 4 saved assets (" + assets.sda + ", " + assets.pu + ", " + assets.berakhlak + ", and " + assets.kadis + ") accurately and preserve their exact original shapes, colors, emblems, lettering, and facial likeness without distortion: (1) TOP-LEFT CORNER: Place " + assets.sda + " at a compact, modest, and proportional badge size; (2) TOP-RIGHT CORNER: Place " + assets.pu + " at the EXACT SAME compact height and visual scale as " + assets.sda + " so both top logos look balanced and never oversized; (3) BOTTOM-RIGHT CORNER: Place " + assets.berakhlak + " inside a clean, solid pure-white rounded rectangular badge panel with subtle soft shadow, aligned horizontally with the bottom-left social media box; (4) RIGHT / LOWER-RIGHT PORTRAIT SUBJECT: Seamlessly integrate " + assets.kadis + " (Head of Department portrait) standing neatly on the lower-right side above the white BerAKHLAK logo panel. " + outfitInstructionEN + ' Accompany the portrait with a clean official nameplate pill displaying "' + (namaKadis || "Kepala Dinas PUBMSDA") + '" and subtitle "' + jabatanKadis + '".'
-        : DPUB_APP.getThreeLogosRuleEN();
+      const portraitClause = isWithKadis
+        ? " RIGHT PORTRAIT: Place " + assets.kadis + " waist-up neatly on the lower-right above the white BerAKHLAK box (" + outfitEN + '). Nameplate: "' + (namaKadis || "Kepala Dinas PUBMSDA") + '" — "' + jabatanKadis + '".'
+        : "";
 
-      const layoutBlueprintEN = isWithKadis
-        ? "[LAYOUT BLUEPRINT (INFOGRAPHIC + HEAD OF DEPARTMENT PORTRAIT)]: Structured civic explainer poster with 4 clear zones: (1) TOP HEADER: Compact equal-sized top-left " + assets.sda + " and top-right " + assets.pu + " framing the upper-center category ribbon \"" + badge + "\" (" + unit + "), large eye-catching headline" + (subJudul ? ", and clean subtitle bar" : "") + (tampilTanggal === "tampilkan" ? ', plus a small date tag "' + tanggal + '"' : "") + ". (2) SUPPORTING ILLUSTRATION: " + visualSupport + ". (3) LEFT-TO-CENTER INFOGRAPHIC CARDS + RIGHT PORTRAIT ZONE: Arrange the information points using layout structure: " + layoutObj.en1 + " (card styling: " + template.en2 + ") on the left-to-center zone with generous breathing room so zero text overlaps " + assets.kadis + " positioned cleanly on the right side. (4) BOTTOM EDGE: Bottom-left social media box balanced horizontally with the clean solid pure-white rounded panel in the bottom-right corner holding " + assets.berakhlak + ", finished with dynamic curved graphic waves along the bottom edge."
-        : "[LAYOUT BLUEPRINT (MODULAR CIVIC INFOGRAPHIC)]: Structured civic explainer poster with 4 clear zones: (1) TOP HEADER: Compact equal-sized top-left " + assets.sda + " and top-right " + assets.pu + " framing the upper-center category ribbon \"" + badge + "\" (" + unit + "), large eye-catching headline" + (subJudul ? ", and clean subtitle bar" : "") + (tampilTanggal === "tampilkan" ? ', plus a small date tag "' + tanggal + '"' : "") + ". (2) SUPPORTING ILLUSTRATION: " + visualSupport + ". (3) CENTER MAIN FOCAL POINT (POV): Arrange the information points using layout structure: " + layoutObj.en1 + " with high-contrast card styling: " + template.en2 + ". (4) BOTTOM EDGE: Bottom-left social media box balanced horizontally with a clean solid pure-white rounded panel in the bottom-right corner holding " + assets.berakhlak + ", finished with dynamic curved graphic waves along the bottom edge.";
-
-      const textParts = [
-        'Category Ribbon: "' + badge + '"',
-        'Unit Subtitle: "' + unit + '"',
-        'Main Headline: "' + judul + '"'
-      ];
-      if (subJudul) textParts.push('Subtitle / Intro Line: "' + subJudul + '"');
-      if (tampilTanggal === "tampilkan") textParts.push('Date Tag: "' + tanggal + '"');
-      textParts.push("Infographic Points: " + numberedInline);
-      if (isWithKadis && namaKadis) {
-        textParts.push('Portrait Nameplate Badge: "' + namaKadis + '" — "' + jabatanKadis + '"');
-      }
+      const subLine = subJudul ? ' Subtitle: "' + subJudul + '".' : "";
+      const dateLine = (tampilTanggal === "tampilkan") ? ' Date tag: "' + tanggal + '".' : "";
 
       const promptText = [
-        "[ROLE]: Act as a Senior Civic Infographic and Information Architect specializing in transforming public services, policies, data, and tips into crystal-clear visual explainers.",
-        "[FORMAT & ASPECT RATIO]: " + rasio.en1,
-        "[VISUAL STYLE & PALETTE]: " + gaya.en1 + ", color palette: bright vibrant blue, clean white, and energetic yellow accents",
-        brandingRuleEN,
-        layoutBlueprintEN,
-        '[TOP HEADER - HEADLINE STYLE]: Render Indonesian headline "' + judul + '" using typography style: ' + template.en1 + ". Keep top-left and top-right corners uncluttered with small equal-sized badges for " + assets.sda + " and " + assets.pu + ".",
-        "[TEXT CONTENT - INDONESIAN (RENDER VERBATIM)]: " + textParts.join(". ") + ".",
-        "[SOCIAL MEDIA BOX - BOTTOM LEFT]: " + medsosInstruction,
-        "[TYPOGRAPHY & QUALITY GUARDRAILS]: Render all Indonesian text verbatim with 100% accurate spelling, crisp high-contrast legibility, zero gibberish/garbled letters, zero random watermarks or extra unrequested logos."
+        "[ROLE]: Civic infographic & information architect.",
+        "[FORMAT]: " + rasio.en1,
+        "[ART STYLE]: " + gaya.en1,
+        DPUB_APP.getThreeLogosRuleEN(),
+        "[ZONES (~100% HEIGHT)]: (1) TOP (~20%): " + assets.sda + " top-left & " + assets.pu + ' top-right with ribbon "' + badge + '" (' + unit + '), headline "' + judul + '" (' + template.en1 + ")." + subLine + dateLine + " (2) SCENE (~24%): " + visualSupport + ". (3) INFOGRAPHIC CARDS (~48%): " + layoutObj.en1 + " (" + template.en2 + ") with points: " + numberedInline + "." + portraitClause + " (4) FOOTER (~8%): " + medsosInstruction + " Bottom-right white box with " + assets.berakhlak + " on the same baseline.",
+        "[TEXT & QUALITY LOCK]: Exact Indonesian spelling verbatim, crisp contrast, zero gibberish, zero extra logos or watermarks."
       ].join("\n");
 
       const videoPromptText = DPUB_APP.buildVideoPromptEN({
