@@ -1,5 +1,5 @@
 window.DPUB_APP = (function() {
-  const MASTER_CACHE_KEY = "dpubmsda_master_cache_v7";
+  const MASTER_CACHE_KEY = "dpubmsda_master_cache_v8";
   const RECORDS_CACHE_PREFIX = "dpubmsda_records_cache_v1_";
   const PIN_SESSION_KEY = "dpubmsda_team_pin_v1";
   const ARCHIVE_STEP = 10;
@@ -11,7 +11,6 @@ window.DPUB_APP = (function() {
   let editingRecordId = null;
   let deferredInstallPrompt = null;
 
-  // Kamus Wilayah Kabupaten Sidoarjo (18 Kecamatan & Koreksi Typo Umum)
   const SIDOARJO_KECAMATAN = [
     "Sidoarjo", "Buduran", "Candi", "Porong", "Krembung", "Tulangan",
     "Tanggulangin", "Jabon", "Krian", "Balongbendo", "Wonoayu", "Tarik",
@@ -295,9 +294,9 @@ window.DPUB_APP = (function() {
       { nama: "2:3 (Poster Vertikal / Pinterest / X-Banner)", en1: "vertical 2:3 aspect ratio, tall vertical display poster layout" }
     ],
     FORMAT_MEDSOS: [
-      { nama: "Box 4 Baris (Vertikal Kiri Bawah)", en1: 'Display a compact vertical rounded box at the bottom-left corner titled "Media Sosial Kami :" with a bold blue header and yellow accent strokes, stacking all {MEDSOS_COUNT} social media accounts neatly in 1 vertical column ({MEDSOS_COUNT} stacked rows from top to bottom), leaving ample clear breathing room on the bottom-right side for the white BerAKHLAK logo panel. Display official icons and exact handles — {MEDSOS_LIST}.' },
-      { nama: "Box 2 Baris (Grid 2x2 Kiri Bawah)", en1: 'Display a compact rounded box at the bottom-left corner titled "Media Sosial Kami :" with a clean border, arranging the {MEDSOS_COUNT} social media accounts in a neat 2x2 grid, keeping the bottom-right corner completely free for the white BerAKHLAK logo panel. Exact handles — {MEDSOS_LIST}.' },
-      { nama: "Tidak Tampilkan", en1: "Omit the social media box completely, keeping only clean dynamic curved graphic waves on the bottom-left while placing the white BerAKHLAK logo panel cleanly in the bottom-right corner." }
+      { nama: "Box 4 Baris (Vertikal Kiri Bawah)", en1: 'BOTTOM-LEFT ZONE (~8% height, left 58% width): Compact rounded box titled "Media Sosial Kami :" stacking all {MEDSOS_COUNT} social accounts in 1 clean vertical column ({MEDSOS_LIST}) with crisp icons.' },
+      { nama: "Box 2 Baris (Grid 2x2 Kiri Bawah)", en1: 'BOTTOM-LEFT ZONE (~8% height, left 58% width): Compact rounded box titled "Media Sosial Kami :" arranging the {MEDSOS_COUNT} social accounts in a neat 2x2 grid ({MEDSOS_LIST}) with crisp icons.' },
+      { nama: "Tidak Tampilkan", en1: "BOTTOM-LEFT ZONE (~8% height, left 58% width): Clean curved wave accent only (no social media box), keeping the bottom-right white BerAKHLAK panel aligned on the same baseline." }
     ],
     DATA_MEDSOS: [
       { nama: "Instagram", en1: "@dpubmsda_sidoarjo", en2: "IG" },
@@ -342,7 +341,7 @@ window.DPUB_APP = (function() {
   function getApiUrl() {
     if (window.APP_CONFIG && window.APP_CONFIG.SPREADSHEET_API_URL) {
       const u = String(window.APP_CONFIG.SPREADSHEET_API_URL).trim();
-      if (u.startsWith("https://script.google.com/")) return u;
+      if (u.startsWith("[https://script.google.com/](https://script.google.com/)")) return u;
     }
     return "";
   }
@@ -403,11 +402,17 @@ window.DPUB_APP = (function() {
 
   function getThreeLogosRuleEN() {
     const a = getFlowAssets();
-    return "[BRANDING & 3 LOGOS RULE (FLOW ASSET BANK)]: Reference the saved brand assets (" + a.sda + ", " + a.pu + ", " + a.berakhlak + ") accurately and preserve their exact original shapes, colors, emblems, and lettering without distortion: (1) TOP-LEFT CORNER: Place " + a.sda + " (Logo Sumber Daya Air) at a compact, modest, and proportional badge size; (2) TOP-RIGHT CORNER: Place " + a.pu + " (Logo Pekerjaan Umum) at the EXACT SAME compact height and visual scale as " + a.sda + " so both top logos look balanced, neat, and never oversized; (3) BOTTOM-RIGHT CORNER: Place " + a.berakhlak + " (Logo BerAKHLAK) inside a clean, solid pure-white rounded rectangular badge panel with subtle soft shadow, aligned horizontally with the bottom-left social media box. Maintain clean safe margins around all 3 logos so no text, banners, or illustrations overlap them.";
+    return [
+      "[STRICT LOGO POSITION & SIZE LOCK]:",
+      "- TOP-LEFT (" + a.sda + "): Small fixed badge (~6–7% canvas width), placed cleanly in the top-left margin; never oversized or overlapping title text.",
+      "- TOP-RIGHT (" + a.pu + "): IDENTICAL pixel height and visual scale to " + a.sda + ", placed cleanly in the top-right margin aligned horizontally with " + a.sda + ".",
+      "- BOTTOM-RIGHT (" + a.berakhlak + "): Placed inside a crisp solid pure-white rounded badge box (~24–28% canvas width, ~7–8% height) at the bottom-right corner, aligned horizontally on the exact same baseline as the bottom-left social box.",
+      "- Preserve exact original shapes, colors, and emblems of " + a.sda + ", " + a.pu + ", and " + a.berakhlak + " without warping."
+    ].join("\n");
   }
 
   function getCharacterIdentityLockEN() {
-    return '[CHARACTER IDENTITY LOCK]: All field personnel MUST wear the standardized DPUBMSDA Sidoarjo uniform — bright yellow long-sleeve reflective work shirt/vest with royal-blue accents and crisp bold text "Satgas DPUBMSDA" printed clearly on the back, paired with a yellow safety helmet and neat work trousers.';
+    return '[CHARACTER IDENTITY LOCK]: Field personnel wear a bright yellow long-sleeve reflective uniform with royal-blue trim, bold "Satgas DPUBMSDA" text on the back, and a yellow safety helmet.';
   }
 
   function getCameraVariationEN(selectedName, tanggalText) {
@@ -435,27 +440,27 @@ window.DPUB_APP = (function() {
       return {
         level: "warn",
         badgeText: "📝 Kosong (0 lokasi): Ketik atau tempel daftar titik lokasi kegiatan.",
-        panelRuleEN: "STANDARD SPACIOUS SCHEDULE LAYOUT (1 location): Display the numbered item in 1 spacious vertical column with thin horizontal divider lines and bold dark-navy typography for effortless readability."
+        panelRuleEN: "1-column spacious card layout with clean horizontal dividers and bold dark-navy text."
       };
     }
     if (count >= 9 || totalChars > 420) {
       return {
         level: "alert",
         badgeText: "⚠️ Padat (" + count + " lokasi / " + totalChars + " huruf): Otomatis memakai tata letak 2 Kolom Rapat. Disarankan pecah menjadi 2 slide Carousel IG agar tetap terbaca jelas di HP.",
-        panelRuleEN: "HIGH-DENSITY TWO-COLUMN SCHEDULE LAYOUT (" + count + " locations): Arrange the numbered items in a clean, balanced 2-column grid inside the central card (items 1–" + Math.ceil(count / 2) + " in the left column, remaining items in the right column) with compact vertical spacing and crisp bold dark-navy typography so every village and district name remains 100% legible without truncation."
+        panelRuleEN: "2-column compact card layout (items 1–" + Math.ceil(count / 2) + " left, rest right) with tight row spacing and crisp legible dark-navy text."
       };
     }
     if (count >= 6 || totalChars > 260) {
       return {
         level: "warn",
         badgeText: "📐 Sedang (" + count + " lokasi): Otomatis beralih ke jarak baris rapat presisi (Compact Single-Column).",
-        panelRuleEN: "COMPACT SINGLE-COLUMN SCHEDULE LAYOUT (" + count + " locations): Stack all " + count + " numbered items cleanly in 1 vertical column with compact vertical padding, thin horizontal divider lines, and crisp bold dark-navy typography so all rows fit comfortably inside the card with generous margins."
+        panelRuleEN: "1-column compact card layout with tight vertical padding, thin dividers, and crisp legible dark-navy text."
       };
     }
     return {
       level: "ok",
       badgeText: "✅ Ideal (" + count + " lokasi): Tata letak kartu standar lega & sangat mudah dibaca.",
-      panelRuleEN: "STANDARD SPACIOUS SCHEDULE LAYOUT (" + count + " locations): Display all " + count + " numbered items in 1 spacious vertical column with thin horizontal divider lines and bold dark-navy typography for effortless readability."
+      panelRuleEN: "1-column spacious card layout with thin horizontal dividers and bold dark-navy text."
     };
   }
 
@@ -505,11 +510,7 @@ window.DPUB_APP = (function() {
     const cfg = getMedsosConfig();
     return medsos.en1
       .replace(/\{MEDSOS_COUNT\}/g, String(cfg.accountCount))
-      .replace(/\{MEDSOS_LIST\}/g, cfg.promptList)
-      .replace(/all 4 social media accounts/g, "all " + cfg.accountCount + " social media accounts")
-      .replace(/\(4 stacked rows from top to bottom\)/g, "(" + cfg.accountCount + " stacked rows from top to bottom)")
-      .replace(/the 4 social media accounts/g, "the " + cfg.accountCount + " social media accounts")
-      .replace(/Instagram:\s*@dpubmsda_sidoarjo,\s*TikTok:\s*@dpubmsda_sidoarjo,\s*Facebook:\s*dpubmsda\.sidoarjo,\s*WhatsApp:\s*0821-4134-0670/g, cfg.promptList);
+      .replace(/\{MEDSOS_LIST\}/g, cfg.promptList);
   }
 
   function buildVideoPromptEN(opts) {
