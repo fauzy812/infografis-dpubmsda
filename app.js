@@ -1,5 +1,5 @@
 window.DPUB_APP = (function() {
-  const MASTER_CACHE_KEY = "dpubmsda_master_cache_v8";
+  const MASTER_CACHE_KEY = "dpubmsda_master_cache_v9";
   const RECORDS_CACHE_PREFIX = "dpubmsda_records_cache_v1_";
   const PIN_SESSION_KEY = "dpubmsda_team_pin_v1";
   const ARCHIVE_STEP = 10;
@@ -374,7 +374,8 @@ window.DPUB_APP = (function() {
     if (!list.length) return { nama: "", en1: "", en2: "" };
     if (valOrIndex !== undefined && valOrIndex !== null) {
       const str = String(valOrIndex).trim();
-      const byName = list.find(function(x) { return x.nama === str; });
+      const key = normalizeMatchKey(str);
+      const byName = list.find(function(x) { return normalizeMatchKey(x.nama) === key; });
       if (byName) return byName;
       if (/^\d+$/.test(str) && list[Number(str)]) {
         return list[Number(str)];
@@ -552,6 +553,10 @@ window.DPUB_APP = (function() {
     }
   }
 
+  function normalizeMatchKey(val) {
+    return String(val || "").replace(/\s+/g, " ").trim().toLowerCase();
+  }
+
   function populateSelectByName(id, kat, preferredName) {
     const el = document.getElementById(id);
     if (!el) return;
@@ -564,10 +569,14 @@ window.DPUB_APP = (function() {
       opt.textContent = item.nama;
       el.appendChild(opt);
     });
-    if (prevVal && list.some(function(x) { return x.nama === prevVal; })) {
-      el.value = prevVal;
-    } else if (preferredName && list.some(function(x) { return x.nama === preferredName; })) {
-      el.value = preferredName;
+    const prevKey = normalizeMatchKey(prevVal);
+    const prefKey = normalizeMatchKey(preferredName);
+    const matchedPrev = prevKey ? list.find(function(x) { return normalizeMatchKey(x.nama) === prevKey; }) : null;
+    const matchedPref = prefKey ? list.find(function(x) { return normalizeMatchKey(x.nama) === prefKey; }) : null;
+    if (matchedPrev) {
+      el.value = matchedPrev.nama;
+    } else if (matchedPref) {
+      el.value = matchedPref.nama;
     }
   }
 
@@ -883,8 +892,12 @@ window.DPUB_APP = (function() {
         MASTER[kat] = grouped[kat];
       }
     });
+    const snapshotState = (currentConfig && currentConfig.getState) ? currentConfig.getState() : null;
     try { localStorage.setItem(MASTER_CACHE_KEY, JSON.stringify(MASTER)); } catch (e) {}
     rebuildSharedControls();
+    if (snapshotState && currentConfig && currentConfig.applyState) {
+      currentConfig.applyState(snapshotState);
+    }
     renderHolidayReminder();
   }
 
