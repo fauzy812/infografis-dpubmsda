@@ -66,7 +66,7 @@
       <div class="field">
         <label for="tanggalText">Hari &amp; Tanggal Kegiatan (Header Panel)</label>
         <div class="date-input-group">
-          <input type="text" id="tanggalText" placeholder="Contoh: Kamis, 17 Desember 2026" oninput="generateAll()" />
+          <input type="text" id="tanggalText" placeholder="Contoh: Sabtu, 19 Desember 2026" oninput="generateAll()" />
           <div class="date-btn-wrap" title="Pilih lewat kalender">
             📅
             <input type="date" id="tanggalPicker" onchange="DPUB_APP.syncDateFromPicker()" />
@@ -81,7 +81,7 @@
 
       <div class="field">
         <label for="judulUtama">Judul Utama (WordArt Atas)</label>
-        <input type="text" id="judulUtama" value="Jadwal Satgas Alat Berat" oninput="generateAll()" />
+        <input type="text" id="judulUtama" value="Jadwal Satgas Alat Berat" oninput="handleJudulInputChange()" />
         <div class="chip-wrap" id="judulChips"></div>
       </div>
 
@@ -131,7 +131,7 @@ Saluran Anak Afvour Ketapang Desa Wunut Kecamatan Porong</textarea>
 
       <div class="field">
         <label for="detailIlustrasi">Detail Tambahan Ilustrasi (Opsional / Kolom Bebas)</label>
-        <input type="text" id="detailIlustrasi" placeholder="Contoh: excavator kuning di tepi saluran irigasi pedesaan..." oninput="generateAll()" />
+        <input type="text" id="detailIlustrasi" placeholder="Contoh: pekerja membersihkan rumput di tepi saluran irigasi..." oninput="generateAll()" />
       </div>
 
       <div class="field">
@@ -274,31 +274,43 @@ Saluran Anak Afvour Ketapang Desa Wunut Kecamatan Porong</textarea>
     function detectPresetNameByText(text) {
       const presets = DPUB_APP.getMasterList("PRESET_ILUSTRASI");
       const checkText = String(text || "").toLowerCase();
+
       let targetIdx = 0;
-      if (checkText.includes("alat berat") || checkText.includes("excavator")) targetIdx = 0;
-      else if (checkText.includes("afvour") || checkText.includes("uptd") || checkText.includes("pasu kota")) targetIdx = 1;
-      else if (checkText.includes("drainase")) targetIdx = 2;
-      else if (checkText.includes("irigasi")) targetIdx = 3;
-      else if (checkText.includes("jalan") || checkText.includes("overlay")) targetIdx = 4;
-      else if (checkText.includes("jembatan")) targetIdx = 5;
-      else if (checkText.includes("pompa") || checkText.includes("rumpom")) targetIdx = 6;
+      if (/\b(afvour|afvoer|pasu kota|wilayah kota|uptd|potong rumput|sabit)\b/.test(checkText)) {
+        targetIdx = 1; // Tenaga Afvour (TANPA excavator)
+      } else if (/\b(alat berat|excavator|pengerukan|sedimen|normalisasi)\b/.test(checkText)) {
+        targetIdx = 0; // Alat Berat
+      } else if (/\b(drainase|got|selokan)\b/.test(checkText)) {
+        targetIdx = 2; // Drainase
+      } else if (/\b(irigasi|tersier|sekunder|saluran sda)\b/.test(checkText)) {
+        targetIdx = 3; // Irigasi / SDA
+      } else if (/\b(jalan|overlay|aspal|stamper|tambal|bahu jalan)\b/.test(checkText)) {
+        targetIdx = 4; // Jalan
+      } else if (/\b(jembatan|plengsengan|railing|abutment)\b/.test(checkText)) {
+        targetIdx = 5; // Jembatan
+      } else if (/\b(pompa|rumpom|rumah pompa|banjir)\b/.test(checkText)) {
+        targetIdx = 6; // Rumah Pompa
+      }
+
       return presets[targetIdx] ? presets[targetIdx].nama : (presets[0] ? presets[0].nama : "");
     }
 
     function detectUnitNameByTitle(titleText) {
       const units = DPUB_APP.getMasterList("UNIT_BIDANG");
-      const tLow = String(titleText || "").toLowerCase();
+      const tLow = String(titleText || "").toLowerCase().trim();
+
       const directMatch = units.find(function(u) {
-        return tLow.includes(u.nama.toLowerCase());
+        return tLow.includes(u.nama.toLowerCase().trim());
       });
       if (directMatch) return directMatch.nama;
-      if (tLow.includes("pasu kota") || tLow.includes("wilayah kota") || tLow.includes("drainase")) {
+
+      if (/\b(pasu kota|wilayah kota|drainase)\b/.test(tLow)) {
         return DPUB_APP.resolveSelectName("UNIT_BIDANG", "Bidang Ketahanan Drainase");
       }
-      if (tLow.includes("jalan") || tLow.includes("jembatan") || tLow.includes("overlay")) {
+      if (/\b(jalan|jembatan|overlay|aspal|plengsengan)\b/.test(tLow)) {
         return DPUB_APP.resolveSelectName("UNIT_BIDANG", "Bidang Jalan dan Jembatan");
       }
-      if (tLow.includes("alat berat") || tLow.includes("irigasi") || tLow.includes("sda")) {
+      if (/\b(alat berat|irigasi|sda|normalisasi|pengerukan)\b/.test(tLow)) {
         return DPUB_APP.resolveSelectName("UNIT_BIDANG", "Bidang Ketersediaan Sumber Daya Air");
       }
       return "";
@@ -313,7 +325,22 @@ Saluran Anak Afvour Ketapang Desa Wunut Kecamatan Porong</textarea>
       if (matchedUnit) {
         document.getElementById("unitBidang").value = matchedUnit;
       }
-      DPUB_APP.showToast("Preset ilustrasi & unit disesuaikan dengan judul!");
+      DPUB_APP.saveDraft();
+      generateAll();
+      DPUB_APP.showToast("Unit & preset disesuaikan dengan judul!");
+    }
+
+    function handleJudulInputChange() {
+      const title = document.getElementById("judulUtama").value;
+      const matchedPreset = detectPresetNameByText(title);
+      if (matchedPreset) {
+        document.getElementById("presetIlustrasi").value = matchedPreset;
+      }
+      const matchedUnit = detectUnitNameByTitle(title);
+      if (matchedUnit) {
+        document.getElementById("unitBidang").value = matchedUnit;
+      }
+      generateAll();
     }
 
     function suggestTitleForUnit(unitName, rawContext) {
@@ -543,7 +570,7 @@ Saluran Anak Afvour Ketapang Desa Wunut Kecamatan Porong</textarea>
 
     function generateAll() {
       const unit = document.getElementById("unitBidang").value;
-      const tanggal = document.getElementById("tanggalText").value.trim() || "Kamis, 17 Desember 2026";
+      const tanggal = document.getElementById("tanggalText").value.trim() || "Sabtu, 19 Desember 2026";
       const judul = document.getElementById("judulUtama").value.trim() || "Jadwal Satgas Alat Berat";
       const detail = document.getElementById("detailIlustrasi").value.trim();
 
@@ -571,6 +598,17 @@ Saluran Anak Afvour Ketapang Desa Wunut Kecamatan Porong</textarea>
       const numberedLines = finalLocations.map(function(loc, i) { return (i + 1) + ". " + loc; }).join("\n");
       const bgScene = preset.en1 + ". Camera & lighting: " + cameraEN + (detail ? ". Extra detail: " + detail : "");
 
+      const isAfvourOrManual = /\b(afvour|afvoer|pasu kota|uptd|drainase|irigasi|jalan|jembatan|pompa)\b/i.test(judul + " " + preset.nama);
+      const negativeList = [
+        'do NOT print the full agency name "Dinas Pekerjaan Umum Bina Marga dan Sumber Daya Air Kabupaten Sidoarjo" anywhere on the poster (display only the exact title and unit subtitle provided)',
+        'no extra unrequested logos',
+        'no watermarks',
+        'no garbled or misspelled Indonesian text'
+      ];
+      if (isAfvourOrManual) {
+        negativeList.unshift('NO excavator, NO backhoe, NO dump truck, NO bulldozer, NO heavy machinery (manual workers only with sickles, rakes, sacks, or brush cutters)');
+      }
+
       const promptText = [
         "[ROLE]: Civic schedule poster illustrator.",
         "[FORMAT]: " + rasio.en1,
@@ -578,7 +616,7 @@ Saluran Anak Afvour Ketapang Desa Wunut Kecamatan Porong</textarea>
         DPUB_APP.getThreeLogosRuleEN(),
         DPUB_APP.getCharacterIdentityLockEN(),
         "[ZONES (~100% HEIGHT)]: (1) TOP (~20%): " + assets.sda + " top-left & " + assets.pu + " top-right with 2-line title \"" + judul + "\" (" + template.en1 + ") and ribbon subtitle \"" + unit + "\". (2) SCENE (~32%): " + bgScene + ". (3) SCHEDULE CARD (~40%): Centered focal panel (" + template.en2 + "; " + density.panelRuleEN + ') with date pill "' + tanggal + '" and items: ' + numberedInline + ". (4) FOOTER (~8%): " + medsosInstruction + " Bottom-right white box with " + assets.berakhlak + " on the same baseline.",
-        "[TEXT & QUALITY LOCK]: Exact Indonesian spelling verbatim (villages/districts), crisp contrast, zero gibberish, zero extra logos or watermarks."
+        "[NEGATIVE / STRICT EXCLUSIONS]: " + negativeList.join("; ") + "."
       ].join("\n");
 
       const videoPromptText = DPUB_APP.buildVideoPromptEN({
