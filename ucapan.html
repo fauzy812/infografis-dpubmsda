@@ -11,7 +11,6 @@
   <script src="config.js"></script>
 </head>
 <body>
-
   <nav class="topbar">
     <a href="index.html" class="back-btn">‹ Dashboard</a>
     <div class="topbar-title">Ucapan Hari Besar</div>
@@ -19,194 +18,86 @@
   </nav>
 
   <main class="container">
-
-    <div class="edit-mode-bar" id="editModeBar">
+    <div class="edit-mode-bar" id="editModeBar" style="display:none;">
       <div>✏️ <strong>Mode Edit Arsip:</strong> <span id="editModeTitle"></span></div>
       <div class="edit-mode-actions">
-        <button type="button" class="btn btn-primary" style="padding:8px 10px;font-size:12px;" onclick="DPUB_APP.updateExistingRecord()">💾 Perbarui Data Ini</button>
-        <button type="button" class="btn btn-wa-clear" style="padding:8px 10px;font-size:12px;" onclick="DPUB_APP.clearEditMode()">✖</button>
+        <button type="button" class="h-btn" onclick="DPUB_APP.updateExistingRecord()">💾 Perbarui Data Ini</button>
+        <button type="button" class="h-btn" onclick="DPUB_APP.clearEditMode()">✖</button>
       </div>
     </div>
 
     <section class="card">
-      <div class="card-header">
-        <div class="card-header-left">
-          <div class="step-badge">1</div>
-          <div class="card-title">Data Ucapan Hari Besar</div>
-        </div>
-      </div>
-
-      <div class="master-note">
-        🗓️ Mendukung auto-isi dari pengingat <strong>KALENDER_2027</strong> (judul, nuansa, ide ilustrasi, kutipan/doa singkat, dan opsi Foto Kadis).
-      </div>
-
       <div class="field">
         <label for="unitBidang">Unit / Bidang / Instansi</label>
         <select id="unitBidang" onchange="generateAll()"></select>
       </div>
-
       <div class="field">
         <label for="tanggalText">Tanggal Peringatan</label>
-        <div class="date-input-group">
-          <input type="text" id="tanggalText" placeholder="Contoh: Minggu, 31 Januari 2027" oninput="generateAll()" />
-          <div class="date-btn-wrap" title="Pilih lewat kalender">
-            📅
-            <input type="date" id="tanggalPicker" onchange="DPUB_APP.syncDateFromPicker()" />
-          </div>
-        </div>
+        <input type="text" id="tanggalText" oninput="generateAll()" />
+        <input type="date" id="tanggalPicker" onchange="DPUB_APP.syncDateFromPicker()" />
       </div>
-
       <div class="field">
         <label for="judulUtama">Judul Ucapan</label>
-        <input type="text" id="judulUtama" placeholder="Contoh: Selamat Hari Jadi Kabupaten Sidoarjo ke-168" oninput="generateAll()" />
-        <div class="chip-wrap" id="judulChips"></div>
+        <input type="text" id="judulUtama" oninput="generateAll()" />
+        <div id="judulChips"></div>
       </div>
-
       <div class="field">
         <label for="isiUcapan">Kutipan / Doa / Pesan Ucapan Singkat</label>
-        <textarea id="isiUcapan" placeholder="Ketik kutipan, ucapan resmi, atau doa singkat..." oninput="generateAll()">Semoga Kabupaten Sidoarjo semakin maju, infrastruktur semakin mantap, dan pelayanan publik senantiasa membawa keberkahan.</textarea>
+        <textarea id="isiUcapan" oninput="generateAll()"></textarea>
       </div>
-
-      <div class="grid-2">
-        <div class="field">
-          <label for="tampilkanKadis">Tampilkan Foto Kadis (@Foto_Kadis)</label>
-          <select id="tampilkanKadis" onchange="generateAll()">
-            <option value="YA">YA (Sertakan @Foto_Kadis)</option>
-            <option value="TIDAK">TIDAK (Grafis Penuh)</option>
-          </select>
-        </div>
-        <div class="field">
-          <label for="statusTayang">Status Tayang</label>
-          <select id="statusTayang" onchange="DPUB_APP.saveDraft()"></select>
-        </div>
+      <div class="field">
+        <label for="tampilkanKadis">Tampilkan Foto Kadis (@Foto_Kadis)</label>
+        <select id="tampilkanKadis" onchange="generateAll()">
+          <option value="YA">YA (Sertakan @Foto_Kadis)</option>
+          <option value="TIDAK">TIDAK (Grafis Penuh)</option>
+        </select>
       </div>
-
+      <div class="field">
+        <label for="statusTayang">Status Tayang</label>
+        <select id="statusTayang" onchange="DPUB_APP.saveDraft()"></select>
+      </div>
       <div class="field">
         <label for="namaPic">Nama PIC / Pembuat</label>
         <input type="text" id="namaPic" value="Tim Sosmed" oninput="DPUB_APP.saveDraft()" />
-        <div class="chip-wrap" id="picChips"></div>
+        <div id="picChips"></div>
       </div>
     </section>
 
     <section class="card">
-      <div class="card-header">
-        <div class="card-header-left">
-          <div class="step-badge">2</div>
-          <div class="card-title">Nuansa &amp; Gaya Visual</div>
-        </div>
-      </div>
-
-      <div class="field">
-        <label for="nuansaUcapan">Nuansa Ucapan</label>
-        <select id="nuansaUcapan" onchange="generateAll()"></select>
-      </div>
-
-      <div class="field">
-        <label for="gayaVisual">Gaya Visual Ilustrasi</label>
-        <select id="gayaVisual" onchange="generateAll()"></select>
-      </div>
-
-      <div class="field">
-        <label for="rasioPlatform">Rasio &amp; Platform</label>
-        <select id="rasioPlatform" onchange="generateAll()"></select>
-      </div>
-
-      <div class="field">
-        <label for="detailIlustrasi">Momen Desain &amp; Ide Ilustrasi</label>
-        <textarea id="detailIlustrasi" placeholder="Ide ilustrasi atau elemen visual pendukung..." oninput="generateAll()"></textarea>
-      </div>
-
-      <div class="field">
-        <label for="formatMedsos">Format Box Media Sosial</label>
-        <select id="formatMedsos" onchange="generateAll()"></select>
-        <div class="medsos-preview" id="medsosLivePreview">Memuat akun medsos...</div>
-      </div>
-
-      <div class="field">
-        <label>Bank Aset Google Flow (Terkunci Otomatis)</label>
-        <div class="logo-lock-box">
-          <div class="logo-grid" id="assetLockPreview"></div>
-        </div>
-      </div>
+      <div class="field"><label for="nuansaUcapan">Nuansa Ucapan</label><select id="nuansaUcapan" onchange="generateAll()"></select></div>
+      <div class="field"><label for="gayaVisual">Gaya Visual</label><select id="gayaVisual" onchange="generateAll()"></select></div>
+      <div class="field"><label for="rasioPlatform">Rasio &amp; Platform</label><select id="rasioPlatform" onchange="generateAll()"></select></div>
+      <div class="field"><label for="detailIlustrasi">Momen Desain &amp; Ide Ilustrasi</label><textarea id="detailIlustrasi" oninput="generateAll()"></textarea></div>
+      <div class="field"><label for="formatMedsos">Format Box Media Sosial</label><select id="formatMedsos" onchange="generateAll()"></select><div id="medsosLivePreview"></div></div>
+      <div id="assetLockPreview"></div>
     </section>
 
     <section class="card">
-      <div class="card-header">
-        <div class="card-header-left">
-          <div class="step-badge">3</div>
-          <div class="card-title">Prompt Google Flow (Gambar &amp; Video Veo)</div>
-        </div>
-      </div>
-      <div class="output-box" id="outputPrompt"></div>
+      <div id="outputPrompt"></div>
       <div id="outputVideoPrompt" style="display:none;"></div>
-      <div class="btn-row">
-        <button type="button" class="btn btn-primary" id="btnSaveCopy" onclick="DPUB_APP.saveAndCopyPrompt()">
-          ☁️ Simpan Baru ke Spreadsheet &amp; Salin Prompt
-        </button>
-      </div>
-      <div class="btn-row-2">
-        <button type="button" class="btn btn-video" onclick="DPUB_APP.copyText('outputVideoPrompt', 'Prompt Video Veo disalin!')">
-          🎬 Salin Prompt Video
-        </button>
-        <a href="https://labs.google/fx/tools/flow" target="_blank" rel="noopener" class="btn btn-flow">
-          🚀 Buka Google Flow
-        </a>
-      </div>
-      <div class="btn-row">
-        <button type="button" class="btn btn-dark" onclick="DPUB_APP.copyText('outputPrompt', 'Prompt Gambar disalin (tanpa menyimpan)')">
-          📋 Salin Tanpa Simpan
-        </button>
-      </div>
+      <button type="button" id="btnSaveCopy" class="h-btn" onclick="DPUB_APP.saveAndCopyPrompt()">☁️ Simpan &amp; Salin Prompt</button>
+      <button type="button" class="h-btn" onclick="DPUB_APP.copyText('outputVideoPrompt', 'Prompt Video disalin!')">🎬 Salin Prompt Video</button>
+      <button type="button" class="h-btn" onclick="DPUB_APP.copyText('outputPrompt', 'Prompt Gambar disalin!')">📋 Salin Tanpa Simpan</button>
     </section>
 
     <section class="card">
-      <div class="card-header">
-        <div class="card-header-left">
-          <div class="step-badge">4</div>
-          <div class="card-title">Caption Instagram &amp; Broadcast WA</div>
-        </div>
-      </div>
-
-      <div class="field">
-        <label for="gayaCaption">Gaya Bahasa Caption</label>
-        <select id="gayaCaption" onchange="generateAll()"></select>
-      </div>
-
-      <div class="char-stat" id="charStat">✅ Aman (0/2.200 karakter)</div>
-      <div class="caption-box" id="outputCaption"></div>
+      <select id="gayaCaption" onchange="generateAll()"></select>
+      <div id="charStat"></div>
+      <div id="outputCaption"></div>
       <div id="outputWaBroadcast" style="display:none;"></div>
-
-      <div class="btn-row-2">
-        <button type="button" class="btn btn-success" onclick="DPUB_APP.copyText('outputCaption', 'Caption Instagram disalin!')">
-          📋 Salin Caption IG
-        </button>
-        <button type="button" class="btn btn-wa-out" onclick="DPUB_APP.copyText('outputWaBroadcast', 'Broadcast WA disalin!')">
-          📲 Salin Broadcast WA
-        </button>
-      </div>
+      <button type="button" class="h-btn" onclick="DPUB_APP.copyText('outputCaption', 'Caption IG disalin!')">📋 Salin Caption IG</button>
+      <button type="button" class="h-btn" onclick="DPUB_APP.copyText('outputWaBroadcast', 'Broadcast WA disalin!')">📲 Salin Broadcast WA</button>
     </section>
 
     <section class="card">
-      <div class="card-header">
-        <div class="card-header-left">
-          <div class="step-badge">5</div>
-          <div class="card-title">Arsip Ucapan Hari Besar</div>
-        </div>
-        <span class="history-count" id="historyCount">0 Data</span>
-      </div>
-
-      <div class="sync-bar">
-        <span id="syncStatusText">⏳ Menyinkronkan Master Data &amp; Arsip...</span>
-        <button type="button" class="sync-refresh" onclick="DPUB_APP.fetchCloudData()">🔄 Sync Master</button>
-      </div>
-
+      <div><strong>Arsip Ucapan Hari Besar</strong> <span id="historyCount">0 Data</span></div>
+      <div id="syncStatusText">⏳ Menyinkronkan...</div>
+      <button type="button" class="h-btn" onclick="DPUB_APP.fetchCloudData()">🔄 Sync Master</button>
       <div id="historyContainer"></div>
     </section>
-
   </main>
 
-  <div class="toast" id="toast">Tersalin!</div>
-
+  <div id="toast">Tersalin!</div>
   <script src="app.js"></script>
   <script>
     function applyUrlHolidayParams() {
@@ -216,18 +107,12 @@
       const ilustrasi = qs.get("ilustrasi");
       const kutipan = qs.get("kutipan");
       const kadis = qs.get("kadis");
-
       if (judul) document.getElementById("judulUtama").value = judul;
       if (nuansa) document.getElementById("nuansaUcapan").value = DPUB_APP.resolveSelectName("NUANSA_UCAPAN", nuansa);
       if (ilustrasi) document.getElementById("detailIlustrasi").value = ilustrasi;
       if (kutipan) document.getElementById("isiUcapan").value = kutipan;
-      if (kadis) {
-        const norm = String(kadis).toUpperCase().startsWith("T") ? "TIDAK" : "YA";
-        document.getElementById("tampilkanKadis").value = norm;
-      }
-      if (judul || nuansa || ilustrasi || kutipan || kadis) {
-        generateAll();
-      }
+      if (kadis) document.getElementById("tampilkanKadis").value = String(kadis).toUpperCase().startsWith("T") ? "TIDAK" : "YA";
+      if (judul || nuansa || ilustrasi || kutipan || kadis) generateAll();
     }
 
     function generateAll() {
@@ -237,7 +122,6 @@
       const isi = document.getElementById("isiUcapan").value.trim();
       const detail = document.getElementById("detailIlustrasi").value.trim();
       const showKadis = document.getElementById("tampilkanKadis").value === "YA";
-
       const nuansa = DPUB_APP.findMasterItem("NUANSA_UCAPAN", document.getElementById("nuansaUcapan").value);
       const gaya = DPUB_APP.findMasterItem("GAYA_VISUAL", document.getElementById("gayaVisual").value);
       const rasio = DPUB_APP.findMasterItem("RASIO_PLATFORM", document.getElementById("rasioPlatform").value);
@@ -245,62 +129,30 @@
       const medsosInstruction = DPUB_APP.getMedsosInstructionEN(document.getElementById("formatMedsos").value);
       const medsosCfg = DPUB_APP.getMedsosConfig();
       const assets = DPUB_APP.getFlowAssets();
-
       const kadisInstruction = showKadis
-        ? ("Include official head of agency portrait from " + assets.kadis + " cleanly framed without distorting facial identity.")
-        : "Full commemorative illustration without portrait/headshot of leadership.";
-
-      const sceneDesc = detail || "Festive commemorative civic scene celebrating Sidoarjo public works and community harmony.";
-      const negBlock = DPUB_APP.getNegativePromptEN ? DPUB_APP.getNegativePromptEN(false) : "no watermarks, no misspelled text";
+        ? ("Include official portrait from " + assets.kadis + " cleanly framed.")
+        : "Full commemorative illustration without portrait/headshot.";
+      const negBlock = DPUB_APP.getNegativePromptEN(false);
 
       const promptText = [
         "[ROLE]: Official civic greeting poster illustrator.",
         "[FORMAT]: " + rasio.en1,
         "[ART STYLE]: " + gaya.en1,
         DPUB_APP.getThreeLogosRuleEN(),
-        "[HEADER & NUANCE]: " + nuansa.en1 + ". Title: \"" + judul + "\" (" + tanggal + "), subtitle: \"" + unit + "\".",
-        "[SCENE & QUOTE CARD]: " + sceneDesc + ". " + kadisInstruction + " Card framing: " + nuansa.en2 + ". Quote/prayer text: \"" + isi + "\".",
-        "[FOOTER]: " + medsosInstruction + " Bottom-right white box with " + assets.berakhlak + " on the same baseline.",
-        "[NEGATIVE / STRICT EXCLUSIONS]: " + negBlock + "."
+        "[HEADER]: " + nuansa.en1 + ". Title: \"" + judul + "\" (" + tanggal + "), subtitle: \"" + unit + "\".",
+        "[SCENE]: " + (detail || "Festive commemorative civic scene.") + " " + kadisInstruction + " Quote: \"" + isi + "\".",
+        "[FOOTER]: " + medsosInstruction + " Bottom-right white box with " + assets.berakhlak + ".",
+        "[NEGATIVE]: " + negBlock + "."
       ].join("\n");
 
-      const videoPromptText = DPUB_APP.buildVideoPromptEN({
-        title: judul + " — " + tanggal,
-        motion: "gentle ambient light sparkles, soft cloud drift, and subtle celebratory particles while keeping typography and logos crisp and stationary"
-      });
-
-      const captionText = [
-        "✨ " + judul.toUpperCase() + " ✨",
-        "🗓️ " + tanggal + " | " + unit,
-        "",
-        captionObj.en1,
-        "",
-        isi ? ("💬 \"" + isi + "\"") : "",
-        "",
-        "📲 Tetap terhubung dengan kami:",
-        medsosCfg.captionLines,
-        "",
-        medsosCfg.hashtags
-      ].filter(function(line, idx, arr) {
-        return !(line === "" && arr[idx - 1] === "");
-      }).join("\n");
-
-      const waBroadcastText = [
-        "✨ *" + judul.toUpperCase() + "*",
-        "🗓️ *" + tanggal + "*",
-        "🏛️ *" + unit + "*",
-        "",
-        isi ? ("\"" + isi + "\"") : "",
-        "",
-        "📲 *Kanal Resmi DPUBMSDA Sidoarjo:*",
-        medsosCfg.waLines
-      ].filter(Boolean).join("\n");
+      const captionText = ["✨ " + judul.toUpperCase() + " ✨", tanggal, "", captionObj.en1, "", isi ? ("\"" + isi + "\"") : "", "", medsosCfg.captionLines, "", medsosCfg.hashtags].filter(Boolean).join("\n");
+      const waText = ["✨ *" + judul.toUpperCase() + "*", tanggal, unit, "", isi, "", medsosCfg.waLines].filter(Boolean).join("\n");
 
       DPUB_APP.updateAllOutputs({
         prompt: promptText,
-        videoPrompt: videoPromptText,
+        videoPrompt: DPUB_APP.buildVideoPromptEN({ title: judul + " — " + tanggal }),
         caption: captionText,
-        waBroadcast: waBroadcastText
+        waBroadcast: waText
       });
       DPUB_APP.saveDraft();
     }
@@ -347,18 +199,10 @@
       DPUB_APP.clearEditMode();
       DPUB_APP.setTodayDate();
       document.getElementById("judulUtama").value = "Selamat Hari Jadi Kabupaten Sidoarjo ke-168";
-      document.getElementById("isiUcapan").value = "Semoga Kabupaten Sidoarjo semakin maju, infrastruktur semakin mantap, dan pelayanan publik senantiasa membawa keberkahan.";
+      document.getElementById("isiUcapan").value = "Semoga Kabupaten Sidoarjo semakin maju dan infrastruktur semakin mantap.";
       document.getElementById("tampilkanKadis").value = "YA";
       document.getElementById("detailIlustrasi").value = "";
-      document.getElementById("namaPic").value = "Tim Sosmed";
-      document.getElementById("statusTayang").value = DPUB_APP.resolveSelectName("STATUS_TAYANG", "Siap Posting");
-      document.getElementById("nuansaUcapan").selectedIndex = 0;
-      document.getElementById("gayaVisual").selectedIndex = 0;
-      document.getElementById("rasioPlatform").selectedIndex = 0;
-      document.getElementById("formatMedsos").selectedIndex = 0;
-      document.getElementById("gayaCaption").selectedIndex = 0;
       generateAll();
-      DPUB_APP.showToast("Formulir ucapan direset");
     }
 
     DPUB_APP.initPage({
@@ -368,9 +212,7 @@
       historyKey: "dpubmsda_ucapan_history_v1",
       judulChipsId: "judulChips",
       judulMasterKat: "KALENDER_HARI_BESAR",
-      defaults: {
-        statusTayang: "Siap Posting"
-      },
+      defaults: { statusTayang: "Siap Posting" },
       onInitDefault: function() {
         document.getElementById("judulUtama").value = "Selamat Hari Jadi Kabupaten Sidoarjo ke-168";
       },
@@ -386,12 +228,12 @@
         document.getElementById("tanggalText").value = item.tanggal;
         document.getElementById("judulUtama").value = item.judul;
         if (item.isi) document.getElementById("isiUcapan").value = item.isi;
-        if (item.pic) document.getElementById("namaPic").value = item.pic;
+        const cleanPic = String(item.pic || "").trim();
+        if (cleanPic && !cleanPic.startsWith("{")) document.getElementById("namaPic").value = cleanPic;
         if (item.statusTayang) document.getElementById("statusTayang").value = DPUB_APP.resolveSelectName("STATUS_TAYANG", item.statusTayang);
       },
       buildRecord: function() {
         const state = getFormState();
-        const ratioShort = state.rasioPlatform.split(" ")[0];
         return {
           id: "UCP-" + Date.now(),
           savedAt: new Date().toLocaleString("id-ID", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" }),
@@ -403,14 +245,13 @@
           locCount: 1,
           prompt: document.getElementById("outputPrompt").textContent,
           caption: document.getElementById("outputCaption").textContent,
-          visual: state.nuansaUcapan + " • " + ratioShort,
+          visual: state.nuansaUcapan + " • " + state.rasioPlatform.split(" ")[0],
           pic: state.namaPic.trim() || "Tim Sosmed",
           statusTayang: state.statusTayang,
           stateJson: JSON.stringify(state)
         };
       }
     });
-
     applyUrlHolidayParams();
   </script>
 </body>
