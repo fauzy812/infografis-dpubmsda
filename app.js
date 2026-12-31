@@ -715,7 +715,7 @@ window.DPUB_APP = (function() {
     const statuses = getMasterList("STATUS_TAYANG").map(function(s) { return s.nama; });
     item.statusTayang = statuses[(statuses.indexOf(item.statusTayang) + 1) % statuses.length];
     saveRecordsCache(cachedRecords);
-    renderArchive(cachedRecords);
+    if (currentConfig && currentConfig.onRecordsLoaded) currentConfig.onRecordsLoaded(cachedRecords); else renderArchive(cachedRecords);
     const apiUrl = getApiUrl();
     if (apiUrl) await fetch(apiUrl, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: "updateStatus", pin: getTeamPin(), id: String(id), statusTayang: item.statusTayang }) });
   }
@@ -730,7 +730,7 @@ window.DPUB_APP = (function() {
     item.linkDesain = d.trim();
     item.linkTayang = p.trim();
     saveRecordsCache(cachedRecords);
-    renderArchive(cachedRecords);
+    if (currentConfig && currentConfig.onRecordsLoaded) currentConfig.onRecordsLoaded(cachedRecords); else renderArchive(cachedRecords);
     const apiUrl = getApiUrl();
     if (apiUrl) await fetch(apiUrl, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: "updateLinks", pin: getTeamPin(), id: String(id), linkDesain: item.linkDesain, linkTayang: item.linkTayang }) });
   }
@@ -755,14 +755,14 @@ window.DPUB_APP = (function() {
     if (!window.confirm("Yakin ingin menghapus data arsip ini?")) return;
     cachedRecords = cachedRecords.filter(function(x) { return String(x.id) !== String(id); });
     saveRecordsCache(cachedRecords);
-    renderArchive(cachedRecords);
+    if (currentConfig && currentConfig.onRecordsLoaded) currentConfig.onRecordsLoaded(cachedRecords); else renderArchive(cachedRecords);
     const apiUrl = getApiUrl();
     if (apiUrl) await fetch(apiUrl, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: "delete", pin: getTeamPin(), id: String(id) }) });
   }
 
-  function loadMoreArchive() { visibleArchiveLimit += ARCHIVE_STEP; renderArchive(cachedRecords); }
-  function showAllArchive() { visibleArchiveLimit = cachedRecords.length || ARCHIVE_STEP; renderArchive(cachedRecords); }
-  function collapseArchive() { visibleArchiveLimit = ARCHIVE_STEP; renderArchive(cachedRecords); }
+  function loadMoreArchive() { visibleArchiveLimit += ARCHIVE_STEP; if (currentConfig && currentConfig.onRecordsLoaded) currentConfig.onRecordsLoaded(cachedRecords); else renderArchive(cachedRecords); }
+  function showAllArchive() { visibleArchiveLimit = cachedRecords.length || ARCHIVE_STEP; if (currentConfig && currentConfig.onRecordsLoaded) currentConfig.onRecordsLoaded(cachedRecords); else renderArchive(cachedRecords); }
+  function collapseArchive() { visibleArchiveLimit = ARCHIVE_STEP; if (currentConfig && currentConfig.onRecordsLoaded) currentConfig.onRecordsLoaded(cachedRecords); else renderArchive(cachedRecords); }
   function escapeHtml(str) { return String(str || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
 
   function renderArchive(list, opts) {
@@ -784,10 +784,15 @@ window.DPUB_APP = (function() {
       const picText = extractCleanPic(item);
       const isDone = statusText.toLowerCase().includes("publikasi") || statusText.toLowerCase().includes("tayang");
       const safeId = escapeHtml(item.id);
-      const linksHtml = (item.linkDesain || item.linkTayang)
+      const validDesain = /^https?:\/\//i.test(String(item.linkDesain || "").trim()) ? String(item.linkDesain).trim() : "";
+      const validTayang = /^https?:\/\//i.test(String(item.linkTayang || "").trim()) ? String(item.linkTayang).trim() : "";
+      const catTag = (isDashboard && item.kategori)
+        ? '<span class="cat-badge ' + (item.kategori === "Ucapan" ? "cat-ucapan" : (item.kategori === "Informatif" ? "cat-info" : "")) + '">' + escapeHtml(item.kategori) + '</span>'
+        : "";
+      const linksHtml = (validDesain || validTayang)
         ? '<div class="link-badges">' +
-            (item.linkDesain ? '<a class="link-tag" href="' + escapeHtml(item.linkDesain) + '" target="_blank" rel="noopener">🎨 File Desain</a>' : '') +
-            (item.linkTayang ? '<a class="link-tag ig" href="' + escapeHtml(item.linkTayang) + '" target="_blank" rel="noopener">📱 Postingan Tayang</a>' : '') +
+            (validDesain ? '<a class="link-tag" href="' + escapeHtml(validDesain) + '" target="_blank" rel="noopener">🎨 File Desain</a>' : '') +
+            (validTayang ? '<a class="link-tag ig" href="' + escapeHtml(validTayang) + '" target="_blank" rel="noopener">📱 Postingan Tayang</a>' : '') +
           '</div>'
         : "";
       const firstBtn = isDashboard
@@ -797,7 +802,7 @@ window.DPUB_APP = (function() {
       return (
         '<div class="history-item" style="min-width:0;overflow:hidden;">' +
           '<div class="history-top-row">' +
-            '<div class="history-meta">' + escapeHtml(item.tanggal) + ' • ' + escapeHtml(item.unit) + '</div>' +
+            '<div class="history-meta">' + catTag + escapeHtml(item.tanggal) + ' • ' + escapeHtml(item.unit) + '</div>' +
             '<button type="button" class="status-pill ' + (isDone ? 'done' : '') + '" style="border:none;cursor:pointer;" onclick="DPUB_APP.cycleRecordStatus(\'' + safeId + '\')">' + escapeHtml(statusText) + '</button>' +
           '</div>' +
           '<div class="history-title">' + escapeHtml(item.judul) + '</div>' +
@@ -811,7 +816,22 @@ window.DPUB_APP = (function() {
           '</div>' +
         '</div>'
       );
-    }).join("") + '</div>';
+    }).join("") + '</div>' + (function() {
+      const ctrls = [];
+      if (totalCount > visibleList.length) {
+        const nextBatch = Math.min(ARCHIVE_STEP, totalCount - visibleList.length);
+        ctrls.push(
+          '<div class="btn-row-2" style="margin-top:0;">' +
+            '<button type="button" class="btn btn-more" onclick="DPUB_APP.loadMoreArchive()">📂 Muat +' + nextBatch + ' Lagi</button>' +
+            '<button type="button" class="btn btn-more-all" onclick="DPUB_APP.showAllArchive()">📋 Semua (' + totalCount + ')</button>' +
+          '</div>'
+        );
+      }
+      if (visibleList.length > ARCHIVE_STEP) {
+        ctrls.push('<button type="button" class="btn btn-more-all" onclick="DPUB_APP.collapseArchive()">⬆️ Ringkas ke 10 Terbaru</button>');
+      }
+      return ctrls.length ? '<div class="archive-controls">' + ctrls.join("") + '</div>' : '';
+    })();
   }
 
   function copyText(elementId, successMsg) { const el = document.getElementById(elementId); if (el) copyRawString(el.textContent, successMsg); }
@@ -840,7 +860,7 @@ window.DPUB_APP = (function() {
     if (!loadDraft()) { setTodayDate(); if (config.onInitDefault) config.onInitDefault(); }
     if (config.onGenerate) config.onGenerate();
     const cachedList = loadRecordsCache();
-    if (cachedList && cachedList.length) { cachedRecords = cachedList; renderArchive(cachedRecords); }
+    if (cachedList && cachedList.length) { cachedRecords = cachedList; if (currentConfig.onRecordsLoaded) currentConfig.onRecordsLoaded(cachedRecords); else renderArchive(cachedRecords); }
     fetchCloudData();
   }
 
