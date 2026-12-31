@@ -112,36 +112,6 @@ window.DPUB_APP = (function() {
         nama: "Satgas Tenaga Afvour UPTD & Pasu Kota (Sabit, Cakar & Mesin Potong Rumput)",
         en1: 'Team of civic river maintenance workers wearing bright yellow long-sleeve work shirts with bold text "Satgas DPUBMSDA" on the back and yellow safety hats, actively clearing overgrown grass, weeds, and debris along a riverbank and afvour canal using sickles (sabit), rakes (cakar), and brush cutters (mesin potong rumput) in bright daylight',
         en2: "Hari ini tim lapangan melaksanakan pembersihan aliran sungai dan afvour dari rumput liar, tanaman air, serta sampah guna menjaga kelancaran aliran air di wilayah Kabupaten Sidoarjo."
-      },
-      {
-        nama: "Satgas Drainase (Pembersihan Saluran & Karung Sampah)",
-        en1: 'Team of drainage maintenance officers wearing bright yellow reflective work shirts with bold text "Satgas DPUBMSDA" on the back and yellow safety helmets, cleaning trash and sediment from urban drainage canals using sickles (sabit) and rakes (cakar) and loading the collected waste into sacks (karung) under bright daylight',
-        en2: "Hari ini petugas melaksanakan pembersihan dan pengangkatan sampah serta sedimen pada saluran drainase untuk menjaga kelancaran aliran air dan mencegah genangan."
-      },
-      {
-        nama: "Satgas Irigasi / SDA (Pembersihan Saluran Irigasi & Karung)",
-        en1: 'Team of irrigation canal maintenance workers wearing bright yellow reflective work shirts with bold text "Satgas DPUBMSDA" on the back and yellow safety helmets, clearing aquatic weeds and debris from agricultural irrigation channels using sickles (sabit) and rakes (cakar) and placing the waste into sacks (karung) surrounded by lush green fields under bright sunny sky',
-        en2: "Hari ini tim melaksanakan pembersihan gulma, rumput liar, dan sampah di jaringan saluran irigasi agar distribusi air ke lahan pertanian tetap terjaga lancar."
-      },
-      {
-        nama: "Satgas Jalan (Penambalan Aspal & Stamper)",
-        en1: 'Road repair crew wearing yellow safety helmets and bright yellow reflective vests with bold text "Satgas DPUBMSDA" on the back, patching damaged asphalt road pavement using a vibratory plate compactor (stamper) beside neat orange traffic cones under bright clear daylight',
-        en2: "Hari ini tim melaksanakan pemeliharaan dan perbaikan perkerasan jalan (penambalan lubang/overlay) demi menjaga keamanan, kenyamanan, dan kelancaran mobilitas pengguna jalan."
-      },
-      {
-        nama: "Satgas Jembatan & Bangunan Pelengkap",
-        en1: 'Civic bridge maintenance crew wearing bright yellow reflective uniforms with bold text "Satgas DPUBMSDA" on the back and yellow safety helmets, inspecting, cleaning, and repairing concrete bridge railings and abutments over a clean river under bright sunny clouds',
-        en2: "Hari ini tim melaksanakan pemeriksaan dan pemeliharaan struktur jembatan serta bangunan pelengkap jalan demi keselamatan dan kenyamanan masyarakat."
-      },
-      {
-        nama: "Satgas Rumah Pompa & Pengendalian Banjir",
-        en1: 'Technical flood-control officers wearing bright yellow reflective uniforms with bold text "Satgas DPUBMSDA" on the back and yellow safety helmets, operating and maintaining modern drainage water pumps beside a tidy canal embankment under bright clear daylight',
-        en2: "Hari ini tim melaksanakan pemeliharaan dan kesiapsiagaan operasional rumah pompa pengendali banjir guna mengantisipasi peningkatan debit air."
-      },
-      {
-        nama: "Custom (Isi Manual di Kolom Detail)",
-        en1: 'Civic public works fieldwork scene featuring officers wearing bright yellow reflective uniforms with bold text "Satgas DPUBMSDA" on the back and yellow safety helmets working energetically in bright daylight',
-        en2: "Hari ini tim lapangan kembali bergerak melaksanakan pemeliharaan infrastruktur demi kelancaran dan kenyamanan aktivitas masyarakat Kabupaten Sidoarjo."
       }
     ],
     TEMPLATE_POSTER: [
@@ -161,26 +131,6 @@ window.DPUB_APP = (function() {
         nama: "Hari Bakti PU & Kedinasan (Biru Navy & Kuning DPUBMSDA)",
         en1: "bold arched 3D golden-yellow and pure white civic display typography with deep royal-navy outline and clean drop shadow, paired with a deep royal-blue ribbon banner with yellow trim",
         en2: "official DPUBMSDA royal-blue and energetic golden-yellow celebratory framing with subtle modern infrastructure geometric lines, crisp cream-white rounded quote card with royal-blue and yellow double border and sharp dark navy text"
-      },
-      {
-        nama: "Nasional & Kenegaraan (Merah Putih & Emas)",
-        en1: "bold authoritative 3D metallic gold and crisp pure white display typography with deep crimson-red outline and subtle golden glow, paired with a sleek crimson-red and gold ribbon banner",
-        en2: "patriotic Indonesian red-and-white celebratory framing with subtle golden ornamental accents, crisp pure-white rounded quote card with crimson-gold double border and sharp dark navy text"
-      },
-      {
-        nama: "Keagamaan / Islami (Hijau Zamrud & Emas)",
-        en1: "elegant ornamental 3D warm gold and ivory-white display typography with deep emerald-green outline and soft festive glow, paired with a deep emerald-green ribbon banner with gold trim",
-        en2: "serene emerald-green and warm gold celebratory framing with subtle Islamic geometric star-and-lantern motifs, luminous ivory-white rounded quote card with emerald and gold border and dark forest-green text"
-      },
-      {
-        nama: "Sosial, Kemanusiaan & Hari Ibu (Hangat Pastel & Floral)",
-        en1: "warm expressive 3D golden-amber and pure white display typography with deep navy-plum outline and soft sunlit glow, paired with a warm coral-gold ribbon banner",
-        en2: "warm welcoming soft cream-gold and gentle floral celebratory framing with soft sunlit bokeh, clean pure-white rounded quote card with warm gold border and dark charcoal-navy text"
-      },
-      {
-        nama: "Perayaan Umum / Tahun Baru (Cerah Modern)",
-        en1: "vibrant modern 3D sky-blue and sunny-yellow display typography with crisp white sticker outline and deep navy shadow, paired with a bright royal-blue ribbon banner",
-        en2: "bright festive sky-blue, white, and golden-yellow celebratory framing with clean dynamic light bursts, crisp white rounded quote card with bright blue border and dark navy text"
       }
     ],
     LAYOUT_INFORMATIF: [
@@ -233,12 +183,9 @@ window.DPUB_APP = (function() {
   function normalizeSidoarjoText(str) {
     let out = String(str || "").trim();
     if (!out) return out;
-    SIDOARJO_TYPO_MAP.forEach(function(pair) {
-      out = out.replace(pair[0], pair[1]);
-    });
+    SIDOARJO_TYPO_MAP.forEach(function(pair) { out = out.replace(pair[0], pair[1]); });
     SIDOARJO_KECAMATAN.forEach(function(kec) {
-      const rx = new RegExp("\\b" + kec + "\\b", "gi");
-      out = out.replace(rx, kec);
+      out = out.replace(new RegExp("\\b" + kec + "\\b", "gi"), kec);
     });
     return out.replace(/\s{2,}/g, " ").trim();
   }
@@ -252,9 +199,7 @@ window.DPUB_APP = (function() {
   }
 
   function getTeamPin() {
-    if (window.APP_CONFIG && window.APP_CONFIG.TEAM_PIN) {
-      return String(window.APP_CONFIG.TEAM_PIN).trim();
-    }
+    if (window.APP_CONFIG && window.APP_CONFIG.TEAM_PIN) return String(window.APP_CONFIG.TEAM_PIN).trim();
     try { return localStorage.getItem(PIN_SESSION_KEY) || ""; } catch (e) { return ""; }
   }
 
@@ -286,9 +231,7 @@ window.DPUB_APP = (function() {
       const key = normalizeMatchKey(str);
       const byName = list.find(function(x) { return normalizeMatchKey(x.nama) === key; });
       if (byName) return byName;
-      if (/^\d+$/.test(str) && list[Number(str)]) {
-        return list[Number(str)];
-      }
+      if (/^\d+$/.test(str) && list[Number(str)]) return list[Number(str)];
     }
     return list[0];
   }
@@ -303,21 +246,21 @@ window.DPUB_APP = (function() {
   }
 
   function getFlowAssets() {
-    const sda = findMasterItem("ASET_FLOW", "Logo_SDA").en1 || "@Logo_SDA";
-    const pu = findMasterItem("ASET_FLOW", "Logo_PU").en1 || "@Logo_PU";
-    const berakhlak = findMasterItem("ASET_FLOW", "Logo_BerAKHLAK").en1 || "@Logo_BerAKHLAK";
-    const kadis = findMasterItem("ASET_FLOW", "Foto_Kadis").en1 || "@Foto_Kadis";
-    return { sda: sda, pu: pu, berakhlak: berakhlak, kadis: kadis };
+    return {
+      sda: findMasterItem("ASET_FLOW", "Logo_SDA").en1 || "@Logo_SDA",
+      pu: findMasterItem("ASET_FLOW", "Logo_PU").en1 || "@Logo_PU",
+      berakhlak: findMasterItem("ASET_FLOW", "Logo_BerAKHLAK").en1 || "@Logo_BerAKHLAK",
+      kadis: findMasterItem("ASET_FLOW", "Foto_Kadis").en1 || "@Foto_Kadis"
+    };
   }
 
   function getThreeLogosRuleEN() {
     const a = getFlowAssets();
     return [
       "[STRICT LOGO POSITION & SIZE LOCK]:",
-      "- TOP-LEFT (" + a.sda + "): Small fixed badge (~6–7% canvas width), placed cleanly in the top-left margin; never oversized or overlapping title text.",
-      "- TOP-RIGHT (" + a.pu + "): IDENTICAL pixel height and visual scale to " + a.sda + ", placed cleanly in the top-right margin aligned horizontally with " + a.sda + ".",
-      "- BOTTOM-RIGHT (" + a.berakhlak + "): Placed inside a crisp solid pure-white rounded badge box (~24–28% canvas width, ~7–8% height) at the bottom-right corner, aligned horizontally on the exact same baseline as the bottom-left social box.",
-      "- Preserve exact original shapes, colors, and emblems of " + a.sda + ", " + a.pu + ", and " + a.berakhlak + " without warping."
+      "- TOP-LEFT (" + a.sda + "): Small fixed badge (~6–7% canvas width), placed cleanly in the top-left margin.",
+      "- TOP-RIGHT (" + a.pu + "): IDENTICAL pixel height and visual scale to " + a.sda + ".",
+      "- BOTTOM-RIGHT (" + a.berakhlak + "): Placed inside a crisp solid pure-white rounded badge box aligned on the same baseline as the bottom-left social box."
     ].join("\n");
   }
 
@@ -328,17 +271,12 @@ window.DPUB_APP = (function() {
   function getCameraVariationEN(selectedName, tanggalText) {
     const list = getMasterList("CAMERA_VARIATIONS");
     const chosen = findMasterItem("CAMERA_VARIATIONS", selectedName);
-    if (chosen && chosen.en1 && chosen.en1 !== "AUTO") {
-      return chosen.en1;
-    }
+    if (chosen && chosen.en1 && chosen.en1 !== "AUTO") return chosen.en1;
     const pool = list.filter(function(x) { return x.en1 && x.en1 !== "AUTO"; });
     if (!pool.length) return "eye-level heroic medium-wide angle in bright daylight";
     let hash = 0;
     const seed = String(tanggalText || new Date().toDateString());
-    for (let i = 0; i < seed.length; i++) {
-      hash = ((hash << 5) - hash) + seed.charCodeAt(i);
-      hash |= 0;
-    }
+    for (let i = 0; i < seed.length; i++) hash = ((hash << 5) - hash) + seed.charCodeAt(i);
     return pool[Math.abs(hash) % pool.length].en1;
   }
 
@@ -346,31 +284,15 @@ window.DPUB_APP = (function() {
     const count = locations.length;
     const totalChars = locations.join(" ").length;
     if (count === 0) {
-      return {
-        level: "warn",
-        badgeText: "📝 Kosong (0 lokasi): Ketik atau tempel daftar titik lokasi kegiatan.",
-        panelRuleEN: "1-column spacious card layout with clean horizontal dividers and bold dark-navy text."
-      };
+      return { level: "warn", badgeText: "📝 Kosong (0 lokasi)", panelRuleEN: "1-column spacious card layout." };
     }
     if (count >= 9 || totalChars > 420) {
-      return {
-        level: "alert",
-        badgeText: "⚠️ Padat (" + count + " lokasi / " + totalChars + " huruf): Otomatis memakai tata letak 2 Kolom Rapat.",
-        panelRuleEN: "2-column compact card layout (items 1–" + Math.ceil(count / 2) + " left, rest right) with tight row spacing and crisp legible dark-navy text."
-      };
+      return { level: "alert", badgeText: "⚠️ Padat (" + count + " lokasi)", panelRuleEN: "2-column compact card layout." };
     }
     if (count >= 6 || totalChars > 260) {
-      return {
-        level: "warn",
-        badgeText: "📐 Sedang (" + count + " lokasi): Otomatis beralih ke jarak baris rapat presisi.",
-        panelRuleEN: "1-column compact card layout with tight vertical padding, thin dividers, and crisp legible dark-navy text."
-      };
+      return { level: "warn", badgeText: "📐 Sedang (" + count + " lokasi)", panelRuleEN: "1-column compact card layout." };
     }
-    return {
-      level: "ok",
-      badgeText: "✅ Ideal (" + count + " lokasi): Tata letak kartu standar lega & sangat mudah dibaca.",
-      panelRuleEN: "1-column spacious card layout with thin horizontal dividers and bold dark-navy text."
-    };
+    return { level: "ok", badgeText: "✅ Ideal (" + count + " lokasi)", panelRuleEN: "1-column spacious card layout." };
   }
 
   function getMedsosConfig() {
@@ -381,35 +303,24 @@ window.DPUB_APP = (function() {
     const hashtagObj = list.find(function(item) {
       return String(item.en2 || "").toUpperCase() === "HASHTAG" && item.en1;
     });
-
     const promptList = accounts.length > 0
       ? accounts.map(function(a) { return a.nama + ": " + a.en1; }).join(", ")
       : "Instagram: @dpubmsda_sidoarjo, TikTok: @dpubmsda_sidoarjo, Facebook: dpubmsda.sidoarjo, WhatsApp: 0821-4134-0670";
-
     const captionRows = [];
     const waRows = [];
     for (let i = 0; i < accounts.length; i += 2) {
       const first = accounts[i];
-      const firstLabel = first.en2 || first.nama;
       const second = accounts[i + 1];
-      if (second) {
-        const secondLabel = second.en2 || second.nama;
-        captionRows.push("• " + firstLabel + ": " + first.en1 + " | " + secondLabel + ": " + second.en1);
-      } else {
-        captionRows.push("• " + firstLabel + ": " + first.en1);
-      }
+      captionRows.push(second
+        ? "• " + (first.en2 || first.nama) + ": " + first.en1 + " | " + (second.en2 || second.nama) + ": " + second.en1
+        : "• " + (first.en2 || first.nama) + ": " + first.en1);
     }
-    accounts.forEach(function(a) {
-      waRows.push("• " + a.nama + ": " + a.en1);
-    });
-
+    accounts.forEach(function(a) { waRows.push("• " + a.nama + ": " + a.en1); });
     return {
       accountCount: accounts.length || 4,
       promptList: promptList,
-      captionLines: captionRows.length > 0
-        ? captionRows.join("\n")
-        : "• IG: @dpubmsda_sidoarjo | TikTok: @dpubmsda_sidoarjo\n• FB: dpubmsda.sidoarjo | WA: 0821-4134-0670",
-      waLines: waRows.length > 0 ? waRows.join("\n") : "• Instagram: @dpubmsda_sidoarjo\n• WhatsApp: 0821-4134-0670",
+      captionLines: captionRows.join("\n"),
+      waLines: waRows.join("\n"),
       hashtags: hashtagObj ? hashtagObj.en1 : "#DPUBMSDA #BerAkhlak #BanggaMelayaniBangsa"
     };
   }
@@ -427,19 +338,10 @@ window.DPUB_APP = (function() {
     const parts = [];
     const umumItem = negList.find(function(x) { return normalizeMatchKey(x.nama) === "umum"; });
     const nonAbItem = negList.find(function(x) { return normalizeMatchKey(x.nama) === "non_alat_berat"; });
-
-    if (isNonAlatBerat && nonAbItem && nonAbItem.en1) {
-      parts.push(nonAbItem.en1);
-    } else if (isNonAlatBerat) {
-      parts.push("NO excavator, NO backhoe, NO dump truck, NO bulldozer, NO heavy machinery (manual workers only with sickles, rakes, sacks, or brush cutters)");
+    if (isNonAlatBerat) {
+      parts.push((nonAbItem && nonAbItem.en1) || "NO excavator, NO backhoe, NO dump truck, NO bulldozer, NO heavy machinery");
     }
-
-    if (umumItem && umumItem.en1) {
-      parts.push(umumItem.en1);
-    } else {
-      parts.push('do NOT print the full agency name "Dinas Pekerjaan Umum Bina Marga dan Sumber Daya Air Kabupaten Sidoarjo" anywhere on the poster; no extra unrequested logos; no watermarks; no garbled or misspelled Indonesian text');
-    }
-
+    parts.push((umumItem && umumItem.en1) || "no watermarks, no garbled text");
     return parts.join("; ");
   }
 
@@ -460,41 +362,52 @@ window.DPUB_APP = (function() {
 
   function buildVideoPromptEN(opts) {
     const a = getFlowAssets();
-    const motionDesc = opts.motion || "gentle natural background motion while keeping all foreground graphic cards completely still";
     return [
       "[IMAGE-TO-VIDEO MOTION PROMPT — GOOGLE FLOW / VEO (6–8 SECONDS)]:",
-      "Animate the generated DPUBMSDA Sidoarjo poster (" + opts.title + ") with subtle, smooth, broadcast-grade 2.5D parallax and environmental motion: " + motionDesc + ".",
-      "[STRICT TEXT & BRANDING LOCK]: Keep the entire central typography card, all Indonesian text/numbers, " + a.sda + " (top-left), " + a.pu + " (top-right), the bottom-left social media box, and the bottom-right white badge panel with " + a.berakhlak + " 100% stationary, razor-sharp, and completely free of warping, morphing, or flickering.",
-      "[CAMERA & LIGHTING]: Smooth, barely perceptible slow-push camera drift (1–2% zoom) with natural sunlit shimmer, 24fps, crisp 1080p vertical social media reel quality."
+      "Animate (" + opts.title + "): " + (opts.motion || "gentle natural motion"),
+      "[STRICT TEXT & BRANDING LOCK]: Keep text, " + a.sda + ", " + a.pu + ", and " + a.berakhlak + " stationary and crisp."
     ].join("\n");
   }
 
   function updateAllOutputs(data) {
     const pEl = document.getElementById("outputPrompt");
     if (pEl && data.prompt) pEl.textContent = data.prompt;
-
     const vEl = document.getElementById("outputVideoPrompt");
     if (vEl && data.videoPrompt) vEl.textContent = data.videoPrompt;
-
     const cEl = document.getElementById("outputCaption");
     if (cEl && data.caption) cEl.textContent = data.caption;
-
     const wEl = document.getElementById("outputWaBroadcast");
     if (wEl && data.waBroadcast) wEl.textContent = data.waBroadcast;
-
     const statEl = document.getElementById("charStat");
     if (statEl && data.caption) {
       const len = data.caption.length;
-      if (len <= 2200) {
-        statEl.textContent = "✅ Aman (" + len.toLocaleString("id-ID") + "/2.200 karakter)";
-        statEl.style.background = "#dcfce7";
-        statEl.style.color = "#166534";
-      } else {
-        statEl.textContent = "⚠️ Melebihi batas IG (" + len.toLocaleString("id-ID") + "/2.200 karakter)";
-        statEl.style.background = "#fee2e2";
-        statEl.style.color = "#991b1b";
-      }
+      statEl.textContent = (len <= 2200 ? "✅ Aman (" : "⚠️ Melebihi batas IG (") + len.toLocaleString("id-ID") + "/2.200 karakter)";
     }
+  }
+
+  function parseRecordState(item) {
+    if (!item) return null;
+    if (item.state && typeof item.state === "object") return item.state;
+    const raw = item.stateJson || item.pic || "";
+    if (typeof raw !== "string") return null;
+    const trimmed = raw.trim();
+    if (!trimmed.startsWith("{")) return null;
+    try { return JSON.parse(trimmed); } catch (e) { return null; }
+  }
+
+  function extractCleanPic(item) {
+    const state = parseRecordState(item);
+    if (state && state.namaPic) return String(state.namaPic).trim();
+    const rawPic = String(item && item.pic ? item.pic : "").trim();
+    if (!rawPic || rawPic.startsWith("{")) return "Tim Sosmed";
+    return rawPic;
+  }
+
+  function extractCleanStatus(item) {
+    const state = parseRecordState(item);
+    const rawStatus = String((item && item.statusTayang) || (state && state.statusTayang) || "Siap Posting").trim();
+    if (!rawStatus || rawStatus.startsWith("{")) return "Siap Posting";
+    return rawStatus;
   }
 
   function populateSelectByName(id, kat, preferredName) {
@@ -513,11 +426,8 @@ window.DPUB_APP = (function() {
     const prefKey = normalizeMatchKey(preferredName);
     const matchedPrev = prevKey ? list.find(function(x) { return normalizeMatchKey(x.nama) === prevKey; }) : null;
     const matchedPref = prefKey ? list.find(function(x) { return normalizeMatchKey(x.nama) === prefKey; }) : null;
-    if (matchedPrev) {
-      el.value = matchedPrev.nama;
-    } else if (matchedPref) {
-      el.value = matchedPref.nama;
-    }
+    if (matchedPrev) el.value = matchedPrev.nama;
+    else if (matchedPref) el.value = matchedPref.nama;
   }
 
   function populateChips(containerId, kat, onClickFn) {
@@ -560,9 +470,7 @@ window.DPUB_APP = (function() {
       populateChips(currentConfig.judulChipsId, currentConfig.judulMasterKat, function(val) {
         const jInput = document.getElementById("judulUtama");
         if (jInput) jInput.value = val;
-        if (currentConfig.onJudulSelect) {
-          currentConfig.onJudulSelect(val);
-        }
+        if (currentConfig.onJudulSelect) currentConfig.onJudulSelect(val);
         if (currentConfig.onGenerate) currentConfig.onGenerate();
       });
     }
@@ -570,61 +478,37 @@ window.DPUB_APP = (function() {
     const previewEl = document.getElementById("medsosLivePreview");
     if (previewEl) {
       const cfg = getMedsosConfig();
-      previewEl.innerHTML = "<strong>Akun Aktif (MASTER_DATA):</strong> " + escapeHtml(cfg.promptList) + "<br><strong>Hashtag:</strong> " + escapeHtml(cfg.hashtags);
+      previewEl.innerHTML = "<strong>Akun Aktif:</strong> " + escapeHtml(cfg.promptList) + "<br><strong>Hashtag:</strong> " + escapeHtml(cfg.hashtags);
     }
 
     const assetEl = document.getElementById("assetLockPreview");
     if (assetEl) {
       const a = getFlowAssets();
       assetEl.innerHTML =
-        '<div class="logo-pill">↖️ Kiri Atas: <strong>' + escapeHtml(a.sda) + '</strong></div>' +
-        '<div class="logo-pill">↗️ Kanan Atas: <strong>' + escapeHtml(a.pu) + '</strong></div>' +
-        '<div class="logo-pill">↙️ Kiri Bawah: <strong>Box Medsos</strong></div>' +
-        '<div class="logo-pill">↘️ Kanan Bawah: <strong>Panel Putih + ' + escapeHtml(a.berakhlak) + '</strong></div>';
+        '<div class="logo-pill">↖️ <strong>' + escapeHtml(a.sda) + '</strong></div>' +
+        '<div class="logo-pill">↗️ <strong>' + escapeHtml(a.pu) + '</strong></div>' +
+        '<div class="logo-pill">↙️ <strong>Box Medsos</strong></div>' +
+        '<div class="logo-pill">↘️ <strong>' + escapeHtml(a.berakhlak) + '</strong></div>';
     }
   }
 
   function formatTanggalIndo(dateObj) {
     const hari = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
-    const bulan = [
-      "Januari", "Februari", "Maret", "April", "Mei", "Juni",
-      "Juli", "Agustus", "September", "Oktober", "November", "Desember"
-    ];
+    const bulan = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
     return hari[dateObj.getDay()] + ", " + dateObj.getDate() + " " + bulan[dateObj.getMonth()] + " " + dateObj.getFullYear();
   }
 
   function parseDateIndoSmart(text) {
     const bulanMap = {
-      januari: 0, jan: 0, februari: 1, feb: 1, peb: 1, maret: 2, mar: 2,
-      april: 3, apr: 3, mei: 4, juni: 5, jun: 5, juli: 6, jul: 6,
-      agustus: 7, ags: 7, agu: 7, september: 8, sep: 8, sept: 8,
-      oktober: 9, okt: 9, november: 10, nov: 10, nop: 10, desember: 11, des: 11
+      januari: 0, jan: 0, februari: 1, feb: 1, peb: 1, maret: 2, mar: 2, april: 3, apr: 3,
+      mei: 4, juni: 5, jun: 5, juli: 6, jul: 6, agustus: 7, ags: 7, agu: 7,
+      september: 8, sep: 8, sept: 8, oktober: 9, okt: 9, november: 10, nov: 10, nop: 10,
+      desember: 11, des: 11
     };
     const m = text.match(/(?:(Senin|Selasa|Rabu|Kamis|Jumat|Jum.?at|Sabtu|Minggu)\s*,?\s*)?(\d{1,2})\s+(Januari|Jan|Februari|Feb|Peb|Maret|Mar|April|Apr|Mei|Juni|Jun|Juli|Jul|Agustus|Ags|Agu|September|Sep|Sept|Oktober|Okt|November|Nov|Nop|Desember|Des)\.?\s+(\d{4})/i);
     if (m) {
-      const d = Number(m[2]);
-      const bIdx = bulanMap[m[3].toLowerCase()];
-      const y = Number(m[4]);
-      const dt = new Date(y, bIdx, d);
-      return {
-        dateObj: dt,
-        indoText: formatTanggalIndo(dt),
-        isoDate: y + "-" + String(bIdx + 1).padStart(2, "0") + "-" + String(d).padStart(2, "0")
-      };
-    }
-    const ms = text.match(/\b(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})\b/);
-    if (ms) {
-      const d = Number(ms[1]);
-      const bIdx = Number(ms[2]) - 1;
-      const y = Number(ms[3]);
-      if (bIdx >= 0 && bIdx <= 11 && d >= 1 && d <= 31) {
-        const dt = new Date(y, bIdx, d);
-        return {
-          dateObj: dt,
-          indoText: formatTanggalIndo(dt),
-          isoDate: y + "-" + String(bIdx + 1).padStart(2, "0") + "-" + String(d).padStart(2, "0")
-        };
-      }
+      const dt = new Date(Number(m[4]), bulanMap[m[3].toLowerCase()], Number(m[2]));
+      return { dateObj: dt, indoText: formatTanggalIndo(dt), isoDate: m[4] + "-" + String(bulanMap[m[3].toLowerCase()] + 1).padStart(2, "0") + "-" + String(m[2]).padStart(2, "0") };
     }
     return null;
   }
@@ -634,8 +518,7 @@ window.DPUB_APP = (function() {
     const txt = document.getElementById("tanggalText");
     if (!picker || !txt || !picker.value) return;
     const parts = picker.value.split("-").map(Number);
-    const dt = new Date(parts[0], parts[1] - 1, parts[2]);
-    txt.value = formatTanggalIndo(dt);
+    txt.value = formatTanggalIndo(new Date(parts[0], parts[1] - 1, parts[2]));
     if (currentConfig && currentConfig.onGenerate) currentConfig.onGenerate();
   }
 
@@ -657,9 +540,6 @@ window.DPUB_APP = (function() {
     if (picker && picker.value) {
       const p = picker.value.split("-").map(Number);
       baseDate = new Date(p[0], p[1] - 1, p[2]);
-    } else if (txt && txt.value) {
-      const parsed = parseDateIndoSmart(txt.value);
-      if (parsed) baseDate = parsed.dateObj;
     }
     baseDate.setDate(baseDate.getDate() + 1);
     const yyyy = baseDate.getFullYear();
@@ -669,258 +549,122 @@ window.DPUB_APP = (function() {
     if (txt) txt.value = formatTanggalIndo(baseDate);
     clearEditMode();
     if (currentConfig && currentConfig.onGenerate) currentConfig.onGenerate();
-    showToast("Tanggal dimajukan ke besok: " + formatTanggalIndo(baseDate));
+    showToast("Tanggal dimajukan ke besok");
   }
 
   function parseLines(rawText) {
-    return String(rawText || "")
-      .split(/\r?\n/)
-      .map(function(line) { return line.trim(); })
-      .filter(function(line) { return line.length > 0; })
-      .map(function(line) {
-        return line.replace(/^(\d+[\.\)\-:]\s*|[\-\•\*]\s*)/, "").trim();
-      });
+    return String(rawText || "").split(/\r?\n/).map(function(l) { return l.trim(); }).filter(Boolean)
+      .map(function(l) { return l.replace(/^(\d+[\.\)\-:]\s*|[\-\•\*]\s*)/, "").trim(); });
   }
 
   function renderHolidayReminder() {
     const box = document.getElementById("holidayAlert");
     if (!box) return;
-
     const today = new Date();
     today.setHours(0, 0, 0, 0);
     const currentYear = today.getFullYear();
-
     const sourceList = (KALENDER_2027 && KALENDER_2027.length > 0)
       ? KALENDER_2027.map(function(k) {
-          return {
-            nama: k.nama,
-            mmdd: k.tanggalMulai,
-            preset: k.preset || "Hari Bakti PU",
-            nuansa: k.nuansa || "",
-            ideIlustrasi: k.ideIlustrasi || "",
-            kutipan: k.kutipan || "",
-            kadis: k.tampilkanKadis || "YA"
-          };
+          return { nama: k.nama, mmdd: k.tanggalMulai, preset: k.preset || "Hari Bakti PU", nuansa: k.nuansa || "", ideIlustrasi: k.ideIlustrasi || "", kutipan: k.kutipan || "", kadis: k.tampilkanKadis || "YA" };
         })
-      : DEFAULT_HOLIDAYS.concat(
-          getMasterList("KALENDER_HARI_BESAR").map(function(m) {
-            return { nama: m.nama, mmdd: m.en1, preset: m.en2 || "Hari Bakti PU" };
-          })
-        );
+      : DEFAULT_HOLIDAYS;
 
     const upcoming = [];
     sourceList.forEach(function(h) {
       if (!h.mmdd) return;
       const parts = String(h.mmdd).trim().split("-");
       let target = null;
-      if (parts.length === 3) {
-        target = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
-      } else if (parts.length === 2) {
+      if (parts.length === 3) target = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+      else if (parts.length === 2) {
         target = new Date(currentYear, Number(parts[0]) - 1, Number(parts[1]));
-        if (target < today) {
-          target = new Date(currentYear + 1, Number(parts[0]) - 1, Number(parts[1]));
-        }
+        if (target < today) target = new Date(currentYear + 1, Number(parts[0]) - 1, Number(parts[1]));
       }
       if (!target || isNaN(target.getTime())) return;
-      const diffDays = Math.round((target - today) / (1000 * 60 * 60 * 24));
+      const diffDays = Math.round((target - today) / 86400000);
       if (diffDays >= 0 && diffDays <= 5) {
-        upcoming.push({
-          nama: h.nama,
-          preset: h.preset || "Hari Bakti PU",
-          nuansa: h.nuansa || "",
-          ideIlustrasi: h.ideIlustrasi || "",
-          kutipan: h.kutipan || "",
-          kadis: h.kadis || "YA",
-          diffDays: diffDays,
-          indoDate: formatTanggalIndo(target)
-        });
+        upcoming.push(Object.assign({}, h, { diffDays: diffDays, indoDate: formatTanggalIndo(target) }));
       }
     });
 
-    if (upcoming.length === 0) {
-      box.style.display = "none";
-      return;
-    }
-
+    if (!upcoming.length) { box.style.display = "none"; return; }
     upcoming.sort(function(a, b) { return a.diffDays - b.diffDays; });
     const nearest = upcoming[0];
     const hLabel = nearest.diffDays === 0 ? "HARI INI" : (nearest.diffDays === 1 ? "BESOK (H-1)" : ("H-" + nearest.diffDays));
     const params = new URLSearchParams({
-      preset: nearest.preset,
-      judul: nearest.nama,
-      nuansa: nearest.nuansa,
-      ilustrasi: nearest.ideIlustrasi,
-      kutipan: nearest.kutipan,
-      kadis: nearest.kadis
+      preset: nearest.preset, judul: nearest.nama, nuansa: nearest.nuansa || "",
+      ilustrasi: nearest.ideIlustrasi || "", kutipan: nearest.kutipan || "", kadis: nearest.kadis || "YA"
     });
-
     box.style.display = "block";
     box.innerHTML =
       '<div>🗓️ <strong>Pengingat Hari Besar (' + hLabel + '):</strong> ' + escapeHtml(nearest.nama) + ' (' + escapeHtml(nearest.indoDate) + ')</div>' +
-      '<div class="holiday-alert-row">' +
-        '<span>Siapkan poster ucapan resmi lebih awal agar siap tayang tepat waktu.</span>' +
-        '<a class="holiday-cta" href="ucapan.html?' + params.toString() + '">✨ Buat Ucapan</a>' +
-      '</div>';
+      '<div class="holiday-alert-row"><span>Siapkan poster ucapan resmi lebih awal.</span><a class="holiday-cta" href="ucapan.html?' + params.toString() + '">✨ Buat Ucapan</a></div>';
   }
 
   function setEditMode(item) {
     editingRecordId = item ? String(item.id) : null;
     const bar = document.getElementById("editModeBar");
     if (!bar) return;
-    if (!editingRecordId) {
-      bar.style.display = "none";
-      return;
-    }
-    bar.style.display = "block";
+    bar.style.display = editingRecordId ? "block" : "none";
     const infoEl = document.getElementById("editModeTitle");
-    if (infoEl) infoEl.textContent = (item.judul || "Data Arsip") + " (" + (item.tanggal || "-") + ")";
+    if (infoEl && item) infoEl.textContent = (item.judul || "Data Arsip") + " (" + (item.tanggal || "-") + ")";
   }
 
-  function clearEditMode() {
-    editingRecordId = null;
-    const bar = document.getElementById("editModeBar");
-    if (bar) bar.style.display = "none";
-  }
-
-  function saveDraft() {
-    if (!currentConfig || !currentConfig.draftKey || !currentConfig.getState) return;
-    try { localStorage.setItem(currentConfig.draftKey, JSON.stringify(currentConfig.getState())); } catch (e) {}
-  }
-
+  function clearEditMode() { editingRecordId = null; const bar = document.getElementById("editModeBar"); if (bar) bar.style.display = "none"; }
+  function saveDraft() { if (currentConfig && currentConfig.draftKey && currentConfig.getState) { try { localStorage.setItem(currentConfig.draftKey, JSON.stringify(currentConfig.getState())); } catch (e) {} } }
   function loadDraft() {
     if (!currentConfig || !currentConfig.draftKey || !currentConfig.applyState) return false;
-    try {
-      const raw = localStorage.getItem(currentConfig.draftKey);
-      if (!raw) return false;
-      currentConfig.applyState(JSON.parse(raw));
-      return true;
-    } catch (e) { return false; }
+    try { const raw = localStorage.getItem(currentConfig.draftKey); if (!raw) return false; currentConfig.applyState(JSON.parse(raw)); return true; } catch (e) { return false; }
   }
 
   function loadMasterCache() {
-    try {
-      const raw = localStorage.getItem(MASTER_CACHE_KEY);
-      if (raw) {
-        const parsed = JSON.parse(raw);
-        if (parsed && parsed.UNIT_BIDANG) MASTER = parsed;
-      }
-    } catch (e) {}
-    try {
-      const rawKal = localStorage.getItem(KALENDER_CACHE_KEY);
-      if (rawKal) {
-        const parsedKal = JSON.parse(rawKal);
-        if (Array.isArray(parsedKal)) KALENDER_2027 = parsedKal;
-      }
-    } catch (e) {}
+    try { const raw = localStorage.getItem(MASTER_CACHE_KEY); if (raw) { const p = JSON.parse(raw); if (p && p.UNIT_BIDANG) MASTER = p; } } catch (e) {}
+    try { const rawKal = localStorage.getItem(KALENDER_CACHE_KEY); if (rawKal) { const p = JSON.parse(rawKal); if (Array.isArray(p)) KALENDER_2027 = p; } } catch (e) {}
   }
 
-  function getRecordsCacheKey() {
-    const kat = (currentConfig && currentConfig.kategori) ? currentConfig.kategori : "ALL";
-    return RECORDS_CACHE_PREFIX + kat;
-  }
-
-  function loadRecordsCache() {
-    try {
-      const raw = localStorage.getItem(getRecordsCacheKey());
-      if (!raw) return null;
-      const parsed = JSON.parse(raw);
-      return Array.isArray(parsed) ? parsed : null;
-    } catch (e) { return null; }
-  }
-
-  function saveRecordsCache(list) {
-    try { localStorage.setItem(getRecordsCacheKey(), JSON.stringify(list.slice(0, 60))); } catch (e) {}
-  }
+  function getRecordsCacheKey() { return RECORDS_CACHE_PREFIX + ((currentConfig && currentConfig.kategori) || "ALL"); }
+  function loadRecordsCache() { try { const raw = localStorage.getItem(getRecordsCacheKey()); return raw ? JSON.parse(raw) : null; } catch (e) { return null; } }
+  function saveRecordsCache(list) { try { localStorage.setItem(getRecordsCacheKey(), JSON.stringify(list.slice(0, 60))); } catch (e) {} }
 
   function applyMasterRows(masterRows) {
-    if (!Array.isArray(masterRows) || masterRows.length === 0) return;
+    if (!Array.isArray(masterRows) || !masterRows.length) return;
     const grouped = {};
-    masterRows.forEach(function(item) {
-      if (!grouped[item.kategori]) grouped[item.kategori] = [];
-      grouped[item.kategori].push(item);
-    });
-    Object.keys(grouped).forEach(function(kat) {
-      if (grouped[kat].length > 0) MASTER[kat] = grouped[kat];
-    });
-    const snapshotState = (currentConfig && currentConfig.getState) ? currentConfig.getState() : null;
+    masterRows.forEach(function(item) { if (!grouped[item.kategori]) grouped[item.kategori] = []; grouped[item.kategori].push(item); });
+    Object.keys(grouped).forEach(function(kat) { if (grouped[kat].length) MASTER[kat] = grouped[kat]; });
+    const snapshot = (currentConfig && currentConfig.getState) ? currentConfig.getState() : null;
     try { localStorage.setItem(MASTER_CACHE_KEY, JSON.stringify(MASTER)); } catch (e) {}
     rebuildSharedControls();
-    if (snapshotState && currentConfig && currentConfig.applyState) {
-      currentConfig.applyState(snapshotState);
-    }
+    if (snapshot && currentConfig && currentConfig.applyState) currentConfig.applyState(snapshot);
     renderHolidayReminder();
   }
 
-  function getLocalHistory() {
-    if (!currentConfig || !currentConfig.historyKey) return [];
-    try { return JSON.parse(localStorage.getItem(currentConfig.historyKey)) || []; } catch (e) { return []; }
-  }
-
-  function saveLocalHistory(list) {
-    if (!currentConfig || !currentConfig.historyKey) return;
-    try { localStorage.setItem(currentConfig.historyKey, JSON.stringify(list)); } catch (e) {}
-  }
-
-  function computeSignature(rec) {
-    return [rec.kategori, rec.tanggal, rec.unit, rec.judul, rec.isi, rec.prompt, rec.pic, rec.statusTayang].join("||");
-  }
+  function getLocalHistory() { if (!currentConfig || !currentConfig.historyKey) return []; try { return JSON.parse(localStorage.getItem(currentConfig.historyKey)) || []; } catch (e) { return []; } }
+  function saveLocalHistory(list) { if (!currentConfig || !currentConfig.historyKey) return; try { localStorage.setItem(currentConfig.historyKey, JSON.stringify(list)); } catch (e) {} }
+  function computeSignature(rec) { return [rec.kategori, rec.tanggal, rec.unit, rec.judul, rec.isi, rec.prompt, rec.pic, rec.statusTayang].join("||"); }
 
   async function saveCustomRecordObject(record, notify) {
     const localList = getLocalHistory();
     localList.unshift(record);
     if (localList.length > 40) localList.pop();
     saveLocalHistory(localList);
-
     const apiUrl = getApiUrl();
-    if (!apiUrl) {
-      cachedRecords = localList;
-      renderArchive(cachedRecords);
-      if (notify) showToast("Tersimpan di memori HP");
-      return "local";
-    }
-
+    if (!apiUrl) { cachedRecords = localList; renderArchive(cachedRecords); if (notify) showToast("Tersimpan di memori HP"); return "local"; }
     try {
-      const res = await fetch(apiUrl, {
-        method: "POST",
-        headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify({ action: "save", pin: getTeamPin(), data: record })
-      });
+      const res = await fetch(apiUrl, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: "save", pin: getTeamPin(), data: record }) });
       const json = await res.json();
-      if (json.status === "error" && String(json.message).includes("PIN")) {
-        try { localStorage.removeItem(PIN_SESSION_KEY); } catch (e) {}
-        ensurePinAccess(true);
-        return "pin_error";
-      }
+      if (json.status === "error" && String(json.message).includes("PIN")) { ensurePinAccess(true); return "pin_error"; }
       if (notify) showToast("Tersimpan ke Google Sheets Tim!");
       return "cloud";
-    } catch (err) {
-      if (notify) showToast("Tersimpan lokal (cek koneksi internet)");
-      return "error";
-    }
+    } catch (e) { if (notify) showToast("Tersimpan lokal"); return "error"; }
   }
 
   async function saveRecord(notify) {
     if (!currentConfig || !currentConfig.buildRecord) return;
     const record = currentConfig.buildRecord();
     const sig = computeSignature(record);
-    if (sig === lastSavedSignature) {
-      if (notify) showToast("Data ini sudah tersimpan di Spreadsheet!");
-      return "duplicate";
-    }
-
-    const btn1 = document.getElementById("btnSaveCopy");
-    if (btn1) btn1.disabled = true;
-
-    try {
-      const status = await saveCustomRecordObject(record, notify);
-      if (status === "cloud" || status === "local") {
-        lastSavedSignature = sig;
-        if (status === "cloud") await fetchCloudData();
-      }
-      return status;
-    } finally {
-      if (btn1) btn1.disabled = false;
-    }
+    if (sig === lastSavedSignature) { if (notify) showToast("Sudah tersimpan!"); return "duplicate"; }
+    const status = await saveCustomRecordObject(record, notify);
+    if (status === "cloud" || status === "local") { lastSavedSignature = sig; if (status === "cloud") await fetchCloudData(); }
+    return status;
   }
 
   async function updateExistingRecord() {
@@ -928,92 +672,40 @@ window.DPUB_APP = (function() {
     const record = currentConfig.buildRecord();
     record.id = editingRecordId;
     const apiUrl = getApiUrl();
-    if (!apiUrl) {
-      showToast("Mode lokal: tidak terhubung ke Google Sheets");
-      return;
-    }
-
-    try {
-      const res = await fetch(apiUrl, {
-        method: "POST",
-        headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify({ action: "updateRecord", pin: getTeamPin(), data: record })
-      });
-      const json = await res.json();
-      if (json.status === "ok") {
-        lastSavedSignature = computeSignature(record);
-        clearEditMode();
-        showToast("Baris arsip di Google Sheets berhasil diperbarui!");
-        await fetchCloudData();
-      } else {
-        showToast("Gagal memperbarui data: " + (json.message || ""));
-      }
-    } catch (e) {
-      showToast("Gagal terhubung ke server saat memperbarui data.");
-    }
+    if (!apiUrl) return;
+    const res = await fetch(apiUrl, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: "updateRecord", pin: getTeamPin(), data: record }) });
+    const json = await res.json();
+    if (json.status === "ok") { lastSavedSignature = computeSignature(record); clearEditMode(); showToast("Diperbarui!"); await fetchCloudData(); }
   }
 
   async function saveAndCopyPrompt() {
     const promptEl = document.getElementById("outputPrompt");
     if (!promptEl) return;
-    copyRawString(promptEl.textContent, "Prompt disalin & mengecek Spreadsheet...");
-    const status = await saveRecord(false);
-    if (status === "duplicate") {
-      showToast("Prompt disalin (sudah tersimpan sebelumnya)");
-    } else if (status === "cloud") {
-      showToast("Tersimpan ke Spreadsheet & Prompt disalin!");
-    }
+    copyRawString(promptEl.textContent, "Prompt disalin...");
+    await saveRecord(false);
   }
 
   async function fetchCloudData() {
     if (!currentConfig) return;
     const apiUrl = getApiUrl();
     const statusEl = document.getElementById("syncStatusText");
-
-    if (!apiUrl) {
-      if (statusEl) statusEl.textContent = "🟡 Mode Lokal HP (URL Spreadsheet belum diatur)";
-      cachedRecords = getLocalHistory();
-      renderArchive(cachedRecords);
-      return;
-    }
-
-    if (statusEl) statusEl.textContent = "⏳ Menyinkronkan dengan Google Sheets...";
+    if (!apiUrl) { cachedRecords = getLocalHistory(); renderArchive(cachedRecords); return; }
     try {
-      const katParam = currentConfig.kategori || "ALL";
-      const res = await fetch(apiUrl + "?kategori=" + encodeURIComponent(katParam));
+      const res = await fetch(apiUrl + "?kategori=" + encodeURIComponent(currentConfig.kategori || "ALL"));
       const json = await res.json();
       if (json.status === "ok") {
         if (json.pinRequired) ensurePinAccess(true);
-        if (Array.isArray(json.master) && json.master.length > 0) {
-          applyMasterRows(json.master);
-          if (currentConfig.onGenerate) currentConfig.onGenerate();
-        }
-        if (Array.isArray(json.kalender2027) && json.kalender2027.length > 0) {
-          KALENDER_2027 = json.kalender2027;
-          try { localStorage.setItem(KALENDER_CACHE_KEY, JSON.stringify(KALENDER_2027)); } catch (e) {}
-          renderHolidayReminder();
-        }
+        if (Array.isArray(json.master) && json.master.length) { applyMasterRows(json.master); if (currentConfig.onGenerate) currentConfig.onGenerate(); }
+        if (Array.isArray(json.kalender2027) && json.kalender2027.length) { KALENDER_2027 = json.kalender2027; try { localStorage.setItem(KALENDER_CACHE_KEY, JSON.stringify(KALENDER_2027)); } catch (e) {} renderHolidayReminder(); }
         cachedRecords = Array.isArray(json.data) ? json.data : [];
         saveRecordsCache(cachedRecords);
         if (statusEl) statusEl.textContent = "🟢 Terhubung (Master Data, Kalender 2027 & Arsip Aktif)";
-        if (currentConfig.onRecordsLoaded) {
-          currentConfig.onRecordsLoaded(cachedRecords);
-        } else {
-          renderArchive(cachedRecords);
-        }
-      } else {
-        throw new Error("Respons tidak valid");
+        if (currentConfig.onRecordsLoaded) currentConfig.onRecordsLoaded(cachedRecords); else renderArchive(cachedRecords);
       }
-    } catch (err) {
-      if (statusEl) statusEl.textContent = "⚠️ Offline / Gagal muat (menampilkan cache HP)";
-      if (!cachedRecords || cachedRecords.length === 0) {
-        cachedRecords = getLocalHistory();
-      }
-      if (currentConfig.onRecordsLoaded) {
-        currentConfig.onRecordsLoaded(cachedRecords);
-      } else {
-        renderArchive(cachedRecords);
-      }
+    } catch (e) {
+      if (statusEl) statusEl.textContent = "⚠️ Offline (cache HP)";
+      if (!cachedRecords.length) cachedRecords = getLocalHistory();
+      renderArchive(cachedRecords);
     }
   }
 
@@ -1021,154 +713,57 @@ window.DPUB_APP = (function() {
     const item = cachedRecords.find(function(x) { return String(x.id) === String(id); });
     if (!item) return;
     const statuses = getMasterList("STATUS_TAYANG").map(function(s) { return s.nama; });
-    const currIdx = statuses.indexOf(item.statusTayang);
-    const nextStatus = statuses[(currIdx + 1) % statuses.length];
-    item.statusTayang = nextStatus;
+    item.statusTayang = statuses[(statuses.indexOf(item.statusTayang) + 1) % statuses.length];
     saveRecordsCache(cachedRecords);
-
-    if (currentConfig && currentConfig.onRecordsLoaded) {
-      currentConfig.onRecordsLoaded(cachedRecords);
-    } else {
-      renderArchive(cachedRecords);
-    }
-
+    renderArchive(cachedRecords);
     const apiUrl = getApiUrl();
-    if (apiUrl) {
-      try {
-        await fetch(apiUrl, {
-          method: "POST",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({ action: "updateStatus", pin: getTeamPin(), id: String(id), statusTayang: nextStatus })
-        });
-        showToast("Status diubah ke: " + nextStatus);
-      } catch (e) { showToast("Gagal memperbarui status ke server"); }
-    }
+    if (apiUrl) await fetch(apiUrl, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: "updateStatus", pin: getTeamPin(), id: String(id), statusTayang: item.statusTayang }) });
   }
 
   async function editRecordLinks(id) {
     const item = cachedRecords.find(function(x) { return String(x.id) === String(id); });
     if (!item) return;
-    const newDesign = window.prompt("Tempel Link Hasil Gambar / Google Drive:", item.linkDesain || "");
-    if (newDesign === null) return;
-    const newPost = window.prompt("Tempel Link Postingan Instagram / TikTok:", item.linkTayang || "");
-    if (newPost === null) return;
-
-    item.linkDesain = newDesign.trim();
-    item.linkTayang = newPost.trim();
-    if (item.linkTayang && !String(item.statusTayang).toLowerCase().includes("publikasi")) {
-      item.statusTayang = resolveSelectName("STATUS_TAYANG", "Sudah dipublikasikan");
-    }
+    const d = window.prompt("Link Hasil Gambar / Drive:", item.linkDesain || "");
+    if (d === null) return;
+    const p = window.prompt("Link Postingan IG / TikTok:", item.linkTayang || "");
+    if (p === null) return;
+    item.linkDesain = d.trim();
+    item.linkTayang = p.trim();
     saveRecordsCache(cachedRecords);
-
-    if (currentConfig && currentConfig.onRecordsLoaded) {
-      currentConfig.onRecordsLoaded(cachedRecords);
-    } else {
-      renderArchive(cachedRecords);
-    }
-
+    renderArchive(cachedRecords);
     const apiUrl = getApiUrl();
-    if (apiUrl) {
-      try {
-        await fetch(apiUrl, {
-          method: "POST",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({
-            action: "updateLinks",
-            pin: getTeamPin(),
-            id: String(id),
-            linkDesain: item.linkDesain,
-            linkTayang: item.linkTayang
-          })
-        });
-        if (item.linkTayang) {
-          await fetch(apiUrl, {
-            method: "POST",
-            headers: { "Content-Type": "text/plain;charset=utf-8" },
-            body: JSON.stringify({ action: "updateStatus", pin: getTeamPin(), id: String(id), statusTayang: item.statusTayang })
-          });
-        }
-        showToast("Tautan desain & tayang disimpan!");
-      } catch (e) { showToast("Gagal menyimpan tautan ke server"); }
-    }
+    if (apiUrl) await fetch(apiUrl, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: "updateLinks", pin: getTeamPin(), id: String(id), linkDesain: item.linkDesain, linkTayang: item.linkTayang }) });
   }
 
   function loadHistoryItem(id) {
     const item = cachedRecords.find(function(x) { return String(x.id) === String(id); });
     if (!item || !currentConfig) return;
-    try {
-      const parsedState = item.state || (item.stateJson ? JSON.parse(item.stateJson) : null);
-      if (parsedState && currentConfig.applyState) {
-        currentConfig.applyState(parsedState);
-      } else if (currentConfig.applyFallbackRecord) {
-        currentConfig.applyFallbackRecord(item);
-      }
-      setEditMode(item);
-      if (currentConfig.onGenerate) currentConfig.onGenerate();
-      window.scrollTo({ top: 0, behavior: "smooth" });
-      showToast("Data dimuat!");
-    } catch (e) { showToast("Gagal memuat data."); }
+    const parsedState = parseRecordState(item);
+    if (parsedState && currentConfig.applyState) currentConfig.applyState(parsedState);
+    else if (currentConfig.applyFallbackRecord) currentConfig.applyFallbackRecord(item);
+    setEditMode(item);
+    if (currentConfig.onGenerate) currentConfig.onGenerate();
+    window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
   function copyHistoryField(id, field) {
     const item = cachedRecords.find(function(x) { return String(x.id) === String(id); });
-    if (!item) return;
-    copyRawString(field === "prompt" ? item.prompt : item.caption, field === "prompt" ? "Prompt dari arsip disalin!" : "Caption dari arsip disalin!");
+    if (item) copyRawString(field === "prompt" ? item.prompt : item.caption, "Disalin!");
   }
 
   async function deleteHistoryItem(id) {
-    const item = cachedRecords.find(function(x) { return String(x.id) === String(id); });
-    const detailInfo = item ? ("\n\n• Judul: " + (item.judul || "-") + "\n• Tanggal: " + (item.tanggal || "-")) : "";
-    if (!window.confirm("Yakin ingin menghapus data arsip ini dari Google Sheets?" + detailInfo)) return;
-
+    if (!window.confirm("Yakin ingin menghapus data arsip ini?")) return;
     cachedRecords = cachedRecords.filter(function(x) { return String(x.id) !== String(id); });
     saveRecordsCache(cachedRecords);
-    saveLocalHistory(getLocalHistory().filter(function(x) { return String(x.id) !== String(id); }));
-    if (editingRecordId === String(id)) clearEditMode();
-
-    if (currentConfig && currentConfig.onRecordsLoaded) {
-      currentConfig.onRecordsLoaded(cachedRecords);
-    } else {
-      renderArchive(cachedRecords);
-    }
-
+    renderArchive(cachedRecords);
     const apiUrl = getApiUrl();
-    if (apiUrl) {
-      try {
-        await fetch(apiUrl, {
-          method: "POST",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({ action: "delete", pin: getTeamPin(), id: String(id) })
-        });
-        showToast("Data dihapus dari Google Sheets");
-      } catch (e) { showToast("Dihapus dari tampilan lokal"); }
-    } else {
-      showToast("Item riwayat dihapus");
-    }
+    if (apiUrl) await fetch(apiUrl, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: "delete", pin: getTeamPin(), id: String(id) }) });
   }
 
-  function loadMoreArchive() {
-    visibleArchiveLimit += ARCHIVE_STEP;
-    if (currentConfig && currentConfig.onRecordsLoaded) currentConfig.onRecordsLoaded(cachedRecords);
-    else renderArchive(cachedRecords);
-  }
-
-  function showAllArchive() {
-    visibleArchiveLimit = cachedRecords.length || ARCHIVE_STEP;
-    if (currentConfig && currentConfig.onRecordsLoaded) currentConfig.onRecordsLoaded(cachedRecords);
-    else renderArchive(cachedRecords);
-  }
-
-  function collapseArchive() {
-    visibleArchiveLimit = ARCHIVE_STEP;
-    if (currentConfig && currentConfig.onRecordsLoaded) currentConfig.onRecordsLoaded(cachedRecords);
-    else renderArchive(cachedRecords);
-  }
-
-  function escapeHtml(str) {
-    return String(str || "")
-      .replace(/&/g, "&amp;").replace(/</g, "&lt;")
-      .replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-  }
+  function loadMoreArchive() { visibleArchiveLimit += ARCHIVE_STEP; renderArchive(cachedRecords); }
+  function showAllArchive() { visibleArchiveLimit = cachedRecords.length || ARCHIVE_STEP; renderArchive(cachedRecords); }
+  function collapseArchive() { visibleArchiveLimit = ARCHIVE_STEP; renderArchive(cachedRecords); }
+  function escapeHtml(str) { return String(str || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
 
   function renderArchive(list, opts) {
     const options = opts || {};
@@ -1177,57 +772,37 @@ window.DPUB_APP = (function() {
     const countEl = document.getElementById("historyCount");
     const container = document.getElementById("historyContainer");
     if (!container) return;
+    if (countEl) countEl.textContent = totalCount + " Data";
+    if (!visibleList.length) { container.innerHTML = '<div class="history-empty">Belum ada data.</div>'; return; }
 
-    if (countEl) {
-      countEl.textContent = totalCount > visibleList.length
-        ? "1–" + visibleList.length + " dari " + totalCount
-        : totalCount + " Data";
-    }
-
-    if (visibleList.length === 0) {
-      container.innerHTML = '<div class="history-empty">Belum ada data pada filter / kategori ini.</div>';
-      return;
-    }
-
-    const controls = [];
-    if (totalCount > visibleList.length) {
-      const remaining = totalCount - visibleList.length;
-      const nextBatch = Math.min(ARCHIVE_STEP, remaining);
-      controls.push(
-        '<div class="btn-row-2" style="margin-top:0;">' +
-          '<button type="button" class="btn btn-more" onclick="DPUB_APP.loadMoreArchive()">📂 Data ke-' + (visibleList.length + 1) + '–' + (visibleList.length + nextBatch) + ' (+' + nextBatch + ')</button>' +
-          '<button type="button" class="btn btn-more-all" onclick="DPUB_APP.showAllArchive()">📋 Semua (' + totalCount + ')</button>' +
-        '</div>'
-      );
-    }
-    if (visibleList.length > ARCHIVE_STEP) {
-      controls.push('<button type="button" class="btn btn-more-all" onclick="DPUB_APP.collapseArchive()">⬆️ Ringkas ke 10 Data Terbaru</button>');
-    }
-    if (totalCount > ARCHIVE_STEP) {
-      controls.push('<div class="archive-foot">Menampilkan <strong>' + visibleList.length + '</strong> dari <strong>' + totalCount + '</strong> arsip tersimpan.</div>');
-    }
-
-    const controlsHtml = controls.length > 0 ? '<div class="archive-controls">' + controls.join("") + '</div>' : "";
     const unitNoun = (currentConfig && currentConfig.itemNoun) ? currentConfig.itemNoun : "poin";
     const isDashboard = Boolean(options.isDashboard);
 
     container.innerHTML = '<div class="history-list">' + visibleList.map(function(item) {
       const lineCount = item.locCount || (item.isi ? item.isi.split(/\r?\n/).filter(Boolean).length : 0);
-      const statusText = item.statusTayang || "Siap Posting";
+      const statusText = extractCleanStatus(item);
+      const picText = extractCleanPic(item);
       const isDone = statusText.toLowerCase().includes("publikasi") || statusText.toLowerCase().includes("tayang");
       const safeId = escapeHtml(item.id);
+      const linksHtml = (item.linkDesain || item.linkTayang)
+        ? '<div class="link-badges">' +
+            (item.linkDesain ? '<a class="link-tag" href="' + escapeHtml(item.linkDesain) + '" target="_blank" rel="noopener">🎨 File Desain</a>' : '') +
+            (item.linkTayang ? '<a class="link-tag ig" href="' + escapeHtml(item.linkTayang) + '" target="_blank" rel="noopener">📱 Postingan Tayang</a>' : '') +
+          '</div>'
+        : "";
       const firstBtn = isDashboard
         ? '<button type="button" class="h-btn h-btn-link" onclick="DPUB_APP.editRecordLinks(\'' + safeId + '\')">🔗 Link</button>'
         : '<button type="button" class="h-btn h-btn-load" onclick="DPUB_APP.loadHistoryItem(\'' + safeId + '\')">✏️ Muat</button>';
 
       return (
-        '<div class="history-item">' +
+        '<div class="history-item" style="min-width:0;overflow:hidden;">' +
           '<div class="history-top-row">' +
             '<div class="history-meta">' + escapeHtml(item.tanggal) + ' • ' + escapeHtml(item.unit) + '</div>' +
             '<button type="button" class="status-pill ' + (isDone ? 'done' : '') + '" style="border:none;cursor:pointer;" onclick="DPUB_APP.cycleRecordStatus(\'' + safeId + '\')">' + escapeHtml(statusText) + '</button>' +
           '</div>' +
           '<div class="history-title">' + escapeHtml(item.judul) + '</div>' +
-          '<div class="history-sub">' + lineCount + ' ' + unitNoun + ' • PIC: <strong>' + escapeHtml(item.pic || 'Tim Sosmed') + '</strong> • ' + escapeHtml(item.savedAt) + '</div>' +
+          '<div class="history-sub" style="overflow-wrap:anywhere;word-break:break-word;">' + lineCount + ' ' + unitNoun + ' • PIC: <strong>' + escapeHtml(picText) + '</strong> • ' + escapeHtml(item.savedAt) + '</div>' +
+          linksHtml +
           '<div class="history-actions">' +
             firstBtn +
             '<button type="button" class="h-btn" onclick="DPUB_APP.copyHistoryField(\'' + safeId + '\', \'prompt\')">📋 Prompt</button>' +
@@ -1236,34 +811,13 @@ window.DPUB_APP = (function() {
           '</div>' +
         '</div>'
       );
-    }).join("") + '</div>' + controlsHtml;
+    }).join("") + '</div>';
   }
 
-  function copyText(elementId, successMsg) {
-    const el = document.getElementById(elementId);
-    if (el) copyRawString(el.textContent, successMsg);
-  }
-
+  function copyText(elementId, successMsg) { const el = document.getElementById(elementId); if (el) copyRawString(el.textContent, successMsg); }
   function copyRawString(text, successMsg) {
-    if (navigator.clipboard && window.isSecureContext) {
-      navigator.clipboard.writeText(text).then(function() { showToast(successMsg); }).catch(function() { fallbackCopy(text, successMsg); });
-    } else {
-      fallbackCopy(text, successMsg);
-    }
+    if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).then(function() { showToast(successMsg); });
   }
-
-  function fallbackCopy(text, successMsg) {
-    const ta = document.createElement("textarea");
-    ta.value = text;
-    ta.style.position = "fixed";
-    ta.style.left = "-9999px";
-    document.body.appendChild(ta);
-    ta.focus();
-    ta.select();
-    try { document.execCommand("copy"); showToast(successMsg); } catch (err) { showToast("Gagal menyalin otomatis."); }
-    document.body.removeChild(ta);
-  }
-
   function showToast(msg) {
     const toast = document.getElementById("toast");
     if (!toast) return;
@@ -1271,26 +825,11 @@ window.DPUB_APP = (function() {
     toast.classList.add("show");
     setTimeout(function() { toast.classList.remove("show"); }, 2400);
   }
-
   function setupPwa() {
     if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js").catch(function() {});
-    window.addEventListener("beforeinstallprompt", function(e) {
-      e.preventDefault();
-      deferredInstallPrompt = e;
-      const pwaBanner = document.getElementById("pwaBanner");
-      if (pwaBanner) pwaBanner.style.display = "flex";
-    });
+    window.addEventListener("beforeinstallprompt", function(e) { e.preventDefault(); deferredInstallPrompt = e; });
   }
-
-  async function installPwaApp() {
-    if (!deferredInstallPrompt) return;
-    deferredInstallPrompt.prompt();
-    const choice = await deferredInstallPrompt.userChoice;
-    deferredInstallPrompt = null;
-    const pwaBanner = document.getElementById("pwaBanner");
-    if (pwaBanner) pwaBanner.style.display = "none";
-    if (choice && choice.outcome === "accepted") showToast("Aplikasi terpasang di layar utama HP!");
-  }
+  async function installPwaApp() { if (!deferredInstallPrompt) return; deferredInstallPrompt.prompt(); }
 
   function initPage(config) {
     currentConfig = config;
@@ -1298,67 +837,31 @@ window.DPUB_APP = (function() {
     loadMasterCache();
     rebuildSharedControls();
     renderHolidayReminder();
-
-    const loaded = loadDraft();
-    if (!loaded) {
-      setTodayDate();
-      if (config.onInitDefault) config.onInitDefault();
-    }
+    if (!loadDraft()) { setTodayDate(); if (config.onInitDefault) config.onInitDefault(); }
     if (config.onGenerate) config.onGenerate();
-
     const cachedList = loadRecordsCache();
-    if (cachedList && cachedList.length > 0) {
-      cachedRecords = cachedList;
-      if (currentConfig.onRecordsLoaded) currentConfig.onRecordsLoaded(cachedRecords);
-      else renderArchive(cachedRecords);
-    }
-
+    if (cachedList && cachedList.length) { cachedRecords = cachedList; renderArchive(cachedRecords); }
     fetchCloudData();
   }
 
   return {
-    initPage: initPage,
-    normalizeSidoarjoText: normalizeSidoarjoText,
-    getMasterList: getMasterList,
-    findMasterItem: findMasterItem,
-    resolveSelectName: resolveSelectName,
-    getGlobalDefault: getGlobalDefault,
-    getFlowAssets: getFlowAssets,
-    getThreeLogosRuleEN: getThreeLogosRuleEN,
-    getCharacterIdentityLockEN: getCharacterIdentityLockEN,
-    getCameraVariationEN: getCameraVariationEN,
-    analyzeScheduleDensity: analyzeScheduleDensity,
-    getMedsosConfig: getMedsosConfig,
-    getMedsosInstructionEN: getMedsosInstructionEN,
-    getNegativePromptEN: getNegativePromptEN,
-    getExtraHashtags: getExtraHashtags,
-    buildVideoPromptEN: buildVideoPromptEN,
-    updateAllOutputs: updateAllOutputs,
-    formatTanggalIndo: formatTanggalIndo,
-    parseDateIndoSmart: parseDateIndoSmart,
-    syncDateFromPicker: syncDateFromPicker,
-    setTodayDate: setTodayDate,
-    advanceDateOneDay: advanceDateOneDay,
-    parseLines: parseLines,
-    saveDraft: saveDraft,
-    saveCustomRecordObject: saveCustomRecordObject,
-    saveRecord: saveRecord,
-    updateExistingRecord: updateExistingRecord,
-    clearEditMode: clearEditMode,
-    saveAndCopyPrompt: saveAndCopyPrompt,
-    fetchCloudData: fetchCloudData,
-    cycleRecordStatus: cycleRecordStatus,
-    editRecordLinks: editRecordLinks,
-    loadHistoryItem: loadHistoryItem,
-    copyHistoryField: copyHistoryField,
-    deleteHistoryItem: deleteHistoryItem,
-    renderArchive: renderArchive,
-    loadMoreArchive: loadMoreArchive,
-    showAllArchive: showAllArchive,
-    collapseArchive: collapseArchive,
-    copyText: copyText,
-    copyRawString: copyRawString,
-    installPwaApp: installPwaApp,
-    showToast: showToast
+    initPage: initPage, normalizeSidoarjoText: normalizeSidoarjoText, getMasterList: getMasterList,
+    findMasterItem: findMasterItem, resolveSelectName: resolveSelectName, getGlobalDefault: getGlobalDefault,
+    getFlowAssets: getFlowAssets, getThreeLogosRuleEN: getThreeLogosRuleEN,
+    getCharacterIdentityLockEN: getCharacterIdentityLockEN, getCameraVariationEN: getCameraVariationEN,
+    analyzeScheduleDensity: analyzeScheduleDensity, getMedsosConfig: getMedsosConfig,
+    getMedsosInstructionEN: getMedsosInstructionEN, getNegativePromptEN: getNegativePromptEN,
+    getExtraHashtags: getExtraHashtags, buildVideoPromptEN: buildVideoPromptEN,
+    updateAllOutputs: updateAllOutputs, formatTanggalIndo: formatTanggalIndo,
+    parseDateIndoSmart: parseDateIndoSmart, syncDateFromPicker: syncDateFromPicker,
+    setTodayDate: setTodayDate, advanceDateOneDay: advanceDateOneDay, parseLines: parseLines,
+    saveDraft: saveDraft, saveCustomRecordObject: saveCustomRecordObject, saveRecord: saveRecord,
+    updateExistingRecord: updateExistingRecord, clearEditMode: clearEditMode,
+    saveAndCopyPrompt: saveAndCopyPrompt, fetchCloudData: fetchCloudData,
+    cycleRecordStatus: cycleRecordStatus, editRecordLinks: editRecordLinks,
+    loadHistoryItem: loadHistoryItem, copyHistoryField: copyHistoryField,
+    deleteHistoryItem: deleteHistoryItem, renderArchive: renderArchive,
+    loadMoreArchive: loadMoreArchive, showAllArchive: showAllArchive, collapseArchive: collapseArchive,
+    copyText: copyText, copyRawString: copyRawString, installPwaApp: installPwaApp, showToast: showToast
   };
 })();
