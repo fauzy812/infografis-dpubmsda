@@ -1,5 +1,5 @@
 window.DPUB_APP = (function() {
-  const MASTER_CACHE_KEY = "dpubmsda_master_cache_v9";
+  const MASTER_CACHE_KEY = "dpubmsda_master_cache_v10";
   const RECORDS_CACHE_PREFIX = "dpubmsda_records_cache_v1_";
   const PIN_SESSION_KEY = "dpubmsda_team_pin_v1";
   const ARCHIVE_STEP = 10;
@@ -74,7 +74,7 @@ window.DPUB_APP = (function() {
       { nama: "Heroik Sejajar Mata (Eye-Level Action)", en1: "eye-level heroic medium-wide angle focusing closely on the Satgas officers actively working in the foreground with clear facial expressions and crisp uniform details" },
       { nama: "Perspektif Agak Tinggi (Elevated Canal & Crew View)", en1: "slightly elevated three-quarter wide perspective showcasing both the clean length of the canal/road infrastructure and the coordinated teamwork of the Satgas crew" },
       { nama: "Cahaya Pagi Keemasan (Golden Morning Sunlight)", en1: "bright early-morning golden sunlight rays casting warm crisp highlights across the fieldwork scene, fluffy white clouds in a vivid blue sky, fresh energetic atmosphere" },
-      { nama: "Fokus Alat & Progres Lapangan (Dynamic Equipment Angle)", en1: "dynamic low-to-eye-level angle emphasizing the heavy machinery/maintenance tools in active operation beside the neat safety cones and Satgas personnel" }
+      { nama: "Fokus Alat & Progres Lapangan (Dynamic Equipment Angle)", en1: "dynamic low-to-eye-level angle emphasizing maintenance tools & crew activity in active operation beside the neat safety cones and Satgas personnel" }
     ],
     UNIT_BIDANG: [
       { nama: "Bidang Ketersediaan Sumber Daya Air" },
@@ -525,6 +525,42 @@ window.DPUB_APP = (function() {
     ].join("\n");
   }
 
+  function getNegativePromptEN(isNonAlatBerat) {
+    const negList = getMasterList("NEGATIVE_PROMPT");
+    const parts = [];
+    const umumItem = negList.find(function(x) { return normalizeMatchKey(x.nama) === "umum"; });
+    const nonAbItem = negList.find(function(x) { return normalizeMatchKey(x.nama) === "non_alat_berat"; });
+
+    if (isNonAlatBerat && nonAbItem && nonAbItem.en1) {
+      parts.push(nonAbItem.en1);
+    } else if (isNonAlatBerat) {
+      parts.push("NO excavator, NO backhoe, NO dump truck, NO bulldozer, NO heavy machinery (manual workers only with sickles, rakes, sacks, or brush cutters)");
+    }
+
+    if (umumItem && umumItem.en1) {
+      parts.push(umumItem.en1);
+    } else {
+      parts.push('do NOT print the full agency name "Dinas Pekerjaan Umum Bina Marga dan Sumber Daya Air Kabupaten Sidoarjo" anywhere on the poster (display only the exact title and unit subtitle provided); no extra unrequested logos; no watermarks; no garbled or misspelled Indonesian text');
+    }
+
+    return parts.join("; ");
+  }
+
+  function getExtraHashtags(judulOrUnit) {
+    const list = getMasterList("DATA_MEDSOS");
+    const text = String(judulOrUnit || "").toLowerCase();
+    const extra = [];
+    if (/\b(drainase|afvour|afvoer|saluran|pompa|rumpom|banjir|irigasi|sda|sungai|kali|alat berat)\b/.test(text)) {
+      const h = list.find(function(x) { return String(x.en2 || "").toUpperCase() === "HASHTAG_DRAINASE" && x.en1; });
+      if (h) extra.push(h.en1);
+    }
+    if (/\b(jalan|jembatan|overlay|aspal|stamper|tambal|bahu jalan|plengsengan)\b/.test(text)) {
+      const h = list.find(function(x) { return String(x.en2 || "").toUpperCase() === "HASHTAG_JALAN" && x.en1; });
+      if (h) extra.push(h.en1);
+    }
+    return extra.join(" ");
+  }
+
   function updateAllOutputs(data) {
     const pEl = document.getElementById("outputPrompt");
     if (pEl && data.prompt) pEl.textContent = data.prompt;
@@ -746,8 +782,7 @@ window.DPUB_APP = (function() {
       .map(function(line) { return line.trim(); })
       .filter(function(line) { return line.length > 0; })
       .map(function(line) {
-        const stripped = line.replace(/^(\d+[\.\)\-:]\s*|[\-\•\*]\s*)/, "").trim();
-        return normalizeSidoarjoText(stripped);
+        return line.replace(/^(\d+[\.\)\-:]\s*|[\-\•\*]\s*)/, "").trim();
       });
   }
 
@@ -1454,6 +1489,8 @@ window.DPUB_APP = (function() {
     analyzeScheduleDensity: analyzeScheduleDensity,
     getMedsosConfig: getMedsosConfig,
     getMedsosInstructionEN: getMedsosInstructionEN,
+    getNegativePromptEN: getNegativePromptEN,
+    getExtraHashtags: getExtraHashtags,
     buildVideoPromptEN: buildVideoPromptEN,
     updateAllOutputs: updateAllOutputs,
     formatTanggalIndo: formatTanggalIndo,
